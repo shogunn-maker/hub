@@ -1,0 +1,58 @@
+{
+ "id": "flag_tb_1",
+ "name": "チベットの旗 #1",
+ "culture": "tb",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "祈りの旗の五色(青白赤緑黄)と雪山、吉祥八宝(傘・魚・瓶・蓮・法螺・結び目・勝利幢・輪)、金剛杵。現代旗の構図は写さない",
+  "photos": [
+   "旗の意匠の伝統: 祈りの旗の五色(青白赤緑黄)と雪山、吉祥八宝(傘・魚・瓶・蓮・法螺・結び目・勝利幢・輪)、金剛杵。現代旗の構図は写さない(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_trident",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_vertical_solid",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_white",
+    "cloth_b": "flag_red",
+    "cloth_c": "flag_gold"
+   }
+  },
+  {
+   "p": "fg_crossbar",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_charge_sun_s_rim",
+   "at": [
+    0.6,
+    2.7,
+    0.06
+   ],
+   "mat": {
+    "cloth_charge": "flag_red",
+    "cloth_b": "flag_red",
+    "cloth_c": "flag_gold"
+   }
+  }
+ ]
+}

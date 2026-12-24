@@ -1,0 +1,61 @@
+{
+ "id": "flag_ne_1",
+ "name": "北欧の旗 #1",
+ "culture": "ne",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "北欧十字とカラスの旗・長船・槌・三つ巴の三角・斧。白地に黒いカラス、赤と白",
+  "photos": [
+   "旗の意匠の伝統: 北欧十字とカラスの旗・長船・槌・三つ巴の三角・斧。白地に黒いカラス、赤と白(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_ball",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_cloth_cross",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_red",
+    "cloth_b": "flag_white",
+    "cloth_c": "flag_blue"
+   }
+  },
+  {
+   "p": "fg_charge_hammer_s_rim",
+   "at": [
+    0.55,
+    3.08,
+    0.08296446496679229
+   ],
+   "mat": {
+    "cloth_charge": "flag_black",
+    "cloth_b": "flag_white",
+    "cloth_c": "flag_gold"
+   }
+  },
+  {
+   "p": "fg_stars3",
+   "at": [
+    1.25,
+    3.66,
+    0.06742454796949594
+   ],
+   "mat": {
+    "cloth_charge": "flag_black"
+   }
+  }
+ ]
+}

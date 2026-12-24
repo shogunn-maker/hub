@@ -1,0 +1,11 @@
+{
+ "format": "novel-note-index",
+ "version": 1,
+ "works": [
+  {
+   "id": "work-a",
+   "file": "work-a.enc.json",
+   "updatedAt": "2026-10-15T09:15:21.395Z"
+  }
+ ]
+}

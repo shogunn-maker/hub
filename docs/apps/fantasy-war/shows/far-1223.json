@@ -1,0 +1,182 @@
+{
+ "id": "far-1223",
+ "title": "風景の見え方のシミュレーター 第1版(戦略層〜戦術層・種36の世界)",
+ "date": "12-23",
+ "node": "m-facefar",
+ "items": [
+  {
+   "name": "山地に近づく",
+   "look": "同じ谷へ3段で近づく。雪・岩・森・谷・湖が、どの距離でもそれらしいか",
+   "panels": [
+    {
+     "kind": "far",
+     "label": "戦略層・310km(仮)",
+     "data": "shows/data/far_yama.json",
+     "c": 12.13,
+     "r": 12.673,
+     "az": 150,
+     "km": 310
+    },
+    {
+     "kind": "far",
+     "label": "その間・70km",
+     "data": "shows/data/far_yama.json",
+     "c": 12.13,
+     "r": 12.673,
+     "az": 150,
+     "km": 70
+    },
+    {
+     "kind": "far",
+     "label": "戦術層・14km(仮)",
+     "data": "shows/data/far_yama.json",
+     "c": 12.13,
+     "r": 12.673,
+     "az": 150,
+     "km": 14
+    }
+   ]
+  },
+  {
+   "name": "自分で近づく(山地)",
+   "look": "下のボタンか2本指で距離、1本指で向き。近づく途中が自然につながるか",
+   "panels": [
+    {
+     "kind": "far",
+     "label": "指で動かせます",
+     "data": "shows/data/far_yama.json",
+     "c": 12.13,
+     "r": 12.673,
+     "az": 150,
+     "km": 35,
+     "free": true
+    }
+   ]
+  },
+  {
+   "name": "森と畑に近づく",
+   "look": "同じ仕組みで、森・草地・畑・街が見分けられるか",
+   "panels": [
+    {
+     "kind": "far",
+     "label": "戦略層・310km(仮)",
+     "data": "shows/data/far_oka.json",
+     "c": 12.574,
+     "r": 12.718,
+     "az": 20,
+     "km": 310
+    },
+    {
+     "kind": "far",
+     "label": "その間・70km",
+     "data": "shows/data/far_oka.json",
+     "c": 12.574,
+     "r": 12.718,
+     "az": 20,
+     "km": 70
+    },
+    {
+     "kind": "far",
+     "label": "戦術層・14km(仮)",
+     "data": "shows/data/far_oka.json",
+     "c": 12.574,
+     "r": 12.718,
+     "az": 20,
+     "km": 14
+    }
+   ]
+  },
+  {
+   "name": "湖と川の平野に近づく",
+   "look": "同じ仕組みで、湖・川・平らな土地がそれらしいか",
+   "panels": [
+    {
+     "kind": "far",
+     "label": "戦略層・310km(仮)",
+     "data": "shows/data/far_heiya.json",
+     "c": 12.006,
+     "r": 12.211,
+     "az": 340,
+     "km": 310
+    },
+    {
+     "kind": "far",
+     "label": "その間・70km",
+     "data": "shows/data/far_heiya.json",
+     "c": 12.006,
+     "r": 12.211,
+     "az": 340,
+     "km": 70
+    },
+    {
+     "kind": "far",
+     "label": "戦術層・14km(仮)",
+     "data": "shows/data/far_heiya.json",
+     "c": 12.006,
+     "r": 12.211,
+     "az": 340,
+     "km": 14
+    }
+   ]
+  },
+  {
+   "name": "乾いた土地に近づく",
+   "look": "同じ仕組みで、木のない赤茶の土地に見えるか",
+   "panels": [
+    {
+     "kind": "far",
+     "label": "戦略層・310km(仮)",
+     "data": "shows/data/far_kawaki.json",
+     "c": 12.293,
+     "r": 12.235,
+     "az": 300,
+     "km": 310
+    },
+    {
+     "kind": "far",
+     "label": "その間・70km",
+     "data": "shows/data/far_kawaki.json",
+     "c": 12.293,
+     "r": 12.235,
+     "az": 300,
+     "km": 70
+    },
+    {
+     "kind": "far",
+     "label": "戦術層・14km(仮)",
+     "data": "shows/data/far_kawaki.json",
+     "c": 12.293,
+     "r": 12.235,
+     "az": 300,
+     "km": 14
+    }
+   ]
+  },
+  {
+   "name": "今と案をくらべる",
+   "look": "同じ場所・同じ角度。上が今の見せ方、下が今回の案",
+   "panels": [
+    {
+     "kind": "far",
+     "label": "今の見せ方",
+     "data": "shows/data/far_yama.json",
+     "c": 12.13,
+     "r": 12.673,
+     "az": 150,
+     "km": 35,
+     "now": true,
+     "sub": "今の色の決まりを同じ地面に当てた絵"
+    },
+    {
+     "kind": "far",
+     "label": "今回の案",
+     "data": "shows/data/far_yama.json",
+     "c": 12.13,
+     "r": 12.673,
+     "az": 150,
+     "km": 35
+    }
+   ]
+  }
+ ]
+}

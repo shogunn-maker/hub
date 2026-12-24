@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="世界ハニカム">
+<title>🌐 世界ハニカム</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fa;--panel-bg:#fff;--border:#d5dbe6;--text:#1c2330;--muted:#5d6878;--accent:#2563eb;--hud:rgba(255,255,255,.88)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141c;--panel-bg:#19212e;--border:#2c3748;--text:#e8edf5;--muted:#9aa6b8;--accent:#6ea0ff;--hud:rgba(20,28,40,.86)}}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;width:100%;overflow:hidden;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:8px;padding:4px 10px;min-height:44px;background:var(--panel-bg);border-bottom:1px solid var(--border)}
+.back-link{color:var(--accent);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ver{font-size:11px;color:var(--muted)}
+main{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.hud{position:absolute;left:8px;top:8px;background:var(--hud);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.4;pointer-events:none;max-width:calc(100% - 150px)}
+.hud b{font-size:15px}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:6px 8px calc(6px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.card{background:var(--hud);border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;pointer-events:auto}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;pointer-events:auto;width:100%}
+button{min-height:44px;min-width:0;padding:0 2px;white-space:nowrap;overflow:hidden;border-radius:10px;border:1px solid var(--border);background:var(--hud);color:var(--text);font-size:13px}
+#ex{grid-column:span 2}
+header button{min-width:44px;padding:0 10px}
+button:active{background:var(--accent);color:#fff}
+.seed{font-size:12px;color:var(--muted)}
+#err{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <a class="back-link" href="../../">← ハブに戻る</a>
+  <h1>🌐 世界ハニカム <span class="ver" id="ver"></span></h1>
+  <a href="design/" style="font-size:12px;color:var(--accent,#2a6fdb);padding:0 6px;white-space:nowrap">見せ方の設計</a>
+  <button id="dice" aria-label="新しい世界" title="新しい世界">🎲</button>
+</header>
+<main>
+  <div id="bg" style="position:absolute;z-index:0;inset:0;background-size:cover;background-position:center top;filter:saturate(.9)"></div>
+  <canvas id="cv"></canvas>
+  <canvas id="ov" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+  <div class="hud" id="hud"></div>
+  <div class="bar">
+    <div class="card" id="info" hidden></div>
+    <div class="card" id="trp" hidden></div>
+    <div class="card" id="arp" hidden></div>
+    <div class="row">
+      <button id="zin" aria-label="拡大">＋</button>
+      <button id="zout" aria-label="縮小">－</button>
+      <button id="tdn" aria-label="見下ろす">⤒</button>
+      <button id="tup" aria-label="斜めにする">⤓</button>
+      <button id="rl" aria-label="左回り">↺</button>
+      <button id="rr" aria-label="右回り">↻</button>
+      <button id="ex" aria-label="高さの倍率">高×1</button>
+      <button id="dive" aria-label="選んだマスへ降りる" hidden>🔍 降りる</button>
+      <button id="pat" aria-label="模様の表示切替">模様</button>
+      <button id="stamp" aria-label="絵記号の表示切替">絵記号</button>
+      <button id="smooth" aria-label="地面の見た目を切り替え">滑らか</button>
+      <button id="boom" aria-label="選んだ火山が噴火" title="選んだ火山が噴火(火山の絵のあるマスを選ぶ)">🌋</button>
+      <button id="home" aria-label="世界全体">🌍</button>
+      <button id="trn" aria-label="輸送費用の計算">🚚</button>
+      <button id="arn" aria-label="兵種の一覧">⚔️</button>
+      <button id="sea" aria-label="季節">🌸</button>
+    </div>
+  </div>
+  <canvas id="mini" aria-label="世界の小さな地図" style="position:absolute;inset:auto;left:auto;bottom:auto;right:8px;top:8px;width:120px;height:64px;border:1px solid var(--border);border-radius:8px;background:var(--hud)"></canvas>
+  <div id="err" hidden></div>
+</main>
+<script>window.APP_VER='0.92';</script>
+<script src="world.js?v=0.92"></script>
+<script src="transport.js?v=0.92"></script>
+<script src="realm.js?v=0.92"></script>
+<script src="sekai.js?v=0.92"></script>
+<script src="sprites.js?v=0.92"></script>
+<script src="view.js?v=0.92"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  $('ver').textContent='v'+window.APP_VER;
+  var params=new URLSearchParams(location.search);
+  var seed=params.get('seed')?(parseInt(params.get('seed'),10)||1):((Math.random()*1e6)|0)+1;
+  var sk,view;
+  function fmtLen(m){return m>=1000?(m/1000>=100?Math.round(m/1000):(m/1000).toFixed(m>=10000?0:1))+'km':(m>=100?Math.round(m):m.toFixed(m>=10?0:1))+'m';}
+  function biomeName(b){return b===0?'海':(SekaiWorld.BIOME[b]||'?');}
+  function hudUpdate(st,mesh){
+    if(!mesh)return;
+    miniMark(st);
+    var L=mesh.L;
+    $('hud').innerHTML='<b>層'+L+' '+Sekai.LAYER_NAME[L]+'</b> ・ 1マス '+fmtLen(mesh.s)+'<br><span class="seed">種 '+seed+' ・ '+mesh.m+'マス ・ 生成 '+Math.round(mesh.ms)+'ms</span>';
+  }
+  function selUpdate(p){
+    var card=$('info'),dive=$('dive');
+    if(!p){card.hidden=true;dive.hidden=true;return;}
+    var w=sk.w,t='<b>層'+p.L+' '+Sekai.LAYER_NAME[p.L]+'</b> のマス ('+p.q+', '+p.r+')<br>標高 '+Math.round(p.h)+'m ・ '+biomeName(p.b);
+    if(p.L===0){
+      var c=p.q+((p.r-(p.r&1))>>1),i=p.r*w.W+c;
+      if(i>=0&&i<w.N){t+=' ・ 岩石 '+SekaiWorld.ROCK[w.rock[i]]+'<br>降水 '+Math.round(w.precip[i])+'mm ・ 気温 '+w.temp[i].toFixed(0)+'℃ ・ 肥沃度 '+w.fertility[i].toFixed(2)+(w.cont[i]?' ・ '+(w.cont[i]>=4?'島':'大陸'+w.cont[i]):'');}
+    }
+    card.innerHTML=t;card.hidden=false;dive.hidden=p.L>=Sekai.NL-1;
+  }
+  // 小さな世界の地図(絵本の「小さな地球儀」のように、いまどこを見ているかを示す)。押すとそこへ移動する
+  var mini={ox:0,oy:0,sx:1,sy:1,ready:false};
+  function miniBuild(){
+    var c=$('mini'),w=sk.w,dp=Math.min(window.devicePixelRatio||1,2),cw=120,ch=64,x=c.getContext('2d'),P=[0,0],q,r,i,col,bc=SekaiView.BIOME_COL;
+    c.width=cw*dp;c.height=ch*dp;x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#16324f';x.fillRect(0,0,cw,ch);
+    var s0=Sekai.spacing(0),W=(w.W+0.5)*s0,H=(w.H-1)*s0*Math.sqrt(3)/2;mini.sx=cw/W;mini.sy=ch/H;mini.ready=true;
+    for(r=0;r<w.H;r++)for(var cc=0;cc<w.W;cc++){i=r*w.W+cc;q=cc-((r-(r&1))>>1);Sekai.pos(0,q,r,P);
+      if(w.land[i]){col=bc[w.biome[i]]||[79,138,69];if(w.elev[i]>4200)col=[240,244,248];x.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';}
+      else x.fillStyle=w.elev[i]>-200?'#3b7fa8':'#16324f';
+      x.fillRect(P[0]*mini.sx-1.5,P[1]*mini.sy-1.5,3.2,3.2);}
+    mini.img=x.getImageData(0,0,c.width,c.height);
+  }
+  function miniMark(st){
+    if(!mini.ready)return;var c=$('mini'),x=c.getContext('2d'),dp=c.width/120;
+    x.putImageData(mini.img,0,0);x.setTransform(dp,0,0,dp,0,0);
+    var mx=st.fx*mini.sx,my=st.fy*mini.sy;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(mx,my,5,0,6.2832);x.stroke();
+    x.fillStyle='#e0392b';x.beginPath();x.arc(mx,my,3,0,6.2832);x.fill();
+  }
+  $('mini').addEventListener('click',function(e){
+    var r=this.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width*120/mini.sx,fy=(e.clientY-r.top)/r.height*64/mini.sy;
+    view.jumpTo(fx,fy,view.st.ppm);
+  });
+  function start(){
+    $('err').hidden=true;
+    var t0=performance.now();
+    sk=Sekai.create(seed);
+    var wms=Math.round(performance.now()-t0);
+    if(view){ /* 新しい世界: 画面を作り直す */ var old=$('cv'),n=old.cloneNode(false);old.parentNode.replaceChild(n,old);}
+    try{
+      view=SekaiView.create($('cv'),sk,{onFrame:hudUpdate,onSelect:selUpdate,overlay:$('ov')});
+    }catch(e){$('err').hidden=false;$('err').textContent='WebGL を使えない環境です: '+e.message;return;}
+    view.resize();selUpdate(null);miniBuild();
+    window.__sk=sk;window.__view=view;window.__worldMs=wms;
+    history.replaceState(null,'','?seed='+seed);
+  }
+  // 輸送費用の計算(POLICY §25)。量と距離を選ぶと、運び方ごとの到着量・消える量・日数・別払いを出す
+  var TR={amt:100,dist:10,open:false};
+  var PAYN={mana:'魔力'};
+  var CIMG={cart:'handcart',wagon:'wagon',smallboat:'boat_row',midship:'ship_coast',smallboat2:'barge',bigship:'ship_l',airship:'airship',dragon:'dragon_tr'};
+  function cim(k){return CIMG[k]?'<img src="assets/world2/'+CIMG[k]+'.png?v='+window.APP_VER+'" style="height:30px;vertical-align:middle;margin-right:4px">':'';}
+  function trRender(){
+    var C=SekaiTransport.CARRIERS,t='<b>🚚 輸送の費用</b> <button id="trx" style="min-height:32px;float:right">閉じる</button><br>'
+      +'量 <select id="tra">'+[10,100,1000,10000].map(function(v){return '<option'+(v===TR.amt?' selected':'')+'>'+v+'</option>';}).join('')+'</select> ・ 距離 <select id="trd">'
+      +[2,5,10,20,50,100].map(function(v){return '<option value="'+v+'"'+(v===TR.dist?' selected':'')+'>'+v+'マス</option>';}).join('')+'</select>'
+      +'<div style="overflow:auto;max-height:42vh"><table style="border-collapse:collapse;width:100%;font-size:12px"><tr style="color:var(--muted)"><td>運び方</td><td>着く量</td><td>消える量</td><td>日数</td><td>別払い</td></tr>';
+    Object.keys(C).forEach(function(k){
+      var h=SekaiTransport.haul(k,TR.amt,TR.dist),pay=Object.keys(h.pay).map(function(p){return (PAYN[p]||p)+h.pay[p];}).join(' ')||'―';
+      t+='<tr style="border-top:1px solid var(--border)"><td style="white-space:nowrap">'+cim(k)+C[k].name+'</td><td><b>'+Math.round(h.arrive)+'</b></td><td>'+Math.round(h.eat)+'</td><td>'+h.days+'日</td><td>'+pay+'</td></tr>';
+    });
+    t+='</table></div><span class="seed">荷車=運ぶ人の食糧のみ / 馬車・小舟=4割消える / 大型船=3割 / 空=1/3だけ着き魔力も払う</span>';
+    $('trp').innerHTML=t;$('trp').hidden=false;
+    $('tra').onchange=function(){TR.amt=+this.value;trRender();};$('trd').onchange=function(){TR.dist=+this.value;trRender();};
+    $('trx').onclick=function(){$('trp').hidden=true;};
+  }
+  var UN=[['inf','歩兵'],['spear','槍兵'],['archer','弓兵'],['knight_h','騎兵'],['knight_hv','重装騎士'],['mage_x','魔術師'],['cmd','指揮官'],['trebuchet','投石機'],['siegetower','攻城塔'],['supply','補給兵'],['merchant','商人'],['medic','衛生兵']];
+  function arRender(){var t='<b>⚔️ 兵種</b> <button id="arx" style="min-height:32px;float:right">閉じる</button><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+    UN.forEach(function(u){t+='<div style="width:64px;text-align:center;font-size:11px"><img src="assets/world2/'+u[0]+'.png?v='+window.APP_VER+'" style="height:64px;max-width:64px;object-fit:contain"><br>'+u[1]+'</div>';});
+    t+='</div><span class="seed">軍の表示は、軍の仕組みができ次第この絵で出します</span>';$('arp').innerHTML=t;$('arp').hidden=false;$('arx').onclick=function(){$('arp').hidden=true;};}
+  var SEAI=['🌸','☀️','🍁','❄️'];
+  $('sea').onclick=function(){var n=(SekaiSprites.season()+1)%4;SekaiSprites.setSeason(n);this.textContent=SEAI[n];view.draw();};
+  $('sea').textContent=SEAI[SekaiSprites.season()];
+  $('arn').onclick=function(){if($('arp').hidden)arRender();else $('arp').hidden=true;};
+  $('trn').onclick=function(){if($('trp').hidden)trRender();else $('trp').hidden=true;};
+  var EXV=[0.6,1,1.6,2.5],exi=1;
+  $('dice').onclick=function(){seed=((Math.random()*1e6)|0)+1;start();};
+  $('zin').onclick=function(){view.zoomTo(view.st.ppm*2.2);};
+  $('zout').onclick=function(){view.zoomTo(view.st.ppm/2.2);};
+  $('tdn').onclick=function(){view.setTilt(view.tiltDeg()-10);};
+  $('tup').onclick=function(){view.setTilt(view.tiltDeg()+10);};
+  $('rl').onclick=function(){view.rotate(-Math.PI/6);};
+  $('rr').onclick=function(){view.rotate(Math.PI/6);};
+  $('ex').onclick=function(){exi=(exi+1)%EXV.length;$('ex').textContent='高×'+EXV[exi];view.setExMul(EXV[exi]);};
+  $('home').onclick=function(){view.reset();view.select(null);};
+  $('dive').onclick=function(){
+    var p=view.getSel();if(!p)return;var m=view.mesh,P=[0,0];Sekai.pos(p.L,p.q,p.r,P);
+    var nextS=Sekai.spacing(Math.min(Sekai.NL-1,p.L+1));
+    view.jumpTo(P[0],P[1],Math.max(view.st.ppm*1.01,48/nextS));
+    view.select(null);
+  };
+  var patOn=true;
+  $('pat').onclick=function(){patOn=!patOn;$('pat').style.opacity=patOn?1:.5;view.setPattern(patOn);};
+  var stampOn=true;
+  $('stamp').onclick=function(){stampOn=!stampOn;$('stamp').style.opacity=stampOn?1:.5;view.setStamps(stampOn);};
+  var smoothOn=true;
+  $('smooth').onclick=function(){smoothOn=!smoothOn;$('smooth').textContent=smoothOn?'滑らか':'角ばり';view.setSmooth(smoothOn);};
+  $('boom').onclick=function(){ // 噴火: もともと火山のある所だけが噴火する。山の高さが少し増し、噴煙が増える(差分は下の層にも伝わる)
+    var p=view.getSel();
+    if(!p){$('info').innerHTML='火山の絵があるマスを選んでから 🌋 を押してください';$('info').hidden=false;return;}
+    var v=view.findVolcano(p.L,p.q,p.r);
+    if(!v){$('info').innerHTML='ここは火山ではありません。火山の絵がある所を選んでください';$('info').hidden=false;return;}
+    var P=[0,0],s=Sekai.spacing(p.L),R=3,qs=new Int32Array(400),rs=new Int32Array(400),n,i,d,peak=Math.max(s*0.02,3);
+    if(p.L>=1){Sekai.pos(p.L,v[0],v[1],P);n=sk.cellsIn(p.L,P[0],P[1],R*s,qs,rs);
+      for(i=0;i<n;i++){var Q=[0,0];Sekai.pos(p.L,qs[i],rs[i],Q);d=Math.hypot(Q[0]-P[0],Q[1]-P[1])/(R*s*1.15);if(d<1)sk.applyDiff(p.L,qs[i],rs[i],peak*Math.pow(1-d,1.5));}
+      sk.invalidateBelow(p.L);}
+    view.addVolcano(p.L,v[0],v[1]);
+  };
+  window.addEventListener('load',start);
+})();
+</script>
+</body>
+</html>

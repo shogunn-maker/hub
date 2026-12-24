@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>石造りの城の部品キット(試作)</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f4;--p:#fff;--bd:#d6d6dc;--tx:#1c1c1f;--mu:#666670;--ac:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#141416;--p:#1e1e22;--bd:#34343a;--tx:#ececf0;--mu:#9a9aa5;--ac:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:760px;margin:0 auto;padding:12px 16px}
+h1{font-size:1.15rem;margin:4px 0}h2{font-size:1rem;margin:18px 0 6px}
+.note{font-size:.82rem;color:var(--mu);margin:2px 0 8px;line-height:1.55}
+#stage{width:100%;height:58dvh;min-height:330px;background:#c9d6e2;border-radius:12px;touch-action:none;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{font:inherit;font-size:.9rem;padding:7px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--p);color:var(--tx)}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lab{font-size:.78rem;color:var(--mu);align-self:center;margin-right:2px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;background:var(--p);border-radius:10px;overflow:hidden}
+td,th{border-bottom:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600}
+.box{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:.86rem;line-height:1.6}
+ol,ul{margin:4px 0;padding-left:1.3em}li{margin:2px 0}
+.tex{display:flex;flex-wrap:wrap;gap:8px}.tex figure{margin:0;width:112px;font-size:.72rem;color:var(--mu)}.tex img{width:112px;height:112px;border-radius:8px;display:block;object-fit:cover}
+</style>
+<script type="importmap">{"imports":{"three":"../sekai-hex/design/vendor/three.module.min.js"}}</script>
+</head><body><div class="w">
+<h1>石造りの城の部品キット(試作)</h1>
+<p class="note">概要: 城を「部品」(城壁の一間・円塔・角塔・門・天守・大広間)に分け、手本にした実在の城の並べ方に沿って組みます。切石・荒石・石畳・城門の絵は Unsplash の写真から、屋根と草地の絵は無料の画像AI(Z-Image Turbo)で作り、つなぎ目が目立たないように整えて貼っています。近くで見る前提で、胸壁・狭間・持ち送り・門の落とし格子まで形にしてあります。寸法・色・並べ方はすべて私の案で、まだ決まっていません。</p>
+<canvas id="stage"></canvas>
+<div class="bar"><span class="lab">城の型</span><button data-t="edw" class="on">円塔の城(コンウィ城)</button><button data-t="nor">方形の天守(ロチェスター城)</button><button data-t="con">二重の城壁(ボーマリス城)</button><button data-t="kit">部品の一覧</button></div>
+<div class="bar"><span class="lab">塔の上</span><button data-r="flat" class="on">胸壁(英国式)</button><button data-r="cone">円錐屋根(フランス式)</button></div>
+<div class="bar"><span class="lab">寄る</span><button data-v="all">全体</button><button data-v="gate">門</button><button data-v="tower">塔</button><button data-v="ward">中庭</button></div>
+<div class="box" id="info">読み込み中…</div>
+<div class="box" style="margin-top:8px"><b>自動で組む(第2段・12-11)</b>: 31種類の型(実在の城に学んだ20・異世界11)×規模×文化×異世界の柱4つで組みます。→ <a href="castle_gen2.html">城を自動で組む(第2段)</a></div>
+<div class="box" style="margin-top:8px"><b>自動で組む(第1段の試作・12-11)</b>: 型・規模・種を選ぶと、地面に合わせて城の設計図を作り、ここの部品で3Dに組みます。平面図と、手本の城との比べの表もあります。→ <a href="castle_gen.html">城を自動で組む</a></div>
+
+<h2>部品の一覧</h2>
+<p class="note">「部品の一覧」の画面では、左から番号の順に並びます。三角形の数は、いま選んでいる「塔の上」の形でのものです。</p>
+<table id="kit"><tr><th>番号</th><th>部品</th><th>役割</th><th>寸法(仮)</th><th>三角形</th></tr></table>
+
+<h2>並べ方の決まり</h2>
+<div class="box"><ol>
+<li><b>城 → 囲い</b>: 城の型が、塔と門の位置(囲いの角)を決める。囲いは1重か2重(二重の城壁)。</li>
+<li><b>囲い → 城壁</b>: となり合う塔・門の間を、城壁の一間でつなぐ。城壁の外側は囲いの中心から遠い側。</li>
+<li><b>城壁 → 胸壁と狭間</b>: 外側の縁に胸壁(凸凹)を1.7mおきに置く。狭間(矢を射る細い窓)は外の面に6mおき。内側には低い縁だけ。</li>
+<li><b>塔 → 上の形</b>: 「胸壁」なら持ち送りの上に張り出した胸壁と床。「円錐屋根」なら胸壁の代わりにスレートの円錐と頂の飾り。</li>
+<li><b>門 → 通路</b>: 門は城壁の線の上に置き、アーチの通路を抜く。中ほどに城門(木の扉)、外側に半分上げた落とし格子。二重の城では門の両脇に円塔を付ける。</li>
+<li><b>中 → 天守・大広間</b>: 方形の天守は囲いの奥に、角の小塔と前の建屋(前塔)付きで置く。円塔の城では、外側の郭の壁ぞいに大広間を置き、郭を仕切る壁で内と外に分ける。</li>
+<li><b>根元</b>: 塔・城壁・天守の根元は、外へ広がる斜めの台(荒石)にする。</li>
+</ol></div>
+
+<h2>手本にした城(実在)</h2>
+<div class="box"><ul>
+<li><b>円塔の城</b>: コンウィ城(ウェールズ、1283〜1289年)。細長い囲いに円塔8つ、郭を仕切る壁、外側の郭の大広間、内側の郭の4つの塔に小塔。</li>
+<li><b>方形の天守</b>: ロチェスター城(イングランド、天守は1127年ごろ)。四角い天守(約21m角)、角の小塔、前塔、四角い囲い。</li>
+<li><b>二重の城壁</b>: ボーマリス城(ウェールズ、1295年〜)。四角い内の囲い(角と中ほどに円塔、南北に双塔の門)と、低い八角の外の囲い。堀はまだ作っていない。</li>
+</ul><p class="note">形は概説(英語版Wikipediaの各城の記事)から読み取った大まかな並びで、実測図ではありません。</p></div>
+
+<h2>素材の絵</h2>
+<p class="note">切石・荒石・石畳・城門の4枚は Unsplash の写真から作った(12-12 差し替え。撮影者とページは castle_gen2.html の表と assets/castle/tex/CREDITS.md)。スレートと草地は Hugging Face の Z-Image Turbo(利用条件 Apache 2.0。作った絵は商用も含めて自由に使える)で作成。文字・記号は入れていない。大きな明暗のむらをならし、上下は横の目地で、左右は段ごとに縦の目地で切って、つなぎ目が石や瓦を割らないようにした(道具: assets/castle/tools/)。</p>
+<div class="tex">
+<figure><img src="assets/castle/tex/castle_wall.jpg" alt=""><div>切石(城壁・塔)</div></figure>
+<figure><img src="assets/castle/tex/castle_rubble.jpg" alt=""><div>荒石(根元の台・床)</div></figure>
+<figure><img src="assets/castle/tex/castle_roof.jpg" alt=""><div>スレート(屋根)</div></figure>
+<figure><img src="assets/castle/tex/castle_cobble.jpg" alt=""><div>石畳(中庭・通路)</div></figure>
+<figure><img src="assets/castle/tex/castle_grass.jpg" alt=""><div>草地(外)</div></figure>
+<figure><img src="assets/castle/tex/castle_gate.jpg" alt=""><div>城門(扉)</div></figure>
+</div>
+
+<h2 id="spec">城のバリエーションの仕様(12-11 改11・第1段は決定、詳細設計も決定、試作あり)</h2>
+<p class="note">概要: 世界の城(ヨーロッパ・中東・インド・ロシア・中国・朝鮮・日本)を調べ、城の違いを5つの軸に分けました。立地・郭の並べ方・規模・街との関係・時代と文化の見た目です。さらに、ゲームやアニメの異世界の城に共通する考え方を調べ、6つめの軸「異世界の度合い」として足しました(8の段)。異世界の柱は、ユーザーが挙げた4つ(巨木を使う・浮島用の城・彫刻が異生物・形が異形)です(9の段)。この軸を組み合わせて、下の「型の一覧」の城を、同じ作り方(部品と並べ方の決まり)で作り分けます。城は「郭(囲い)のつながり」として表し、高さの段(層)と、郭や棟をつなぐ通路(渡り廊下・橋・階段)で広げます。まだ作っていません。</p>
+
+<div class="box"><b>1. 世界の城から学んだこと(どの文化にも共通する考え方)</b><ul>
+<li><b>地形を守りに使う</b>: 山・尾根・岬・水辺に合わせて囲いの形が決まる。平地では堀と壁の高さで補う。</li>
+<li><b>郭を重ねる</b>: 外ほど低く、内ほど高い。中心は城主の住まい(天守・居館・宮殿)。</li>
+<li><b>門の前で敵を閉じ込める</b>: 門の手前に小さな囲いを作り、曲がらせてから次の門へ。ヨーロッパのバービカン、中国と朝鮮の瓮城、日本の枡形、インドの何重にも続く門は同じ考え方。</li>
+<li><b>壁から張り出して横から撃つ</b>: 壁に沿って塔や張り出し(朝鮮の雉、中国の馬面)を等間隔に置く。</li>
+<li><b>建物どうしを通路でつなぐ</b>: 日本の渡櫓(天守と小天守をつなぐ屋根付きの通路)、ドイツ騎士団の城の、壁の外へ伸びる橋の先の塔、城壁の上の通路。</li>
+<li><b>町と城の関係はいろいろ</b>: 城だけ、城の外に町、町の中心に城塞(クレムリン・アレッポの丘の城)、城の中に町(ジャイサルメール)、内城と外城の二重(中国の城と郭)、町の城壁と、いざという時に逃げ込む山の城の組(朝鮮・日本の詰城)、町全体が要塞(水原華城・星形要塞)。</li>
+<li><b>大砲の時代(16〜17世紀)は形が変わる</b>: 高く薄い壁から、低く厚く斜めの壁と星形の稜堡へ。</li>
+<li><b>中に要るもの</b>: 井戸と貯水池、礼拝堂や寺院、倉、広間、市場(町を含む型)。</li>
+</ul></div>
+
+<div class="box"><b>2. 6つの軸</b>
+<table>
+<tr><th>軸</th><th>選ぶもの</th></tr>
+<tr><td>立地</td><td>平地/丘(平山城)/山頂/尾根/山腹/岬の突端(三方が崖で一方だけ厚く守る)/岩山/川岸/湖岸・海岸/島/湿地/砂漠</td></tr>
+<tr><td>郭の並べ方</td><td>1つの囲い/四角い中庭の館/入れ子(同心円・輪郭式)/一列に連なる(連郭式)/片寄せ(梯郭式)/渦巻き(渦郭式)/中心から枝分かれ(渡り廊下)</td></tr>
+<tr><td>規模</td><td>塔の城/小さな城(郭1)/中くらい(郭2)/大城郭(郭3〜5)/城壁都市/何kmもの長い壁で山を囲む要塞</td></tr>
+<tr><td>街との関係</td><td>城だけ/城下町/町の中心の城塞/城の中に町/内城と外城/町の城壁と逃げ込む山の城の組/町全体が要塞</td></tr>
+<tr><td>異世界の度合い</td><td>なし(実在の城どおり)/誇張だけ(高さ・尖塔・色・大きさ)/魔法の部品を足す(結界・浮く岩・結晶・溶岩の堀)/現実にない土台(空に浮く・巨木・崖の中)</td></tr>
+<tr><td>時代と文化の見た目</td><td>中世の高い石の壁/大砲時代の低く厚い壁と稜堡/文化ごとの見た目(欧州の石造り・日本の石垣と白壁・中国の煉瓦の城壁と楼閣・中東の切石や日干し煉瓦・インドの砂岩と宮殿・ロシアの赤煉瓦)</td></tr>
+</table></div>
+
+<div class="box"><b>3. 型の一覧(手本はすべて実在)</b>
+<table>
+<tr><th>型</th><th>立地・並べ方・街</th><th>手本</th></tr>
+<tr><td>塔の城</td><td>平地か丘・塔1つと小さな囲い・城だけ</td><td>スコットランドのタワーハウス</td></tr>
+<tr><td>円塔の囲い城</td><td>平地・1つの囲い・城だけか城下町</td><td>コンウィ城(試作済み)</td></tr>
+<tr><td>方形の天守の城</td><td>平地・1つの囲い</td><td>ロチェスター城(試作済み)</td></tr>
+<tr><td>四角い中庭の水城</td><td>水堀・四隅に塔の四角い館</td><td>ボディアム城</td></tr>
+<tr><td>同心円の城</td><td>平地か丘・入れ子</td><td>ボーマリス城(試作済み)・クラック・デ・シュヴァリエ</td></tr>
+<tr><td>岬の城</td><td>岬の突端・一方だけ厚い壁と堀</td><td>クリーブシュタイン城</td></tr>
+<tr><td>山頂の段々の城</td><td>山頂・入れ子と段</td><td>ホーエンザルツブルク城・マルクスブルク</td></tr>
+<tr><td>尾根の連郭城</td><td>尾根・一列に連なる</td><td>小谷城・プラハ城</td></tr>
+<tr><td>平山城(天守と渡櫓)</td><td>丘・渦巻きか片寄せ・城下町</td><td>姫路城</td></tr>
+<tr><td>騎士団の修道院城</td><td>川岸・四角い館を一列に連ねる</td><td>マルボルク城</td></tr>
+<tr><td>島の城</td><td>湖や川の島・橋でつなぐ</td><td>アイリーン・ドナン城</td></tr>
+<tr><td>宮殿と城塞</td><td>丘・宮殿の中庭の連なりと城塞</td><td>アルハンブラ</td></tr>
+<tr><td>町の中心の城塞</td><td>町の中の丘か川岸・町を見下ろす</td><td>アレッポ城・モスクワのクレムリン</td></tr>
+<tr><td>城の中に町</td><td>丘や岩山・城の囲いの中に町</td><td>ジャイサルメール城・カルカソンヌのシテ・モン・サン・ミシェル</td></tr>
+<tr><td>長い壁の山の要塞</td><td>山並み・谷ごと長い壁で囲む</td><td>クンバルガル城・南漢山城</td></tr>
+<tr><td>格子の城壁都市</td><td>平地・内城と外城・門ごとに瓮城</td><td>西安・北京・南京</td></tr>
+<tr><td>地形に沿う城壁都市</td><td>丘や川・町の城壁と城</td><td>アビラ・ローテンブルク・コンウィの町</td></tr>
+<tr><td>町と要塞の一体型</td><td>平地と山・町の城壁に砲台と張り出し</td><td>水原華城</td></tr>
+<tr><td>日干し煉瓦の城塞都市</td><td>砂漠・城の中に町</td><td>アルゲ・バム</td></tr>
+<tr><td>星形の要塞都市</td><td>平地・稜堡の囲い</td><td>パルマノーヴァ・ブルタンジュ</td></tr>
+</table></div>
+
+<div class="box"><b>4. 層(高さの重なり)</b><ol>
+<li>地面の段: 平地・丘・山の尾根。段ごとに石垣(擁壁)で支える。</li>
+<li>郭の高低: 外の郭より内の郭を高く。郭の間は坂か階段か門の通路で上がる。</li>
+<li>建物の階: 居館は3〜6階。下ほど窓が小さく、上ほど大きい。</li>
+<li>屋根の上: 塔の上の小塔、屋根窓、小さな尖塔。</li>
+</ol></div>
+
+<div class="box"><b>5. つなぎ(渡り廊下風に広げる)</b><ul>
+<li>城壁の上の通路(いまもある)/屋根付きの渡り廊下(渡櫓)/郭の間の空中橋/壁の外へ伸びる橋の先の塔/階段と坂/門の通路/堀の橋と跳ね橋。</li>
+<li>決まり: 中心の棟から、つなぎを1本伸ばすごとに、先に棟か塔か次の郭を1つ置く。枝の先からさらに枝を伸ばせる。高さの違う所は、階段か坂か橋でつなぐ。</li>
+</ul></div>
+
+<div class="box"><b>6. 足す部品</b>
+<p>石垣(擁壁)・段の上の城壁・坂と階段・渡り廊下・空中橋・水堀と跳ね橋・門の前の囲い(バービカン/瓮城/枡形を1つの部品の変え方で)・壁の張り出し・何階もある居館・礼拝堂や寺院・井戸と貯水池・町の城壁と町の門・稜堡と土の斜面。異世界の部品(8の段): 細く高い尖塔の群れ・浮く岩の土台と結晶・縁から落ちる滝・地面とつなぐ鎖・結界のドーム・溶岩の堀・巨木の幹と枝の床・崖に彫った面と崖から吊るす塔。町の中の家は、家の部品キット(house_grammar)の家を並べる。</p></div>
+
+<div class="box"><b>7. 作る順番(12-11 決定: 並べ方を欧州の石造りで固めてから、文化と異世界を足す)</b><ol>
+<li>立地: 段と石垣、水堀と橋。段の上に城壁を建てる決まり。</li>
+<li>棟と門: 何階もある居館・礼拝堂・門の前の囲い・壁の張り出し。</li>
+<li>つなぎ: 渡り廊下・空中橋・階段と坂。</li>
+<li>郭の並べ方: 入れ子・一列・片寄せ・渦巻き・枝分かれで、城の型を作る。</li>
+<li>街との関係: 城下町・城の中に町・城壁都市(家の部品キットの家を並べる)。</li>
+<li>大砲の時代: 稜堡と星形の要塞都市。</li>
+<li>文化ごとの見た目: 部品の形と絵を文化ごとに差し替える。</li>
+<li>異世界の要素: 9の段の柱4つ(巨木・浮島・異生物の彫刻・異形の形)を先に。そのほかの考え方は後から。</li>
+</ol>
+<p class="note">重さの目安(見込み): 大城郭は三角形5〜10万。町を含む型は家の分でさらに増えるので、遠くの所を簡単な形に切り替える仕組みが要る(5の段で作る)。城どうしの網(本城と支城、包囲の陣城)は、世界地図の層で扱う。</p>
+<p class="note">調べた資料: 英語版Wikipedia『Castle』『Concentric castle』『Hill castle』『Lowland castle』『Chinese city wall』『Hwaseong Fortress』『Hill Forts of Rajasthan』『Kasbah』『Kremlin (fortification)』『Citadel of Aleppo』『Japanese castle』、nippon.com『日本の城』、トルン市『Architecture of Teutonic castles』、日本の城の用語集。</p></div>
+<div class="box"><b>8. 異世界の城から学んだこと(ゲーム・アニメ・物語に共通する考え方)</b>
+<p class="note">特定の作品の城の形・名前・デザインは写さず、多くの作品に繰り返し出てくる考え方だけを取り出しました。どれも実在の城の考え方を大げさにしたものか、現実にない土台に置き換えたものです。</p><ul>
+<li>高さと孤立を大げさにする: 現実の山城の「高い所は守りやすく遠くが見える」を、ありえない岩峰や断崖の上へ。</li>
+<li>色と輪郭で城の主がわかる: 善の側は白・金・淡い色、細く高い尖塔の群れと旗、緑の丘や滝のそば。悪の側は黒・赤・紫、棘や角張った塔、荒れ地・火山・溶岩の堀。</li>
+<li>魔導師の塔: 細く高い一本の塔を、湖・島・山頂・砂漠などの人里離れた所に。上の階に工房、下に書庫や住まい。結界や、招かれた者にだけ開く階段で守る。城に付いた宮廷魔導師の塔もある。</li>
+<li>空に浮かぶ城: 地面から引きちぎられた岩塊の上に建ち、下に雲や結晶が突き出る。縁から滝が落ち、鎖で地面につなぎ止める。島がいくつもあれば橋でつなぐ。行き来は飛ぶ・長い階段・昇降機。</li>
+<li>自然と一体の城: 巨木の幹や枝に床を架ける城、崖を彫り込んだ城、崖から逆さに吊るした塔、自然に飲み込まれた古い城。</li>
+<li>大きさの誇張: 住む人も部屋の数を知らないほど大きく、代々の主が棟を継ぎ足して形が不揃い。迷路のような中、隠し通路。</li>
+<li>守りの誇張: 結界のドームで町ごと覆う、底なしの堀や溶岩の堀、向きの変わる階段。現実の「門の前で迷わせて閉じ込める」をさらに強めたもの。</li>
+<li>役目を1つにまとめる: 要塞と牢獄と王の権威の象徴、または魔法の学院を、1つの城にまとめる。</li>
+</ul>
+<table>
+<tr><th>異世界の型</th><th>どう作るか(6つの軸での選び方)</th><th>元になった考え方</th></tr>
+<tr><td>白亜の王城</td><td>丘か崖の上・入れ子・城下町。誇張(白い壁、細く高い尖塔の群れ、旗)</td><td>善の城の色と輪郭、大きさの誇張</td></tr>
+<tr><td>魔王の城</td><td>火山か荒れ地の岩山・入れ子か渦巻き。黒い岩、棘と角張った塔、溶岩の堀</td><td>悪の城の色と輪郭、守りの誇張</td></tr>
+<tr><td>魔導師の塔</td><td>湖の島・山頂・砂漠・城の一角。塔1つ(何階も)と小さな囲い、結界</td><td>魔導師の塔</td></tr>
+<tr><td>魔法の学院の城</td><td>丘か湖岸・中心の棟から枝分かれ。高さの違う塔の群れを渡り廊下と空中橋でつなぐ</td><td>魔導師の塔、役目を1つにまとめる</td></tr>
+<tr><td>空に浮かぶ城</td><td>浮く岩の土台・1つの囲いか入れ子。下に結晶、縁から滝、地面へ鎖</td><td>空に浮かぶ城</td></tr>
+<tr><td>浮島の群れの城</td><td>浮く岩の土台を何個も・枝分かれ。島どうしを橋でつなぐ</td><td>空に浮かぶ城、渡り廊下</td></tr>
+<tr><td>巨木の城</td><td>巨木の幹・高さの段ごとに枝の床。棟を幹の周りに巻き、つり橋でつなぐ</td><td>自然と一体の城</td></tr>
+<tr><td>崖の城</td><td>断崖・崖に彫った面と、崖から吊るした塔。上の台地へ階段と昇降機</td><td>自然と一体の城</td></tr>
+<tr><td>結界の城塞都市</td><td>平地か丘・町全体が要塞。町の城壁の上を結界のドームで覆う</td><td>守りの誇張、町と城の関係</td></tr>
+<tr><td>継ぎ足しの巨城</td><td>山か丘・時代の違う棟を何重にも継ぎ足す。高さも向きも不揃い</td><td>大きさの誇張</td></tr>
+<tr><td>自然に飲み込まれた城</td><td>どの立地でも・壊れた壁や塔に木と蔦がからむ</td><td>自然と一体の城</td></tr>
+</table>
+<p class="note">作り方の考え: 異世界の城も、実在の城と同じ部品と並べ方の決まりで組みます。異世界らしさは「部品の寸法と色を大げさにする」「魔法の部品を足す」「土台を空・巨木・崖に替える」の3つで出すので、作り方を別に用意しなくて済みます。調べた資料: TV Tropes『Good Castles, Evil Castles』『Bright Castle』『Big Fancy Castle』『Mage Tower』『Ominous Floating Castle』『Sky Island』、English Heritage『Fantasy castles』(現実の城と物語の城の比べ方)。</p></div>
+
+<div class="box"><b>9. 異世界の柱4つ(12-11 ユーザー指定)</b>
+<p class="note">異世界の城は、この4つを柱にします。どれも実在の城の型(3の段)と組み合わせられ、4つどうしも重ねられます(例: 浮島の上に巨木の城、異形の形に異生物の彫刻)。8の段のほかの考え方(白亜と魔王の色分け・魔導師の塔・結界)は候補として残します。</p><ol>
+<li><b>巨木を使う</b>: 巨木そのものを城の骨組みにする。幹を塔の代わりにして、周りにらせんの通路と床を巻く。枝を渡り廊下と空中橋に、根を城壁と門のアーチに、樹冠を屋根にする。規模は、巨木1本(塔の城)から、巨木の森で郭を連ねる大きな城まで。足す部品: 幹(上ほど細い太い柱)・枝の床・根の壁・つり橋。絵: 樹皮・葉・苔。</li>
+<li><b>浮島用の城</b>: 土台を、下へ細くなる岩塊にする(下に結晶や根が突き出て、縁から滝が落ちる)。島の縁がそのまま城壁になり、落ちないように胸壁を回す。重い天守は島の中心に置く。郭を島ごとに分け、島どうしを橋や鎖でつなぐ(群島の城)。地上や他の島との行き来は、鎖・昇降機・空を飛ぶものの発着台。</li>
+<li><b>彫刻が異生物</b>: 実在の城や聖堂の怪物の石像(ガーゴイル=雨樋を兼ねる像、グロテスク=壁や屋根の飾りの像、キメラ=いくつもの動物を合わせた像)の考え方を、異世界の生き物で行う。置き場所: 門の両脇・塔の角と持ち送り・屋根の棟・胸壁・柱の頭・壁一面の浮き彫り。部品は「付け物」として、頭・胴・翼・触手・脚を組み合わせて作る。姿は世界の種族や魔物の設定から取る(設定がまだ無いものは私の案)。</li>
+<li><b>形が異形</b>: 実在の城の直線・直角・左右対称を崩す。ねじれた塔、傾く塔、上ほど太る塔、骨や角や甲殻のような曲面、背骨のように節のある城壁、溶けたような輪郭。並べ方の決まりはそのままで、部品に「変形のつまみ」(ねじる・曲げる・膨らませる・節を付ける)を持たせて作る。</li>
+</ol></div>
+
+<div class="box"><b>10. これから詰める点(仕様の詰め)</b>
+<p class="note">「固めてから足す」に決まったので、まず欧州の石造りで並べ方の仕様を詰めます。決める順に並べ、それぞれ私の案を付けました。</p><ol>
+<li><b>作り方(12-11 決定)</b>: 6つの軸を選ぶと、決まりに沿って城が自動で組み上がる(生成)。実在の城は、決まりが正しいかを確かめる試験の手本にする。</li>
+<li><b>最初に固める型(12-11 決定)</b>: 立地と郭の並べ方の違いがよく出る4つ。それぞれ、生成の決まりの別々の部分を確かめる手本になる。<ul>
+<li>山頂の段々の城(手本: ホーエンザルツブルク城): 郭を高さの段ごとに上へ重ねる決まり。</li>
+<li>岬の城(手本: クリーブシュタイン城): 細い尾根に沿って郭を一列に並べ、攻められる根元側だけ守りを厚くする決まり。</li>
+<li>四角い中庭の水城(手本: ボディアム城): 平地で四角い囲み・角の塔・周りの堀を置く決まり。</li>
+<li>地形に沿う城壁都市(手本: コンウィの町): 街を囲む長い城壁が地形の縁をなぞり、塔をほぼ同じ間隔で置く決まり。</li></ul>
+この4つで、高さ・細長さ・平地・街の囲みという並べ方の基本がそろう。</li>
+<li><b>地面(12-11 決定)</b>: まず城の画面で、最初の4つの型に要る地形を4つ作る。<ul>
+<li>丘(山頂の段々の城): 頂上へ向けて段々に高くなる。</li>
+<li>川に突き出た尾根(岬の城): 細長い尾根の先が崖になり、根元だけが陸に続く。</li>
+<li>平らな水辺(四角い水城): 平地と、堀に水を引ける川か池。</li>
+<li>川沿いの斜面(城壁都市): 川と入り江に面したゆるい斜面。</li></ul>
+決まりは地面の「高さ」と「水の場所」だけを読むようにする。そうすれば、後で世界ハニカムの地形に差し替えても決まりを作り直さずに済む。</li>
+<li><b>出来上がりの確かめ方(12-11 決定)</b>: 型ごとに、手本の城と次の5つを表で比べる。数で測れるものは数で、測れないものは絵で見比べる。<ul>
+<li>郭の数: 手本と同じ。</li>
+<li>高さの段の数: 手本と同じ。</li>
+<li>正門の位置: 手本と同じく、攻め手が近づける側にある。</li>
+<li>塔の間隔: 手本に近い(差が2割以内)。</li>
+<li>囲む広さ: 手本に近い(差が2割以内)。</li></ul>
+あわせて、生成の決まりそのものも2つ確かめる。同じ軸と同じ種を選べば毎回同じ城になること。軸を1つ変えると、その軸に合った違いが出ること。見比べの絵は、手本の写真や平面図と並べてハブに載せる。</li>
+</ol></div>
+
+<div class="box" id="spec1"><b>11. 仕様の完成: 第1段(欧州の石造りの並べ方)のまとめ(12-11 決定)</b>
+<p class="note">10の段で決めたことを、詳細設計に渡す形にまとめました。12-11に、下の「案」の点も含めてユーザーが決定しました。詳細設計は<a href="castle_design.html">城を自動で組む: 詳細設計</a>のページにあります。</p>
+<p><b>目的(決定)</b>: 6つの軸と種を選ぶと、欧州の石造りの城が決まりに沿って自動で組み上がるようにする。文化ごとの見た目と異世界の柱4つは、これが固まってから足す。</p>
+<p><b>入れるもの</b></p><ul>
+<li>地面(決定): 高さと水の場所だけ。まずは城の画面で作る4つの地形(丘・川に突き出た尾根・平らな水辺・川沿いの斜面)。</li>
+<li>軸の選び方(案): 第1段で使うのは次の範囲だけ。立地=山頂・岬の突端・平地の水辺・川岸。郭の並べ方=入れ子と段・一列に連なる・四角い中庭の館。規模=小さな城〜城壁都市。街との関係=城だけ・地形に沿う城壁都市。時代と文化の見た目=中世の欧州の石造りに固定。異世界の度合い=なしに固定。</li>
+<li>種(決定): 同じ軸と同じ種なら、毎回同じ城になる。種を変えると、同じ型の中で別の城になる。</li></ul>
+<p><b>出すもの(案)</b>: 2段に分ける。先に「城の設計図」(郭・棟・塔・門・つなぎと、それぞれの位置と高さの一覧)を作り、次に設計図を部品で組んで3Dの城にする。設計図を挟むことで、試験の数(郭の数・塔の間隔など)を3Dを描かずに測れる。</p>
+<p><b>決まりの中身</b></p><ul>
+<li>型ごとの決まり(決定): 山頂の段々の城=郭を高さの段ごとに上へ重ねる。岬の城=尾根に沿って郭を一列に並べ、根元側だけ守りを厚くする。四角い中庭の水城=平地に四角い囲み・角の塔・周りの堀。地形に沿う城壁都市=町の城壁が地形の縁をなぞり、塔をほぼ同じ間隔で置く。</li>
+<li>共通の決まり(案): 1〜5の段の考え方を使う。外の郭ほど低く内ほど高い。正門は攻め手が近づける側に置き、門の前に小さな囲いを置ける。壁に沿って塔か張り出しを置く。中心の棟からつなぎ(城壁の上の通路・渡り廊下・階段と坂・橋)を伸ばし、先に棟か塔か次の郭を置く。高さの違う所は階段か坂か橋でつなぐ。</li></ul>
+<p><b>部品(案)</b>: いまの部品(城壁の一間・円塔・角塔・門・天守・大広間・塔の上の形)に、石垣(擁壁)・段の上の城壁・坂と階段・渡り廊下・水堀と跳ね橋・門の前の囲い・壁の張り出し・何階もある居館・町の城壁と町の門を足す。町の中の家は、家の部品キットの家を並べる。</p>
+<p><b>試験(決定)</b>: 型ごとに手本の城と、郭の数・高さの段の数・正門の位置・塔の間隔(差2割以内)・囲む広さ(差2割以内)を表で比べる。見た目は手本の写真や平面図と絵を並べて見比べる。あわせて、同じ種で同じ城になること、軸を1つ変えるとその軸に合った違いが出ることを確かめる。結果はハブに載せる。</p>
+<p><b>重さの目安(案)</b>: 1つの城は三角形10万以内を目指す。城壁都市で家を並べて超える場合は、遠くの所を簡単な形に切り替える仕組みを、この段の中で作る。</p>
+<p><b>第1段に入れないもの(決定: 固めてから足す)</b>: 文化ごとの見た目・異世界の柱4つ・大砲の時代の稜堡と星形・型の一覧の残り16の型・世界ハニカムの地形とのつなぎ。</p>
+</div>
+
+<h2>まだできていないこと</h2>
+<div class="box"><ul>
+<li>堀・跳ね橋・外の土塁、城壁を登る階段、塔の入口がない。</li>
+<li>窓・狭間は面に貼った暗い形で、奥行きの穴は抜いていない(門の通路だけ抜いてある)。</li>
+<li>汚れ・苔の濃淡は石の絵の中の分だけで、部品ごとの汚れの重ね塗りはない。</li>
+<li>iPhone 実機の速さは未測定。</li>
+</ul></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {TL,pending,setOnTex,tex,TILE,makeMats,MAT_KEYS,sub,dot,cross,nz,G,COUNT,META,reset,cnt,tri,newell,puv,poly,PP,obox,ang,perp,ring,disc,annulus,cone,slit,archWin,SEG,wallRun,drumTower,sqTower,gateBlock,keep,hall,centroid,circuit,LAYOUT,circuitTwin,setROOF,bakeGeos,buildCastle,VIEWS,ROOF} from './castle_lib.js';
+addEventListener('error',e=>{const b=document.getElementById('info');if(b)b.textContent='エラー: '+e.message});
+const $=id=>document.getElementById(id),cv=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();S.background=new THREE.Color(0xc9d6e2);S.fog=new THREE.Fog(0xc9d6e2,260,640);
+const cam=new THREE.PerspectiveCamera(40,1,0.5,1500);
+S.add(new THREE.HemisphereLight(0xfffaf0,0x6d7458,0.95));
+// 光は左上から(既定の見る向きで、左・上・手前)
+const sun=new THREE.DirectionalLight(0xfff4e0,1.25);sun.position.set(-70,110,55);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);{const c=sun.shadow.camera;c.left=-110;c.right=110;c.top=110;c.bottom=-110;c.near=10;c.far=400}
+sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.06;S.add(sun);S.add(sun.target);
+
+// ---- 素材の絵(castle_lib.js) ----
+const MATS=makeMats();setOnTex(()=>draw());
+const grassT=tex('grass');grassT.repeat.set(600/TILE.grass,600/TILE.grass);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({map:grassT,color:new THREE.Color(.82,.84,.7)}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+
+// ---- 描く ----
+const ROOT=new THREE.Group();S.add(ROOT);
+let TYPE='edw',STAT={};
+function bake(){ROOT.traverse(o=>{if(o.isMesh)o.geometry.dispose()});ROOT.clear();let tri=0,calls=0;
+ for(const m in G){const g=G[m];if(!g.p.length)continue;const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.computeVertexNormals();
+  const me=new THREE.Mesh(geo,MATS[m]);me.castShadow=m!=='cobble';me.receiveShadow=true;ROOT.add(me);tri+=g.p.length/9;calls++}
+ return{tri,calls}}
+const NAMES={wall:'城壁の一間',drum:'円塔',drumS:'小塔(塔の上の円塔)',sq:'角塔',kturret:'天守の角の小塔',gate:'門(アーチの通路)',keep:'方形の天守(前塔つき)',hall:'大広間'};
+const TNAME={edw:'円塔の城(コンウィ城を手本)',nor:'方形の天守の城(ロチェスター城を手本)',con:'二重の城壁の城(ボーマリス城を手本)',kit:'部品の一覧'};
+function build(){reset();LAYOUT[TYPE]();STAT=bake();
+ const parts=Object.entries(COUNT).map(([k,v])=>NAMES[k]+' '+v).join('・');
+ $('info').innerHTML='<b>'+TNAME[TYPE]+'</b>・塔の上: '+(ROOF==='cone'?'円錐屋根(フランス式)':'胸壁(英国式)')+'<br>部品: '+parts+'<br>三角形 約'+Math.round(STAT.tri).toLocaleString()+'・描く回数 '+STAT.calls+'(同じ素材はまとめて描く)<br><span style="color:var(--mu)">指でなぞると回り、二本指で寄る・離れる。</span>';
+ window.__stat={type:TYPE,roof:ROOF,tri:Math.round(STAT.tri),calls:STAT.calls,count:{...COUNT}};
+ setView('all')}
+// 部品の表(三角形は1つずつ作って数える)
+const KITDEF=[['wall','城壁の一間','塔と塔、塔と門をつなぐ。外に胸壁、内に低い縁、外の面に狭間、根元に斜めの台','厚さ3m・高さ10.5m・胸壁2m',()=>wallRun([0,0],[16,0],3,10.5,[0,1])],
+ ['drum','円塔','囲いの角と辺の中ほど。持ち送りで張り出した胸壁、2段の狭間、中ほどに帯','半径5m・高さ17.5m・16角',()=>drumTower(0,0,5,17.5)],
+ ['drumS','小塔','円塔の上の見張りの塔(コンウィ城の内の郭)','半径1.7m・高さ5.5m・12角',()=>drumTower(0,0,1.7,5.5,{small:true,onTop:true,y0:0})],
+ ['sq','角塔','四角い囲いの角(ノルマン期)','7m角・高さ13m',()=>sqTower(0,0,7,13)],
+ ['gate','門','城壁の線の上。アーチの通路・城門の扉・落とし格子・持ち送り','幅7m・奥行7m・高さ13m・通路幅4.2m',()=>gateBlock(0,0,[1,0],[0,1],7,7,13,4.2,3.6)],
+ ['keep','方形の天守','領主の住まいと最後の砦。付け柱、3段のアーチ窓、角の小塔、前塔','21m角・高さ27m(小塔は31m)',()=>keep(0,0,21,21,27,0)],
+ ['hall','大広間','郭の中の大きな広間。切妻のスレート屋根、高い窓','長さ34m・幅9m・壁8.5m',()=>hall(0,0,34,9,8.5,0)]];
+function fillTable(){const t=$('kit');while(t.rows.length>1)t.deleteRow(1);
+ KITDEF.forEach((k,i)=>{reset();k[4]();let n=0;for(const m in G)n+=G[m].p.length/9;const r=t.insertRow();r.innerHTML='<td>'+(i+1)+'</td><td>'+k[1]+'</td><td>'+k[2]+'</td><td>'+k[3]+'</td><td>'+n.toLocaleString()+'</td>'})}
+
+// ---- カメラ ----
+let az=.6,el=.55,dist=135;const tgt=new THREE.Vector3();
+function setView(v){const a=VIEWS[v]||VIEWS.all;az=a[0];el=a[1];dist=a[2];tgt.set(...a[3]);draw()}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function draw(){size();cam.position.set(tgt.x+dist*Math.cos(el)*Math.sin(az),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(el)*Math.cos(az));cam.lookAt(tgt);
+ sun.position.set(tgt.x-70,tgt.y+110,tgt.z+55);sun.target.position.copy(tgt);R.render(S,cam)}
+const ptr=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==2){const[a,b]=[...ptr.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId);
+ if(ptr.size==1){az-=(e.clientX-o[0])*.006;el=Math.max(.04,Math.min(1.45,el+(e.clientY-o[1])*.005));ptr.set(e.pointerId,[e.clientX,e.clientY])}
+ else{ptr.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)dist=Math.max(8,Math.min(400,dist*pd/d));pd=d}draw()});
+const up=e=>{ptr.delete(e.pointerId);pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(8,Math.min(400,dist*(1+e.deltaY*.001)));draw()},{passive:false});
+addEventListener('resize',draw);
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TYPE=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));build()});
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{setROOF(b.dataset.r);document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b));fillTable();build()});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+window.__set=o=>{if(o.type)TYPE=o.type;if(o.roof)setROOF(o.roof);fillTable();build();if(o.view)setView(o.view);if(o.az!=null){az=o.az;el=o.el;dist=o.dist;if(o.tgt)tgt.set(...o.tgt);draw()}};
+window.__pending=()=>pending;
+fillTable();build();window.__ready=true;
+</script></body></html>

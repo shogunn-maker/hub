@@ -1,0 +1,58 @@
+{
+ "id": "flag_dark_1",
+ "name": "黒い石(異世界)の旗 #1",
+ "culture": "dark",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "黒い石の異世界。石門・日食・茨輪・紫の炎・黒曜石、黒と紫と赤",
+  "photos": [
+   "旗の意匠の伝統: 黒い石の異世界。石門・日食・茨輪・紫の炎・黒曜石、黒と紫と赤(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_flame",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_vertical_chief",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_black",
+    "cloth_b": "flag_silver",
+    "cloth_c": "flag_silver"
+   }
+  },
+  {
+   "p": "fg_crossbar",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_charge_moon_s_rim",
+   "at": [
+    0.6,
+    2.7,
+    0.06
+   ],
+   "mat": {
+    "cloth_charge": "flag_gold",
+    "cloth_b": "flag_silver",
+    "cloth_c": "flag_maroon"
+   }
+  }
+ ]
+}

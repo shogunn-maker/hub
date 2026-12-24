@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>部品の作業台(確認ページはこの1枚)</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f4;--p:#fff;--bd:#d6d6dc;--tx:#1c1c1f;--mu:#666670;--ac:#2563eb;--ng:#dc2626;--wa:#d97706;--ok:#16a34a}
+@media(prefers-color-scheme:dark){:root{--bg:#141416;--p:#1e1e22;--bd:#34343a;--tx:#ececf0;--mu:#9a9aa5;--ac:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:760px;margin:0 auto;padding:10px 14px 40px}
+h1{font-size:1.1rem;margin:4px 0}.note{font-size:.8rem;color:var(--mu);margin:2px 0 8px;line-height:1.55}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin:8px 0;position:sticky;top:0;background:var(--bg);padding:4px 0;z-index:5}
+.tabs button{flex:0 0 auto}
+button,select{font:inherit;font-size:.86rem;padding:6px 11px;border-radius:99px;border:1px solid var(--bd);background:var(--p);color:var(--tx)}
+select{border-radius:8px;max-width:100%}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}.lab{font-size:.76rem;color:var(--mu)}
+#stage{scroll-margin-top:52px;width:100%;height:52vh;min-height:300px;max-height:620px;background:#cfd8e3;border-radius:12px;touch-action:none;display:block}
+.box{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;font-size:.84rem;line-height:1.6;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:.8rem}td{border-bottom:1px solid var(--bd);padding:5px 6px;vertical-align:top}
+tr.ck{cursor:pointer}#chk td:nth-child(2){white-space:nowrap}tr.ck.sel{background:rgba(37,99,235,.12)}
+.lv{display:inline-block;min-width:3.2em;text-align:center;font-size:.72rem;font-weight:700;border-radius:99px;padding:1px 6px;color:#fff}
+.lv.ng{background:var(--ng)}.lv.warn{background:var(--wa)}.lv.ok{background:var(--ok)}.lv.info{background:#64748b}
+.tg{position:absolute;left:0;top:0;display:none;will-change:transform;transform:translate(-50%,-100%);font:600 11px/1.25 -apple-system,sans-serif;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.9);color:#111;white-space:nowrap;pointer-events:none}
+.tg.bad{background:var(--ng);color:#fff}.tg.hs{background:#fde68a}
+iframe{width:100%;height:82dvh;border:1px solid var(--bd);border-radius:12px;background:#fff}
+.hide{display:none}.lvr{display:flex;gap:6px;align-items:center;margin:4px 0}.lk{flex:0 0 3.6em;font-size:.74rem;color:var(--mu);text-align:right}.chips{display:flex;gap:5px;overflow-x:auto;padding:2px 0;flex:1}.chips button{flex:0 0 auto;font-size:.8rem;padding:5px 10px}.dice{flex:0 0 auto;padding:3px 7px;font-size:.85rem}.chips button.cf{box-shadow:inset 0 0 0 2px var(--ok)}
+#stamp{position:absolute;left:6px;top:6px;right:6px;font:600 11px/1.35 -apple-system,sans-serif;color:#111;background:rgba(255,255,255,.82);border-radius:6px;padding:3px 6px;pointer-events:none;white-space:pre-wrap}#stamp .ng{color:#b91c1c}#stamp .ok{color:#15803d}
+#stage2{width:100%;height:52vh;min-height:300px;max-height:620px;border-radius:12px;touch-action:none;display:block}#stage2.hide{display:none}code{font-size:.78rem;background:rgba(127,127,127,.15);padding:0 4px;border-radius:4px}
+/* ?only=1: 絵だけを画面いっぱいに出す(#show の中から、城・通りなど作業台の絵をそのまま映す時に使う) */
+body.only{overflow:hidden}body.only .w{max-width:none;padding:0}body.only .w>*:not(#v3d),body.only #hbar,body.only .bar,body.only .box,body.only #stamp,body.only .tg{display:none!important}
+body.only #stage,body.only #stage2{height:100dvh;max-height:none;min-height:0;border-radius:0}
+</style></head><body><div class="w">
+<p class="note"><a href="index.html">← ファンタジー世界戦争のハブ</a></p>
+<h1>部品の作業台(確認ページはこの1枚)</h1>
+<p class="note">12-14 ユーザー決定: 家・城・街・部品の確認はこの1枚で行い、新しい確認はページでなくタブで足す。家は「部品の組み合わせ表(データ)」で、自動の検査(K1〜K9)を通す。仕様は <a href="parts_spec.html#unity">統合仕様 0章</a>。検査の数値は案です。</p>
+<div class="tabs" id="tabs"><button data-t="house" class="on">見る(家・城)</button><button data-t="part">部品</button><button data-t="town">街</button><button data-t="old">前の画面</button></div>
+
+<div id="v3d">
+<div id="hbar">
+ <div class="lvr"><span class="lk">親の親</span><div class="chips" id="L0"></div></div>
+ <div class="lvr"><span class="lk">親</span><div class="chips" id="L1"></div></div>
+ <div class="lvr"><span class="lk">子</span><div class="chips" id="L2"></div></div>
+ <div class="lvr"><span class="lk">孫</span><div class="chips" id="L3"></div></div>
+ <div class="lvr"><span class="lk">ひ孫</span><div class="chips" id="L4"></div></div>
+ <div class="lvr"><span class="lk">ひ孫の下</span><div class="chips" id="L5"></div></div>
+ <select id="cult" class="hide"></select><select id="hsel" class="hide"></select>
+ <div class="bar"><button id="seed" class="hide">種 1</button><button id="rand">ランダム(この場所で新しく組む)</button><button id="conf">この孫を確定</button><button id="confcp">確定の記録を写す</button></div>
+ <p class="note" id="confnote"></p>
+</div>
+<div class="bar" id="vmb"><span class="lab">見方</span><button data-v="one" class="on">1つ</button><button data-v="grid">種を並べる(3×3)</button><button data-v="street">通りで見る(区画10)</button></div>
+<div class="bar hide" id="pbar"><select id="pmodel"></select><select id="psel"></select></div>
+<canvas id="stage"></canvas><canvas id="stage2" class="hide"></canvas>
+<div class="bar"><button id="panb">1本指: 回す</button><button id="home">はじめの視点</button><button id="tagb" class="on">番号: 出す</button><button id="texb" class="on">絵: 貼る</button><button id="badb" class="on">検査の色: 出す</button></div>
+<div class="bar" id="mbar"><span class="lab">材料の差し替え</span><select id="mfrom"></select><span class="lab">→</span><select id="mto"></select><button id="mreset">元に戻す</button></div>
+<div class="bar" id="cbar"></div>
+<div class="box" id="info"></div>
+<div class="box"><b>自動の検査</b> <span id="verdict"></span><span class="lab">(行を押すと、その部品の番号が赤で出ます)</span><table id="chk"></table></div>
+<div class="box" id="recbox"><b>組み合わせ表</b> <span class="lab" id="recsrc"></span><div class="bar"><button id="dl">JSON を写す</button></div><div id="model" class="note"></div></div>
+</div>
+<div id="vframe" class="hide"><div class="bar" id="obar"></div><p class="note" id="fnote"></p><iframe id="fr" loading="lazy"></iframe></div>
+</div>
+<script type="importmap">{"imports":{"three":"../sekai-hex/design/vendor/three.module.min.js"}}</script>
+<script type="module">
+// 12-22 ユーザー「確かめる形にしたものをそのまま見せるようにするべきだ」: #show/<id>/<番目> は確かめる物だけを画面いっぱいに映す(bench_show.js)。それ以外は作業台(parts_bench.js)
+const isShow=()=>location.hash.startsWith('#show/'),SHOW=isShow();
+addEventListener('hashchange',()=>{if(isShow()!==SHOW)location.reload()});
+if(new URLSearchParams(location.search).has('only'))document.body.classList.add('only');
+if(SHOW){document.body.innerHTML='';document.body.className='show'}
+import(SHOW?'./bench_show.js':'./parts_bench.js').catch(e=>{window.__err=String(e);const p=document.createElement('p');p.style.cssText='padding:16px;color:#b91c1c';p.textContent='読み込みに失敗しました: '+e.message;document.body.prepend(p)});
+</script></body></html>

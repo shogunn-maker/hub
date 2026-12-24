@@ -1,0 +1,32 @@
+{
+ "id": "deco-same-1223",
+ "title": "元の家と同じ形になった組み合わせ表12件を消した",
+ "date": "12-23",
+ "node": "m-decoremove",
+ "items": [
+  {
+   "name": "結果",
+   "look": "組み合わせ表だけが12減り、装飾と検査の不合格は変わっていないか",
+   "panels": [
+    {
+     "kind": "facts",
+     "rows": [
+      {"k": "組み合わせ表", "before": 255, "after": 243, "unit": "件", "ok": "ok"},
+      {"k": "消した12件のうち、元の家と同じ形だった物", "after": 12, "unit": "件", "ok": "ok", "note": "部品・位置・向きをすべて比べた"},
+      {"k": "装飾", "before": 181, "after": 181, "unit": "種", "ok": "ok"},
+      {"k": "作業台の検査の不合格", "before": 0, "after": 0, "unit": "件", "ok": "ok"}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ローマの家",
+   "look": "消した家と、残した元の家が同じ形か",
+   "view": {"az": 0.35, "el": 0.16},
+   "panels": [
+    {"kind": "house", "label": "消した家", "recipe": "shows/data/shop_theatre_marble.json"},
+    {"kind": "house", "label": "残した元の家", "recipe": "shows/data/roman_c.json"}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "id": "flag_id_1",
+ "name": "インドネシアの旗 #1",
+ "culture": "id",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "マジャパヒトの八芒の太陽と赤白の縞、ガルーダ・波刃の剣・水牛・稲穂、マレー王家の黄と黒",
+  "photos": [
+   "旗の意匠の伝統: マジャパヒトの八芒の太陽と赤白の縞、ガルーダ・波刃の剣・水牛・稲穂、マレー王家の黄と黒(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_tuft",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_pennant_solid",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_yellow",
+    "cloth_b": "flag_black",
+    "cloth_c": "flag_white"
+   }
+  },
+  {
+   "p": "fg_charge_bird_s_rim",
+   "at": [
+    1.25,
+    3.08,
+    0.06742454796949594
+   ],
+   "mat": {
+    "cloth_charge": "flag_black",
+    "cloth_b": "flag_black",
+    "cloth_c": "flag_sand"
+   }
+  }
+ ]
+}

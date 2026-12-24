@@ -1,0 +1,173 @@
+[
+  {
+    "id": "fantasy-war",
+    "name": "ファンタジー世界戦争",
+    "description": "制作の全体管理。概念の層と作業の種類(あなたの手作業・確認/私の作業)で、いま何を作っているかを見られる。制作中の試作もここから",
+    "path": "apps/fantasy-war/",
+    "icon": "🌐"
+  },
+  {
+    "id": "fantasy-map-maker",
+    "name": "ファンタジー地図メーカー",
+    "description": "山の絵の部品を自動で並べてファンタジー地図を作る。開くと1枚自動生成され、ボタンで何度でも作り直せる。山脈は連なりで描かれ、生成後は手で直したりJSON保存・PNG書き出しもできる",
+    "path": "apps/fantasy-map-maker/",
+    "icon": "⛰️"
+  },
+  {
+    "id": "fantasy-war-game",
+    "name": "ファンタジーウォー",
+    "description": "ターン制の対戦ゲーム試作。駒を動かして戦い、町を取ると金が入って兵を生産できる。相手の駒の全滅で勝ち",
+    "path": "apps/fantasy-war-game/",
+    "icon": "⚔️"
+  },
+  {
+    "id": "hello",
+    "name": "ひとことメモ",
+    "description": "思いついたことをサッと記録できるシンプルなメモ帳",
+    "path": "apps/hello/",
+    "icon": "📝"
+  },
+  {
+    "id": "url-viewer",
+    "name": "URLリンク内容ビューア",
+    "description": "URLリストを順番に開いて内容を確認・編集できるビューア",
+    "path": "apps/url-viewer/",
+    "icon": "🔗"
+  },
+  {
+    "id": "avatar",
+    "name": "VRMアバター",
+    "description": "自律的に呼吸・瞬き・仕草・歩行するVRMアバターをただ眺めるページ",
+    "path": "apps/avatar/",
+    "icon": "🧍‍♀️"
+  },
+  {
+    "id": "workmap",
+    "name": "WorkMap",
+    "description": "タスク分解ツリーとタイムライン(ガントチャート)で進めるワーク管理ツール",
+    "path": "apps/workmap/",
+    "icon": "🗺️"
+  },
+  {
+    "id": "raglog",
+    "name": "育てる質問箱",
+    "description": "会話やWebページを取り込み、質問のたびに関連情報を探してAIに渡す学習型メモ",
+    "path": "apps/raglog/",
+    "icon": "🧠",
+    "archive": true
+  },
+  {
+    "id": "neon-dash",
+    "name": "ネオン・ダッシュ",
+    "description": "1タップで飛び越える、ネオン演出とパーティクルが光る軽量ミニゲーム",
+    "path": "apps/neon-dash/",
+    "icon": "⚡"
+  },
+  {
+    "id": "smart-box",
+    "name": "賢い箱",
+    "description": "会話するたびにLoRAとRAGで賢くなっていく、ブラウザ完結の小さな会話AI(開発中・公開準備段階)",
+    "path": "apps/smart-box/src/ui/",
+    "icon": "🎙️",
+    "archive": true
+  },
+  {
+    "id": "text-avatar",
+    "name": "テキストアバター",
+    "description": "小説などのテキストをAI(Claude)が解析し、感情・仕草を判定してVRMアバターに朗読させながら演技させるページ(自分のAnthropic APIキーが必要)",
+    "path": "apps/text-avatar/",
+    "icon": "📖"
+  },
+  {
+    "id": "novel-note",
+    "name": "小説設定ノート",
+    "description": "小説のあらすじ・固有名詞辞書・伏線を話数ごとに管理する執筆サポート(データは非公開・端末に読み込み)",
+    "path": "apps/novel-note/",
+    "icon": "📚"
+  },
+  {
+    "id": "bspl",
+    "name": "個人事業 決算書(試作)",
+    "description": "レシートを撮影するとAI(Gemini無料枠・自分のAPIキー)が読み取って仕訳の下書きを作り、集計して青色申告決算書(一般用)の様式で損益計算書・貸借対照表を出す個人事業向け試作版(データは端末内のみ保存)",
+    "path": "apps/bspl/",
+    "icon": "📒"
+  },
+  {
+    "id": "key-journal",
+    "name": "キー仕訳(試作)",
+    "description": "ローマ字・コード番号で勘定科目を入力できる、キーボード中心の仕訳入力。仕訳日記帳(1行入力・金額は反対側にも自動入力)と振替伝票(複数行・貸借合計と差引表示、「+」で差額入力)の2モード(データは端末内のみ保存)",
+    "path": "apps/key-journal/",
+    "icon": "⌨️",
+    "archive": true
+  },
+  {
+    "id": "pdf-editor",
+    "name": "PDFエディタ",
+    "description": "PDFの結合・分割・並べ替え・回転・削除。ドラッグで範囲を指定してその場で文字・画像を置き、選択して訂正・削除。PDF内の既存の文字の訂正にも対応(端末内で処理)",
+    "path": "apps/pdf-editor/",
+    "icon": "📄",
+    "archive": true
+  },
+  {
+    "id": "pdf-studio",
+    "name": "PDFスタジオ",
+    "description": "PDFを「束」として並べ、結合・分割・ばらす・ページ編集・歪み補正を機能ごとの画面で行うPDF編集ソフト",
+    "path": "apps/pdf-studio/",
+    "icon": "🗂️"
+  },
+  {
+    "id": "touch-lab",
+    "name": "iPhone操作検証",
+    "description": "ダブルタップ・選択・範囲指定・長押し・2本指など、iPhoneの指の動きがどう読み取れるかを試す実験場",
+    "path": "apps/touch-lab/",
+    "icon": "👆",
+    "archive": true
+  },
+  {
+    "id": "chibi-war",
+    "name": "ちびっこ大合戦",
+    "description": "かわいい兵隊が列をなして戦う、スマホ向けリアルタイム・ファンタジー戦略バトル。部隊を出し、魔法とスキルで魔王城をたおす",
+    "path": "apps/chibi-war/",
+    "icon": "🏰",
+    "archive": true
+  },
+  {
+    "id": "rengo-senki",
+    "name": "連合戦記",
+    "description": "二万の暁軍が三十万の大連合へ――異世界の大地を舞台に、決まった戦記を観戦して楽しむ戦争スペクタクル。兵は小さな姿と大きな姿に切り替わる",
+    "path": "apps/rengo-senki/",
+    "icon": "⚔️",
+    "archive": true
+  },
+  {
+    "id": "hyakunin-senki",
+    "name": "百人隊長戦記",
+    "description": "百人の隊が数百、AIの隊長たちに動かされる戦争シミュレーションを観戦。恐怖と守る理由のせめぎあいで戦いが動き、変人の百人隊長・灯真は千人隊長になれるか",
+    "path": "apps/hyakunin-senki/",
+    "icon": "🛡️",
+    "archive": true
+  },
+  {
+    "id": "chizu-lab",
+    "name": "地図ラボ",
+    "description": "約300km×450kmの世界を乱数から作る試作。大軍が通れる峠は少なく、そこに関(砦)がある地形。山の拠点、街道、川、肥沃度も見られる。同じ世界を世界→国→地方→都市→作戦図の五段で描き分けて見られる",
+    "path": "apps/chizu-lab/",
+    "icon": "🗺️",
+    "archive": true
+  },
+  {
+    "id": "sekai-hex-old",
+    "name": "世界ハニカム(旧版)",
+    "description": "6層の階層六角形世界(世界→地方→戦域→戦場→隊→兵)を斜め3Dで見る旧版。見ている所だけ生成",
+    "path": "apps/sekai-hex/",
+    "icon": "🌐",
+    "archive": true
+  },
+  {
+    "id": "hikkoshi",
+    "name": "入力データの引っ越し",
+    "description": "ハブの番地が変わるときに、アプリに入力した内容を1つのファイルにまとめて、新しい番地で読み込む。どこにも送信しない",
+    "path": "apps/hikkoshi/",
+    "icon": "🚚"
+  }
+]

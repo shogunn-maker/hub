@@ -1,0 +1,368 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>航宙図(試作)</title>
+<style>
+:root{--bg:#f4ecd8;--ink:#2b2418;--sub:#6a5b3c;--line:#c9b88a;--D:#c2185b;--R:#e08a00;--F:#1f6fd0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:sans-serif;line-height:1.6}
+#top{position:relative;height:50vh;min-height:300px;background:#eef2f5}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;left:0;right:0;top:0;padding:5px 8px;background:rgba(255,255,255,.78);font-size:12px;color:#33414d}
+main{padding:10px 12px 40px}
+h1{font-size:1.15em;margin:.2em 0}h2{font-size:1em;margin:1em 0 .3em}
+button,select,input{font-size:15px;padding:5px 9px;margin:2px;border:1px solid #8a7a52;background:#fffaf0;border-radius:6px}
+canvas.v{width:100%;display:block;border:1px solid #b9c3cc;background:#f6f8fa;touch-action:manipulation}
+.lg span{display:inline-block;margin:0 10px 2px 0;font-size:13px}.lg i{display:inline-block;width:14px;height:12px;vertical-align:-1px;margin-right:4px;box-sizing:border-box}
+.note{background:#fff6dc;border-left:4px solid #a4552f;padding:6px 10px;font-size:13px}
+table{border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--line);padding:2px 8px}
+small{color:var(--sub)}
+</style></head><body>
+<div id="top"><canvas id="c"></canvas><div id="hud">読み込み中…</div></div>
+<main>
+<h1>航宙図(試作・11-22 色の使い方を改善)</h1>
+<p class="note">空の通行図。毎回ガウス揺らぎで作る(種で再現)。上=立体図、下=二面図(上面図/側面図)。浮島は全部の図に同時に出ます。<b>色は航空図の流儀</b>(意味ごとに色を一つ決め、面は薄く、境は線で示す)に寄せました。</p>
+<div>
+世界 <select id="w"><option>pm55</option><option>pm51</option><option>pm52</option><option>pm53</option><option>pm54</option></select>
+種 <input id="seed" type="number" style="width:7em">
+<button id="mk">この種で作る</button><button id="rnd">作り直す(新しい種)</button><button id="pz">止める</button>
+</div>
+<div class="lg"><span><i style="background:repeating-linear-gradient(45deg,#c2185b55 0 2px,#fff0 2px 5px);border:1.5px solid #c2185b"></i>入れない(ダウンフォース・高さの層ごとに別の場所)</span><span><i style="border:1.5px dashed #e08a00;background:#e08a0022"></i>龍種の生息域(入れるが見つかると甚大)</span><span><i style="background:linear-gradient(90deg,#8db7e8,#1f6fd0)"></i>気流(薄い→速い)</span><span><i style="background:#ffd64038;border:1.5px solid #e0b020"></i>上昇気流(魔力だまり付近)</span><span><i style="background:#7c9a5e;border:1.5px solid #4a3a2a;border-radius:7px"></i>浮島</span></div>
+<h2>上面図(世界地図に重ねた図)</h2><canvas id="top2" class="v"></canvas>
+<h2>側面図(南から見た高さ。横=世界の東西)</h2><canvas id="side" class="v"></canvas>
+<div id="info"></div>
+<h2>限界・未確認</h2>
+<ul style="font-size:13px"><li><b>浮島の動き(11-22 追加)</b>: 気流で横へ流れ、地表の面からの斥力(上と横)と、魔力の濃さによる斥力(上)で浮き、ダウンフォースの域からは押し返されます。高さは島ごとの「層」(5段階: 最下層〜最上層)で決まり、約25〜70秒ごとに層が変わったり、2島が層を入れ替えたりします(11-22 15:50。層の高さ(島の下端)50/130/210/290/370、入れ替わる間隔・確率は私の初期値)。山の上・魔力の濃い所では層より少し高くなります。</li><li>浮島の斥力の力の強さ・届く距離・魔力の効きは私の初期値(ユーザーの指定ではない)です。魔力の濃さ・ダウンフォース・上昇気流は、「上の図(航宙図側のガウス揺らぎ)+下の図(世界ごとの地表のガウス揺らぎ)」の合計で決めます(11-22 18:50 ユーザー決定。それまでの『相関させない』を変更)。魔力の場は海の上まで広げた仮の場で、魔力の地脈の道具(mana_vein2.py)の実データではなく、道具側はまだ合計にしていません。</li><li>気流は流れ関数から作った流れで、本物の気流の計算ではありません。基本の流れは海流を参考にした大きな環流(隣どうしは逆回り、境が速い帯、西側の縁で強い)に、ガウス揺らぎの蛇行を足したものです(11-22 19:06 ユーザー指示)。下の気流=その流れ+地形、上の気流=その流れ、中の気流=下と上の合計です(11-22 18:52 ユーザー決定)。</li><li>高さの帯は未決。気流は低(110)・中(260)・高(420)の3層で、高さに応じてなめらかに補間(11-22 15:30。上層ほど速く、上昇・下降の風もある。層の高さ・速さの比・風の強さは私の初期値)。入れない=3つの高さ層(0〜230/150〜370/290〜520)でそれぞれ別の場所、龍種の高さ帯は場所ごとに約40〜480の間で違う(11-22 15:50。層の高さ・幅・場所は私の初期値)。全体の高さ範囲は0〜520(11-22に高さの幅を約2倍へ拡大。値は私の初期値)。</li><li>側面図は全域を重ねた投影なので、手前と奥は区別できません。</li><li>海の禁域・航路は未実装。龍種に見つかる判定も未実装(色だけ)。</li><li>色の使い方は航空図の見た目を参考にした初期案で、ユーザーの評価待ち。iPhoneでの速度は未測定。</li></ul>
+<p><a href="mana0.html">魔力の地脈</a> / <a href="index.html">ハブへ戻る</a></p>
+</main>
+<script type="module">
+import * as THREE from '../sekai-hex/design/vendor/three.module.min.js';
+const GS=10, WW=1400, WH=900, GW=WW/GS, GH=WH/GS, VS=1.1, ALT=300, ALTMAX=520, R0=130, R1=390;
+const CD=0xc2185b, CR=0xe08a00, CDs='#c2185b', CRs='#e08a00';
+const $=id=>document.getElementById(id);
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function gnoise(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(6.2831853*r());}
+function blur(a,w,h,sig){const R=Math.ceil(sig*3),k=[];let s=0;for(let i=-R;i<=R;i++){const v=Math.exp(-i*i/(2*sig*sig));k.push(v);s+=v;}k.forEach((v,i)=>k[i]=v/s);
+ const t=new Float32Array(w*h),o=new Float32Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let i=-R;i<=R;i++){const xx=Math.min(w-1,Math.max(0,x+i));v+=a[y*w+xx]*k[i+R];}t[y*w+x]=v;}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let i=-R;i<=R;i++){const yy=Math.min(h-1,Math.max(0,y+i));v+=t[yy*w+x]*k[i+R];}o[y*w+x]=v;}return o;}
+function std(a){let m=0;for(const v of a)m+=v;m/=a.length;let s=0;for(const v of a)s+=(v-m)*(v-m);s=Math.sqrt(s/a.length)+1e-9;return a.map(v=>(v-m)/s);}
+function field(seed,sig){const r=rng(seed),f=new Float32Array(GW*GH);
+ for(const [k,a] of [[1,1],[.5,.45]]){const n=new Float32Array(GW*GH);for(let i=0;i<n.length;i++)n[i]=gnoise(r);const b=std(blur(n,GW,GH,sig*k));for(let i=0;i<f.length;i++)f[i]+=a*b[i];}
+ return std(f);}
+function quant(a,q){const s=Float32Array.from(a).sort();return s[Math.floor(q*(s.length-1))];}
+// 等高線(領域の縁)を線分にする: 値がしきい値を超える所の境目
+const MS=[[],[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[0,2],[0,1,2,3],[1,2],[1,3],[0,1],[3,0],[]];
+function contour(F,th){const segs=[],g=(x,y)=>(x<0||y<0||x>=GW||y>=GH)?-9:F[y*GW+x];
+ for(let y=-1;y<GH;y++)for(let x=-1;x<GW;x++){const a=g(x,y),b=g(x+1,y),c=g(x+1,y+1),d=g(x,y+1);
+  const ci=(a>th?1:0)|(b>th?2:0)|(c>th?4:0)|(d>th?8:0),T=MS[ci];if(!T.length)continue;
+  const P=e=>{let t;switch(e){case 0:t=(th-a)/(b-a);return[x+t,y];case 1:t=(th-b)/(c-b);return[x+1,y+t];case 2:t=(th-d)/(c-d);return[x+t,y+1];default:t=(th-a)/(d-a);return[x,y+t];}};
+  for(let k=0;k<T.length;k+=2){const p=P(T[k]),q=P(T[k+1]);segs.push([(p[0]+.5)*GS,(p[1]+.5)*GS,(q[0]+.5)*GS,(q[1]+.5)*GS]);}}
+ return segs;}
+
+// ---------- 世界(地面): 色をおさえた地図 ----------
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.background=new THREE.Color(0xeef2f5);
+const cam=new THREE.PerspectiveCamera(40,1,1,6000);
+const L=new THREE.DirectionalLight(0xffffff,.95);L.position.set(-550,630,-550);S.add(L,new THREE.AmbientLight(0xffffff,.7));
+let az=0.25,el=0.75,dist=1900;
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dist=w/h<1?2500:1700;}
+addEventListener('resize',()=>{resize();cacheBase();draw2d();});
+function place(){cam.position.set(Math.sin(az)*Math.cos(el)*dist,Math.sin(el)*dist,Math.cos(az)*Math.cos(el)*dist);cam.lookAt(0,130,0);}
+let dr=null;cv.addEventListener('pointerdown',e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(!dr)return;az-=(e.clientX-dr[0])*.006;el=Math.min(1.45,Math.max(.15,el+(e.clientY-dr[1])*.006));dr=[e.clientX,e.clientY];});
+cv.addEventListener('pointerup',()=>dr=null);
+function mute(im){const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
+ const d=g.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const y=.3*a[i]+.59*a[i+1]+.11*a[i+2];if(a[i+2]>a[i]+18&&a[i+2]>=a[i+1]){a[i]=206;a[i+1]=223;a[i+2]=235;continue;}   // 海は薄い青にそろえる
+                  // 色の濃さを半分にして明るくする
+  a[i]=.5*a[i]+.5*y+58;a[i+1]=.5*a[i+1]+.5*y+58;a[i+2]=.5*a[i+2]+.5*y+58;}g.putImageData(d,0,0);return c;}
+let ground=null,seaM=null,Hg=new Float32Array(GW*GH),mapC=null,worldId='';
+async function loadWorld(id){
+ const d=await (await fetch(`w3d/world${id}.json`)).json();
+ const im=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.src=`w3d/world${id}.jpg`;});
+ mapC=mute(im);const tex=new THREE.CanvasTexture(mapC);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+ const n=d.p.length,pos=new Float32Array(n*3),uv=new Float32Array(n*2);
+ for(let i=0;i<n;i++){const [x,y,z]=d.p[i];pos[i*3]=x-d.w/2;pos[i*3+1]=z*VS;pos[i*3+2]=y-d.h/2;uv[i*2]=x/d.w;uv[i*2+1]=1-y/d.h;}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(d.f);g.computeVertexNormals();
+ if(ground){S.remove(ground);ground.geometry.dispose();ground.material.map.dispose();}
+ ground=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tex,flatShading:true,side:THREE.DoubleSide}));S.add(ground);
+ if(!seaM){seaM=new THREE.Mesh(new THREE.PlaneGeometry(WW*1.2,WH*1.2),new THREE.MeshBasicMaterial({color:0xdbe6ee}));seaM.rotation.x=-Math.PI/2;seaM.position.y=-1;S.add(seaM);}
+ Hg.fill(0);const P=d.p,F=d.f;
+ for(let t=0;t<F.length;t+=3){const a=P[F[t]],b=P[F[t+1]],c=P[F[t+2]];
+  const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0])/GS)),x1=Math.min(GW-1,Math.ceil(Math.max(a[0],b[0],c[0])/GS));
+  const y0=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])/GS)),y1=Math.min(GH-1,Math.ceil(Math.max(a[1],b[1],c[1])/GS));
+  const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(den)<1e-9)continue;
+  for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const px=(cx+.5)*GS,py=(cy+.5)*GS;
+   const l1=((b[1]-c[1])*(px-c[0])+(c[0]-b[0])*(py-c[1]))/den,l2=((c[1]-a[1])*(px-c[0])+(a[0]-c[0])*(py-c[1]))/den,l3=1-l1-l2;
+   if(l1>=-.02&&l2>=-.02&&l3>=-.02){Hg[cy*GW+cx]=(l1*a[2]+l2*b[2]+l3*c[2])*VS;}}}
+ worldId=id;
+}
+// ---------- 航宙図の作成(毎回ガウス揺らぎ) ----------
+// 気流は高さで変わる: 低・中・高の3層(それぞれ別のガウス揺らぎの流れ関数)を、高さに応じてなめらかにつなぐ。上層ほど速い。さらに上昇・下降の風(別の揺らぎ)がある。
+const LZ=[110,260,420],LF=[.8,1,1.35],LSG=[12,14,18],WK=.3;
+let VX=[],VY=[],SP=[],Wf=null,Wg=null,CX=null,CY=null,CV=.3,FX=0,FY=0,FS=0,FLF=1;
+function spdAt(i,z){let a,b,t;if(z<=LZ[0]){a=b=0;t=0;}else if(z>=LZ[2]){a=b=2;t=0;}else if(z<LZ[1]){a=0;b=1;t=(z-LZ[0])/(LZ[1]-LZ[0]);}else{a=1;b=2;t=(z-LZ[1])/(LZ[2]-LZ[1]);}
+ FX=VX[a][i]*(1-t)+VX[b][i]*t;FY=VY[a][i]*(1-t)+VY[b][i]*t;if(CX){const c=CV*(1-2*Math.min(1,z/ALTMAX));FX+=CX[i]*c;FY+=CY[i]*c;}   // 上昇・下降の風に伴う横の流れ(低い所は上昇域へ集まり、高い所は上昇域から広がる)
+FS=Math.min(1,Math.hypot(FX,FY));FLF=LF[a]*(1-t)+LF[b]*t;return FS;}
+let seed=1,psi,vx,vy,spd,Dm,Rm,Df,Rf,td,tr,corr=[],parts=[],isl=[],sel=-1,zoneGroup=null,pts=null,pausedF=false,segD=[],segR=[],Dl=[],segDl=[],Rlo=null,Rhi=null,gt=0,lvEv=0,lvLast='';
+const DZ=[[0,230],[150,370],[290,520]],LV=[50,130,210,290,370],KL=1.5,LVN=['最下層','下層','中層','上層','最上層'],DZN=['低い','中ほど','高い'];
+const dW=(i,z)=>{let w=0;for(let k=0;k<3;k++)if(Dl[k][i]){const lo=DZ[k][0],hi=DZ[k][1],e=z<lo?lo-z:z>hi?z-hi:0;w=Math.max(w,Math.max(0,1-e/60));}return w;};
+const dZ=(i,z)=>{for(let k=0;k<3;k++)if(Dl[k][i]&&z>DZ[k][0]&&z<DZ[k][1])return 1;return 0;};
+const NP=3600;
+function build(sd){
+ seed=sd;$('seed').value=sd;
+ Dm=new Uint8Array(GW*GH);Rm=new Uint8Array(GW*GH);
+ buildMana(worldId);
+ VX=[];VY=[];SP=[];
+ // 気流の流れ関数: 下の気流=地形+ガウス揺らぎ、上の気流=ガウス揺らぎ、中の気流=下と上の合計(ユーザー決定 11-22 18:52)
+ // 海流を参考にした基本の流れ: 大きな循環(環流)が並び、隣の環流は逆回りで、境の所が速い帯(海流)になり、西側の縁で細く強くなる(西岸強化)。そこにガウス揺らぎの蛇行・渦を足す
+ const gyre=(nx,ny,ox,oy,sg)=>{const g=new Float32Array(GW*GH);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=(x+.5)/GW*nx+ox,Y=(y+.5)/GH*ny+oy,fx=Math.floor(X),fy=Math.floor(Y),t=X-fx,u=Y-fy;g[y*GW+x]=Math.sin(Math.PI*Math.pow(t,.62))*Math.sin(Math.PI*u)*(((fy%2)+2)%2?-1:1)*sg;}return std(g);};
+ const rg=rng(sd*31+7),nxg=2+Math.floor(rg()*2),oxg=rg(),oyg=rg()*.5;
+ const GY=[gyre(nxg,2,oxg,oyg,1),gyre(nxg,2,oxg+.12,oyg+.1,1),gyre(nxg,2,oxg+.25,oyg+.2,1)];
+ const own=[0,1,2].map(k=>{const f=field(k?sd*7+1+k*10:sd*7+1,LSG[k]),o=new Float32Array(GW*GH);for(let i=0;i<o.length;i++)o[i]=.95*GY[k][i]+.2*f[i];return o;}),T=std(blur(Hg,GW,GH,7)),PS=[new Float32Array(GW*GH),new Float32Array(GW*GH),new Float32Array(GW*GH)];   // T=ぼかした地形(流れは山のまわりを等高線に沿って回る)
+ for(let i=0;i<GW*GH;i++){PS[0][i]=.7071*(own[0][i]+.5*T[i]);PS[2][i]=own[2][i];PS[1][i]=.7071*(PS[0][i]+PS[2][i]);}
+ for(let k=0;k<3;k++){const ps=PS[k],ax=new Float32Array(GW*GH),ay=new Float32Array(GW*GH),as=new Float32Array(GW*GH);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=y*GW+x,xl=Math.max(0,x-1),xr=Math.min(GW-1,x+1),yu=Math.max(0,y-1),yd=Math.min(GH-1,y+1);
+   ax[i]=(ps[yd*GW+x]-ps[yu*GW+x])/2;ay[i]=-(ps[y*GW+xr]-ps[y*GW+xl])/2;as[i]=Math.hypot(ax[i],ay[i]);}
+  const p95=quant(as,.95);for(let i=0;i<as.length;i++){ax[i]/=p95;ay[i]/=p95;as[i]=Math.min(1,as[i]/p95);}
+  VX.push(ax);VY.push(ay);SP.push(as);}
+ vx=VX[1];vy=VY[1];spd=SP[1];Wg=field(sd*7+5,9);for(let i=0;i<Wg.length;i++)Wg[i]=Math.max(-1,Math.min(1,Wg[i]*.6));Wf=Float32Array.from(Wg);CX=CY=null;
+ Df=field(sd*7+2,6);Rf=field(sd*7+3,7);td=quant(Df,.88);tr=quant(Rf,.86);
+ const Um=field(sd*7+8,6);mixMana(Um);
+ Dl=[];segDl=[];for(let k=0;k<3;k++){const f0=k?field(sd*7+2+100*k,6):Df,f=new Float32Array(GW*GH);for(let i=0;i<f.length;i++)f[i]=f0[i]+Lz[i];const fs=std(f);f.set(fs);const th=quant(f,.935),m=new Uint8Array(GW*GH);for(let i=0;i<f.length;i++)if(f[i]>=th){m[i]=1;Dm[i]=1;}Dl.push(m);segDl.push(contour(f,th));}   // 入れない所(ダウンフォース)は高さの層ごとに別の場所
+ for(let i=0;i<Df.length;i++){if(!Dm[i]&&Rf[i]>=tr)Rm[i]=1;}
+ {const Rz=field(sd*7+6,10);Rlo=new Float32Array(GW*GH);Rhi=new Float32Array(GW*GH);for(let i=0;i<Rz.length;i++){const c=260+Math.max(-1,Math.min(1,Rz[i]*.6))*130;Rlo[i]=c-90;Rhi[i]=c+90;}}   // 龍種の生息域の高さ帯は場所ごとに違う
+ const Rv=Float32Array.from(Rf);for(let i=0;i<Rv.length;i++)if(Dm[i])Rv[i]=-9;     // 龍種の縁は、入れない所と重ならない部分だけ
+ segD=[].concat(...segDl);segR=contour(Rv,tr);
+ corr=[];for(let i=0;i<spd.length;i++)if(!Dm[i]&&Math.max(SP[0][i],SP[1][i],SP[2][i])>.5)corr.push(i);
+ const r=rng(sd*13+5);parts=[];for(let k=0;k<NP;k++)parts.push(respawn({},r));
+ isl=[];const names='ABCDE',r2=rng(sd*17+9),rn=rng(sd*23+1);let guard=0;
+ while(isl.length<5&&guard++<4000){const i=corr[Math.floor(r2()*corr.length)],x=(i%GW+.5)*GS,y=(Math.floor(i/GW)+.5)*GS;
+  if(isl.every(o=>Math.hypot(o.x-x,o.y-y)>170))isl.push({n:'浮島'+names[isl.length],x,y,z:0,vx:0,vy:0,vz:0,alt:0,ph:r2()*6.28,s:+(.6+1.1*rn()).toFixed(2),k:+(.6+.9*rn()).toFixed(2)});}
+ {const o2=[0,1,2,3,4];for(let i=4;i>0;i--){const j=Math.floor(r2()*(i+1));[o2[i],o2[j]]=[o2[j],o2[i]];}isl.forEach((o,i)=>{o.lv=o2[i%5];o.nt=15+r2()*40;});}
+ gt=0;lvEv=0;lvLast='';
+ isl.forEach(o=>{const g0=Hg[cellAt(o.x,o.y)]+HOV0+20;o.z=Math.max(g0,LV[o.lv]);o.alt=o.z+BODY*o.s/2;});
+ buildWind();buildZones();buildIslands();sel=-1;cacheBase();updateInfo();
+}
+function respawn(p,r){const i=corr[Math.floor(r()*corr.length)];p.x=(i%GW+r())*GS;p.y=(Math.floor(i/GW)+r())*GS;p.age=0;p.life=5+r()*9;p.yo=0;p.z=40+r()*(ALTMAX-80);return p;}
+const cellAt=(x,y)=>Math.min(GH-1,Math.max(0,Math.floor(y/GS)))*GW+Math.min(GW-1,Math.max(0,Math.floor(x/GS)));
+// ---------- 立体図の部品: 空域の殻(薄い面+縁の線) ----------
+function label(txt){const c=document.createElement('canvas');c.width=128;c.height=48;const g=c.getContext('2d');g.font='bold 30px sans-serif';g.fillStyle='#4a5a68';g.fillText(txt,4,34);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(64,24,1);return s;}
+function shell(segs,color,y0,y1,wallOp){const g=new THREE.Group(),w=[],l=[],v=[],Y0=typeof y0==='function'?y0:()=>y0,Y1=typeof y1==='function'?y1:()=>y1;
+ for(const [a,b,c,d] of segs){const X0=a-WW/2,Z0=b-WH/2,X1=c-WW/2,Z1=d-WH/2,a0=Y0(a,b),a1=Y1(a,b),b0=Y0(c,d),b1=Y1(c,d);
+  w.push(X0,a0,Z0, X1,b0,Z1, X1,b1,Z1, X0,a0,Z0, X1,b1,Z1, X0,a1,Z0);
+  l.push(X0,a0,Z0,X1,b0,Z1,X0,a1,Z0,X1,b1,Z1);}
+ for(let k=0;k<segs.length;k+=5){const s=segs[k];v.push(s[0]-WW/2,Y0(s[0],s[1]),s[1]-WH/2,s[0]-WW/2,Y1(s[0],s[1]),s[1]-WH/2);}
+ const gw=new THREE.BufferGeometry();gw.setAttribute('position',new THREE.BufferAttribute(new Float32Array(w),3));
+ g.add(new THREE.Mesh(gw,new THREE.MeshBasicMaterial({color,transparent:true,opacity:wallOp,side:THREE.DoubleSide,depthWrite:false})));
+ const gl=new THREE.BufferGeometry();gl.setAttribute('position',new THREE.BufferAttribute(new Float32Array(l),3));
+ g.add(new THREE.LineSegments(gl,new THREE.LineBasicMaterial({color,transparent:true,opacity:.95})));
+ const gv=new THREE.BufferGeometry();gv.setAttribute('position',new THREE.BufferAttribute(new Float32Array(v),3));
+ g.add(new THREE.LineSegments(gv,new THREE.LineBasicMaterial({color,transparent:true,opacity:.35})));
+ return g;}
+function buildZones(){
+ if(zoneGroup){S.remove(zoneGroup);zoneGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+ zoneGroup=new THREE.Group();
+ DZ.forEach((z,k)=>zoneGroup.add(shell(segDl[k],CD,z[0],z[1],.10)));zoneGroup.add(shell(segR,CR,(x,y)=>Rlo[cellAt(x,y)],(x,y)=>Rhi[cellAt(x,y)],.10));
+ // 高さの目盛りの枠(世界の四隅の柱と、高さ0〜500の目盛り)
+ const fr=[],hw=WW/2,hh=WH/2;for(const [x,z] of [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]])fr.push(x,0,z,x,ALTMAX,z);
+ for(const a of [0,ALTMAX]){fr.push(-hw,a,-hh,hw,a,-hh,hw,a,-hh,hw,a,hh,hw,a,hh,-hw,a,hh,-hw,a,hh,-hw,a,-hh);}
+ const gf=new THREE.BufferGeometry();gf.setAttribute('position',new THREE.BufferAttribute(new Float32Array(fr),3));
+ zoneGroup.add(new THREE.LineSegments(gf,new THREE.LineBasicMaterial({color:0x8a98a6,transparent:true,opacity:.7})));
+ for(const a of [0,100,200,300,400,500]){const s=label(String(a));s.position.set(-hw-40,a,-hh);zoneGroup.add(s);}
+ S.add(zoneGroup);
+ if(pts){S.remove(pts);pts.geometry.dispose();}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(NP*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(NP*3),3));
+ pts=new THREE.Points(g,new THREE.PointsMaterial({size:2.8,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));pts.frustumCulled=false;S.add(pts);
+}
+let islG=null,ISLTEX=null;
+const ITYPES=['岩峰','遺跡','滝','森','鉱山','集落','水晶','城'];
+function islRng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+const GBOX=new THREE.BoxGeometry(1,1,1),GCONE5=new THREE.ConeGeometry(1,1,5),GCONE4=new THREE.ConeGeometry(1,1,4),GCYL=new THREE.CylinderGeometry(1,1,1,6),GICO=new THREE.IcosahedronGeometry(1,0),GOCT=new THREE.OctahedronGeometry(1);
+// 小部品(頂点色)を1つにまとめる。y0=底の高さ、h=高さ、(rx,rz)=太さ
+function prop(P,C,g,x,y0,z,rx,h,rz,col,ry,mid){const q=g.index?g.toNonIndexed():g.clone();
+ const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y0+(mid?0:h/2),z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry||0,0)),new THREE.Vector3(rx,(g===GICO||g===GOCT)?h/2:h,rz));
+ // BoxGeometryは高さ1、他は高さ1(円錐・円柱)。上の倍率で箱だけ補正
+ q.applyMatrix4(m);const a=q.attributes.position.array,c=new THREE.Color(col);
+ for(let i=0;i<a.length;i+=3){P.push(a[i],a[i+1],a[i+2]);C.push(c.r,c.g,c.b);}}
+function makeIsland(t,seed){
+ const R=20,N=10,r=islRng(seed*977+t*131+5),ang=[],rad=[];
+ for(let i=0;i<N;i++){ang.push(i/N*6.2832);rad.push(R*(.86+.26*r()));}
+ const ring=(k,y)=>ang.map((a,i)=>[Math.cos(a)*rad[i]*k,y,Math.sin(a)*rad[i]*k]);
+ const AP=[],AU=[],tu=(x,z)=>(t*128+64+x*3)/1024,tv=(x,z)=>1-(64+z*3)/384,bu=(x,z)=>(t*128+64-x*3)/1024,bv=(x,z)=>1-(192+z*3)/384;
+ const A=(p,top)=>{AP.push(p[0],p[1],p[2]);AU.push(top?tu(p[0],p[2]):bu(p[0],p[2]),top?tv(p[0],p[2]):bv(p[0],p[2]));};
+ const r0=ring(1,0),c0=[0,1.4,0];
+ for(let i=0;i<N;i++){const j=(i+1)%N;A(c0,1);A(r0[j],1);A(r0[i],1);}            // 上面
+ const r1=ring(.97,-4),r2=ring(.6,-12).map(p=>[p[0]+(r()-.5)*3,p[1],p[2]+(r()-.5)*3]),ap=[(r()-.5)*4,-26,(r()-.5)*4];
+ for(let i=0;i<N;i++){const j=(i+1)%N;A(r1[i],0);A(r1[j],0);A(r2[i],0);A(r1[j],0);A(r2[j],0);A(r2[i],0);A(r2[i],0);A(r2[j],0);A(ap,0);} // 下の岩
+ const g1=new THREE.BufferGeometry();g1.setAttribute('position',new THREE.Float32BufferAttribute(AP,3));g1.setAttribute('uv',new THREE.Float32BufferAttribute(AU,2));g1.computeVertexNormals();
+ const P=[],C=[];
+ const rim=[[.55,.45,.28],[.6,.5,.35],[.5,.4,.3],[.5,.38,.24],[.5,.5,.5],[.58,.45,.28],[.2,.2,.3],[.52,.5,.45]][t];
+ for(let i=0;i<N;i++){const j=(i+1)%N,q=[r0[i],r0[j],r1[j],r1[i]],c=new THREE.Color(rim[0],rim[1],rim[2]);for(const k of [0,1,2,0,2,3]){P.push(...q[k]);C.push(c.r,c.g,c.b);}}
+ for(let i=0;i<9;i++){const a=i/9*6.2832+r()*.3,cr=R*.95;prop(P,C,GICO,Math.cos(a)*cr,-4+r()*2,Math.sin(a)*cr,6+r()*2.5,5,6+r()*2.5,0xf2f8ff,r()*3,1);}
+ for(let i=0;i<4;i++){const a=r()*6.28;prop(P,C,GICO,Math.cos(a)*7,-9,Math.sin(a)*7,5,4,5,0xe8f0fa,0,1);}
+ const gr=()=>new THREE.Color().setHSL(.27+r()*.06,.5,.28+r()*.1).getHex();
+ const pos=(m)=>{const a=r()*6.28,d=Math.sqrt(r())*m;return [Math.cos(a)*d,Math.sin(a)*d];};
+ const tree=(x,z,s)=>{prop(P,C,GBOX,x,0,z,.5*s,2*s,.5*s,0x6b4a2b);prop(P,C,GCONE5,x,1.6*s,z,2*s,3.6*s,2*s,gr());prop(P,C,GCONE5,x,3.6*s,z,1.5*s,3*s,1.5*s,gr());};
+ const rock=(x,z,s,c)=>prop(P,C,GICO,x,-.5,z,s*1.3,s*1.4,s,c||0x8d9199,r()*3,1);
+ if(t==0){rock(-4,2,4.5);rock(3,-2,5.5);rock(0,5,3.2);rock(-1,-5,4);prop(P,C,GCONE5,-1,0,-1,6,11,6,0x7f838b);tree(6,4,1.4);}
+ else if(t==1){for(let i=0;i<6;i++){const [x,z]=pos(11);prop(P,C,GBOX,x,0,z,1.5,3+r()*4,1.5,0xb9ad98,r());}rock(-5,3,2.5,0xa09a8c);rock(6,-4,2.2,0xa09a8c);prop(P,C,GCONE5,0,0,0,9,4,9,0x7c9a5e);}
+ else if(t==2){prop(P,C,GBOX,rad[0]*.92,-17,0,1.8,17.5,4.2,0x4aa6e4);prop(P,C,GICO,rad[0]*.8,-17,0,5,3,5,0xcfe8fa,0,1);prop(P,C,GBOX,-3,0,-2,3,2,3,0xc9a36b);prop(P,C,GCONE4,-3,2,-2,3,2,3,0xa4452f,.78);tree(-9,5,1);tree(2,-8,1.1);rock(-8,-5,3);}
+ else if(t==3){for(let i=0;i<15;i++){const [x,z]=pos(14);tree(x,z,.9+r()*.8);}}
+ else if(t==4){prop(P,C,GCONE5,-2,0,0,8,16,8,0x8a8d93);prop(P,C,GCONE5,-2,12,0,2.6,4.5,2.6,0xf2f2f2);prop(P,C,GCONE5,6,0,3,5.5,10,5.5,0x7d8087);prop(P,C,GCONE5,-9,0,-3,5,9,5,0x777a80);prop(P,C,GBOX,-2,16,0,.25,4,.25,0x6b4a2b);prop(P,C,GBOX,-1.2,18.4,0,1.6,1.1,.1,0xd8392b);}
+ else if(t==5){for(let i=0;i<8;i++){const [x,z]=pos(12),s=1+r()*.5;prop(P,C,GBOX,x,0,z,3*s,2.2*s,3*s,0xc79a62,r());prop(P,C,GCONE4,x,2.2*s,z,3*s,2*s,3*s,0xa8452b,.78+r());}for(let i=0;i<3;i++){const [x,z]=pos(12);prop(P,C,GBOX,x,0,z,4,.3,2.4,0xc9b24a);}tree(8,-6,1);}
+ else if(t==6){prop(P,C,GOCT,-1,5,0,4.5,12,4.5,0xa05bf0,.3,1);for(let i=0;i<9;i++){const [x,z]=pos(13),s=.8+r()*1.6;prop(P,C,GOCT,x,s*1.6,z,s,s*3.4,s,r()<.5?0x9a58e8:0x4fb8e0,r()*3,1);}}
+ else{prop(P,C,GBOX,0,0,0,7,9,7,0x9aa0a8);prop(P,C,GCONE4,0,9,0,5.2,4,5.2,0xb4452f,.78);[[-9,-9],[9,-9],[-9,9],[9,9]].forEach(([x,z])=>{prop(P,C,GCYL,x,0,z,1.9,10,1.9,0x8f959d);prop(P,C,GCONE5,x,10,z,2.4,3.5,2.4,0xb4452f);});prop(P,C,GBOX,0,0,-9,14,3.5,1.2,0x8f959d);prop(P,C,GBOX,0,0,9,14,3.5,1.2,0x8f959d);}
+ const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g2.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g2.computeVertexNormals();
+ return [g1,g2];
+}
+function buildIslands(){
+ if(islG){S.remove(islG);islG.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+ islG=new THREE.Group();
+ if(!ISLTEX){ISLTEX=new THREE.TextureLoader().load('assets/islands/atlas.png');if(THREE.SRGBColorSpace)ISLTEX.colorSpace=THREE.SRGBColorSpace;}
+ isl.forEach((o,i)=>{const g=new THREE.Group();o.t=i%8;
+  const [g1,g2]=makeIsland(o.t,i+seed);
+  const top=new THREE.Mesh(g1,new THREE.MeshLambertMaterial({map:ISLTEX,flatShading:true,side:THREE.DoubleSide}));
+  const pr=new THREE.Mesh(g2,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide}));
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(18,16),new THREE.MeshBasicMaterial({color:0x1b2733,transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.setScalar(3.2);
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0x4a5a68,transparent:true,opacity:.6}));ln.frustumCulled=false;
+  g.add(top,pr);islG.add(g);islG.add(sh);islG.add(ln);o.g=g;o.sh=sh;o.ln=ln;o.top=top;});
+ S.add(islG);
+}
+function syncIslands(){isl.forEach((o,i)=>{const gh=Hg[cellAt(o.x,o.y)];const X=o.x-WW/2,Z=o.y-WH/2;
+  o.g.position.set(X,o.z+BODY*o.s+20*o.s*(0),Z);o.sh.position.set(X,gh+1.5,Z);o.sh.scale.setScalar(3.2*o.s);
+  const a=o.ln.geometry.attributes.position;a.setXYZ(0,X,gh,Z);a.setXYZ(1,X,o.z,Z);a.needsUpdate=true;
+  o.top.material.color.setHex(i===sel?0xffd866:0xffffff);o.g.scale.setScalar((i===sel?4.2:3.2)*o.s);});}
+// ---------- 浮島の斥力(気流+地表の斥力(上と横)+魔力の斥力+ダウンフォースの押し返し) ----------
+// 浮島は地表との斥力で浮き、魔力が濃い所ではその斥力が足される。山腹では横にも押し返される。
+const BODY=83, BR=64, CONE=54, RR=140, RC=Math.ceil(RR/GS), GRAV=40, DAMP=1.6, FLOW=22, HOV0=25, RD=70, KD=1.2, HG=5;
+let RI=300, KI=6, KC=1, KM=.9, BOBA=1;
+const cfg={h:1,m:1,dn:1,ii:1,cr:1}, stat={steps:0,hit:0,res:0,minD:1e9,ii:0,minII:1e9,out:0};
+const Mm=new Float32Array(GW*GH);let Lz=null;
+const bu=h=>BODY*Math.min(1,h/CONE);                       // 浮島の下面(円すい)の、軸から横へhの所の高さ
+function hashS(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function buildWind(){   // 上下の風 = ガウス揺らぎ(弱め) + 魔力だまり付近の上昇 − ダウンフォースの域の下降。横の流れは、その上下の風の集まり・広がり
+const n=GW*GH,mb=blur(Mm,GW,GH,2),mx=quant(mb,.97)||1,dmk=new Float32Array(n);for(let i=0;i<n;i++)dmk[i]=Dm[i];const db=blur(dmk,GW,GH,4),dx=quant(db,.97)||1;
+ for(let i=0;i<n;i++){const u=Math.min(1,Math.max(0,(mb[i]/mx-.2)/.8)),d=Math.min(1,db[i]/dx);Wf[i]=Math.max(-1,Math.min(1,.15*Wg[i]+u-d));}
+ const ws=blur(Wf,GW,GH,4),gx=new Float32Array(n),gy=new Float32Array(n),gm=new Float32Array(n);
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=y*GW+x;gx[i]=ws[y*GW+Math.min(GW-1,x+1)]-ws[y*GW+Math.max(0,x-1)];gy[i]=ws[Math.min(GH-1,y+1)*GW+x]-ws[Math.max(0,y-1)*GW+x];gm[i]=Math.hypot(gx[i],gy[i]);}
+ const p=quant(gm,.95)||1;for(let i=0;i<n;i++){gx[i]=Math.max(-1.5,Math.min(1.5,gx[i]/p));gy[i]=Math.max(-1.5,Math.min(1.5,gy[i]/p));}
+ CX=gx;CY=gy;}
+function buildMana(id){                                      // 地表の魔力の濃さ(連続値0〜1)。世界ごとの別のガウス揺らぎ。海の上まで広げる。航宙図は読むだけ。
+ const r=rng(hashS('mana'+id)),f=new Float32Array(GW*GH);let a=1;
+ for(const sg of [6,3,1.5,.8]){const n=new Float32Array(GW*GH);for(let i=0;i<n.length;i++)n[i]=gnoise(r);const b=std(blur(n,GW,GH,sg));for(let i=0;i<f.length;i++)f[i]+=a*b[i];a*=.9;}
+ Lz=std(f);   // 下の図(地表側のガウス揺らぎ。世界ごと)
+}
+function mixMana(Um){const n=GW*GH,t=new Float32Array(n);for(let i=0;i<n;i++)t[i]=Lz[i]+Um[i];const S=std(t);for(let i=0;i<n;i++){const u=Math.min(1,Math.max(0,-S[i]/2));Mm[i]=u*u*(3-2*u);}return S;}   // 魔力の濃さ(地脈の場)=上の図+下の図の合計。薄い(負)ほど濃い
+const G0=(()=>{let s=0;for(let dy=-RC;dy<=RC;dy++)for(let dx=-RC;dx<=RC;dx++){const h=Math.hypot(dx*GS,dy*GS),ez=HOV0+bu(h),d=Math.hypot(h,ez);if(d<RR&&d>1e-3){const w=1-d/RR;s+=w*w*ez/d;}}return s;})();   // 平らな地面の上、下端の高さHOV0で釣り合う力
+function moveIsl(o,dt){
+ const B=BODY*o.s,Br=BR*o.s,Cn=CONE*o.s,bu=h=>B*Math.min(1,h/Cn);   // 島ごとの大きさ(o.s)と斥力の強さ(o.k)
+ const cx0=Math.floor(o.x/GS),cy0=Math.floor(o.y/GS);let fx=0,fy=0,fz=0,hit=false,dm=1e9;
+ for(let dy=-RC;dy<=RC;dy++){const cy=cy0+dy;if(cy<0||cy>=GH)continue;
+  for(let dx=-RC;dx<=RC;dx++){const cx=cx0+dx;if(cx<0||cx>=GW)continue;
+   const ex=o.x-(cx+.5)*GS,ey=o.y-(cy+.5)*GS,h=Math.hypot(ex,ey),sz=Hg[cy*GW+cx],ez=o.z+bu(h)-sz,d=Math.hypot(h,ez);
+   if(h<=Br&&ez<2)hit=true;if(d<dm)dm=d;
+   if(d<RR&&d>1e-3){const w=1-d/RR,F=(.5+.5*o.k)*w*w/G0/d;fx+=ex*F;fy+=ey*F;fz+=ez*F;}}}
+ fz+=Math.max(0,(30-dm)/30)*1.2;   // 地表にごく近い時の追加の押し上げ
+ const fzg=fz;
+ if(!cfg.h){fx=0;fy=0;}
+ const ci=cellAt(o.x,o.y);fz+=cfg.m*KM*o.k*Mm[ci];
+ let dxn=0,dyn=0;if(cfg.dn){const rc=Math.ceil(RD/GS);for(let dy=-rc;dy<=rc;dy++){const cy=cy0+dy;if(cy<0||cy>=GH)continue;for(let dx=-rc;dx<=rc;dx++){const cx=cx0+dx;const wz=cx<0||cx>=GW?0:dW(cy*GW+cx,o.alt);if(!wz)continue;
+   const ex=o.x-(cx+.5)*GS,ey=o.y-(cy+.5)*GS,d=Math.hypot(ex,ey);if(d<RD&&d>1e-3){const w=1-d/RD;dxn+=ex/d*w*w*KD*wz;dyn+=ey/d*w*w*KD*wz;}}}}
+ // 浮島どうしの斥力(近いほど強い。縦の距離も含める)
+ let ix=0,iy=0,iz=0;if(cfg.ii)for(const q of isl){if(q===o)continue;const ex=o.x-q.x,ey=o.y-q.y,ez=(o.z-q.z)*.6,d=Math.hypot(ex,ey,ez);
+  const RIo=RI*(o.s+q.s)/2;if(d<RIo&&d>1e-3){const w=1-d/RIo,F=w*w*KI*q.k;ix+=ex/d*F;iy+=ey/d*F;iz+=ez/d*F;}
+  const hd=Math.hypot(ex,ey);if(hd<(o.s+q.s)*BR*.8&&Math.abs(o.z-q.z)<B)stat.ii++;if(hd<stat.minII)stat.minII=hd;}
+ spdAt(ci,o.alt);const fxz=FX,fyz=FY,fsz=FS,flz=FLF;   // 島の今の高さの気流
+ // 気流の回廊へ戻す力(回廊の外では、その高さで気流の速い側へ。地図の端からも押し戻す)
+ let cx2=0,cy2=0;if(cfg.cr){const sc=fsz;if(sc<.7){const L=40,g=(x,y)=>{const c=cellAt(Math.min(WW-1,Math.max(0,x)),Math.min(WH-1,Math.max(0,y)));return dW(c,o.alt)>.5?0:spdAt(c,o.alt);};
+   cx2=(g(o.x+L,o.y)-g(o.x-L,o.y))*KC*(.7-sc);cy2=(g(o.x,o.y+L)-g(o.x,o.y-L))*KC*(.7-sc);}
+  const E=90;if(o.x<E)cx2+=(1-o.x/E)*KC;if(o.x>WW-E)cx2-=(1-(WW-o.x)/E)*KC;if(o.y<E)cy2+=(1-o.y/E)*KC;if(o.y>WH-E)cy2-=(1-(WH-o.y)/E)*KC;}
+ stat.out+=(fsz<.5||dW(ci,o.alt)>.5)?1:0;
+ fz+=WK*Wf[ci];   // 上昇・下降の風
+ {let sp=KL*(LV[o.lv]-o.z)/100;if(sp<0)sp*=Math.max(0,Math.min(1-fzg*1.5,(dm-40)/70));fz+=Math.max(0,1-fzg)+sp;}   // 浮島の層(斥力のレベル): 自分の層の高さへ引き戻す。重さは地表の斥力で足りない分だけ支える
+ fz+=iz*.3;
+ o.tt=(o.tt||0)+dt;if(BOBA)fz+=BOBA*(.5+.5*o.k)*Math.sin(o.tt*6.283/(14+10*o.ph/6.283)+o.ph);   // 浮島自身の上下の揺れ(私の追加)
+ const hm=Math.hypot(fxz,fyz),m=Math.max(1e-3,hm),sv=(.45+.55*Math.min(1,hm))*FLOW*flz;let tx=fxz/m*sv,ty=fyz/m*sv;   // 流れが弱くても向きに沿って最低限は進む
+ {const dl=Math.hypot(dxn,dyn);if(dl>.02){const nx=dxn/dl,ny=dyn/dl,dt2=tx*nx+ty*ny,k2=Math.min(1,dl*4);if(dt2<0){tx-=dt2*nx*k2;ty-=dt2*ny*k2;}}}   // 禁域へ向かう流れの成分を消し、縁に沿って滑らせる
+ const near=Math.min(1,Math.hypot(fx,fy)*4),fl=1-.7*near;                       // 山腹に近いほど気流に流される分を弱める
+ o.vx+=((tx*fl-o.vx)*1.2+(fx*HG+dxn+ix+cx2)*GRAV)*dt;o.vy+=((ty*fl-o.vy)*1.2+(fy*HG+dyn+iy+cy2)*GRAV)*dt;
+ const sp=Math.hypot(o.vx,o.vy);if(sp>40){o.vx*=40/sp;o.vy*=40/sp;}
+ o.vz+=((fz-1)*GRAV-DAMP*o.vz)*dt;o.z=Math.min(ALTMAX-B/2-2,Math.max(2,o.z+o.vz*dt));
+ const nx=o.x+o.vx*dt,ny=o.y+o.vy*dt;
+ if(nx<20||nx>WW-20||ny<20||ny>WH-20||dW(cellAt(nx,ny),o.alt)>.5){stat.res++;const j=corr[Math.floor(Math.random()*corr.length)];o.x=(j%GW+.5)*GS;o.y=(Math.floor(j/GW)+.5)*GS;o.vx=o.vy=o.vz=0;o.z=Hg[cellAt(o.x,o.y)]+HOV0+20;}else{o.x=nx;o.y=ny;}
+ o.alt=o.z+B/2;stat.steps++;if(hit)stat.hit++;if(dm<stat.minD)stat.minD=dm;
+}
+function levelStep(dt){gt+=dt;for(const o of isl){if(gt<o.nt)continue;const q=isl[Math.floor(Math.random()*isl.length)];
+  if(Math.random()<.5&&q!==o){const a=o.lv;o.lv=q.lv;q.lv=a;q.nt=gt+25+Math.random()*45;lvLast=o.n+'と'+q.n+'が層を入れ替え';}
+  else{let n;do{n=Math.floor(Math.random()*5);}while(n===o.lv);lvLast=o.n+'が'+LVN[o.lv]+'→'+LVN[n];o.lv=n;}
+  o.nt=gt+25+Math.random()*45;lvEv++;}}
+// ---------- 更新 ----------
+let t=0,last=performance.now(),lastInfo=0;
+const SL=[.55,.72,.91],FA=[.12,.42,.82];   // 気流の色: 薄い青(遅い)→濃い青(速い)
+function step(dt){
+ const r=Math.random;const pa=pts.geometry.attributes.position,ca=pts.geometry.attributes.color;
+ parts.forEach((p,k)=>{const i=cellAt(p.x,p.y);
+  if(dZ(i,p.z)){respawn(p,r);}else{spdAt(i,p.z);const m=Math.max(.35,Math.hypot(FX,FY)),sp=48*(.35+.65*FS)*FLF;p.x+=FX/m*sp*dt*.9;p.y+=FY/m*sp*dt*.9;p.z=Math.min(ALTMAX-30,Math.max(30,p.z+Wf[i]*10*dt));p.age+=dt;
+   if(p.x<0||p.x>=WW||p.y<0||p.y>=WH||p.age>p.life)respawn(p,r);}
+  const s=spdAt(cellAt(p.x,p.y),p.z);p.s=s;
+  pa.setXYZ(k,p.x-WW/2,p.z,p.y-WH/2);ca.setXYZ(k,SL[0]+(FA[0]-SL[0])*s,SL[1]+(FA[1]-SL[1])*s,SL[2]+(FA[2]-SL[2])*s);});pa.needsUpdate=true;ca.needsUpdate=true;
+ isl.forEach(o=>moveIsl(o,dt));levelStep(dt);
+}
+// ---------- 二面図(航空図の色づかい) ----------
+let base=null,hatch=null;
+function mkHatch(){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.strokeStyle='rgba(194,24,91,.55)';g.lineWidth=1.4;g.beginPath();g.moveTo(-2,10);g.lineTo(10,-2);g.moveTo(-2,2);g.lineTo(2,-2);g.moveTo(6,10);g.lineTo(10,6);g.stroke();return c;}
+function cacheBase(){base=document.createElement('canvas');base.width=WW;base.height=WH;const g=base.getContext('2d');
+ if(mapC){g.drawImage(mapC,0,0,WW,WH);}else{g.fillStyle='#e8edf1';g.fillRect(0,0,WW,WH);}
+ g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,WW,WH);
+ hatch=hatch||mkHatch();const pat=g.createPattern(hatch,'repeat');
+ for(let i=0;i<Dm.length;i++){const x=(i%GW)*GS,y=Math.floor(i/GW)*GS;if(!Dm[i]&&Wf[i]>.45){g.fillStyle='rgba(255,214,64,.22)';g.fillRect(x,y,GS,GS);}if(Dm[i]){g.fillStyle='rgba(194,24,91,.10)';g.fillRect(x,y,GS,GS);g.fillStyle=pat;g.fillRect(x,y,GS,GS);}else if(Rm[i]){g.fillStyle='rgba(224,138,0,.12)';g.fillRect(x,y,GS,GS);}}
+ g.lineWidth=2;g.strokeStyle=CDs;g.beginPath();for(const s of segD){g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);}g.stroke();
+ g.strokeStyle=CRs;g.setLineDash([9,6]);g.beginPath();for(const s of segR){g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);}g.stroke();g.setLineDash([]);
+}
+function fit(c,aspect){const W=c.clientWidth,dpr=Math.min(devicePixelRatio||1,2);c.width=W*dpr;c.height=W*aspect*dpr;c.style.height=(W*aspect)+'px';const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return [g,W,W*aspect];}
+const col=s=>`rgb(${Math.round(255*(SL[0]+(FA[0]-SL[0])*s))},${Math.round(255*(SL[1]+(FA[1]-SL[1])*s))},${Math.round(255*(SL[2]+(FA[2]-SL[2])*s))})`;
+function mark(g,x,y,rad,on,sz){rad*=(.6+.4*(sz||1));g.beginPath();g.arc(x,y,rad,0,6.3);g.fillStyle=on?'#f2b705':'#7c9a5e';g.fill();g.strokeStyle='#33414d';g.lineWidth=1.6;g.stroke();}
+function draw2d(){if(!base)return;
+ {const [g,W,H]=fit($('top2'),WH/WW);g.drawImage(base,0,0,W,H);const sx=W/WW;
+  for(let k=0;k<parts.length;k+=2){const p=parts[k];g.fillStyle=col(p.s||0);g.fillRect(p.x*sx,p.y*sx,1.6,1.6);}
+  isl.forEach((o,i)=>{mark(g,o.x*sx,o.y*sx,i===sel?9:6.5,i===sel,o.s);g.fillStyle='#22303c';g.font='11px sans-serif';g.fillText(o.n,o.x*sx+10,o.y*sx+4);});}
+ {const [g,W,H]=fit($("side"),.6),sx=W/WW,sy=y=>H-8-(y/ALTMAX)*(H-18);
+  g.fillStyle='#f6f8fa';g.fillRect(0,0,W,H);
+  g.strokeStyle='#dbe2e8';g.lineWidth=1;g.fillStyle='#6a7a88';g.font='10px sans-serif';
+  for(const a of [0,100,200,300,400,500]){g.beginPath();g.moveTo(22,sy(a));g.lineTo(W,sy(a));g.stroke();g.fillText(a,2,sy(a)+3);}
+  const runs=(f)=>{const o=[];let s=-1;for(let x=0;x<=GW;x++){const on=x<GW&&f(x);if(on&&s<0)s=x;if(!on&&s>=0){o.push([s,x]);s=-1;}}return o;};
+  const dc=x=>{for(let y=0;y<GH;y++)if(Dm[y*GW+x])return 1;return 0;},rc=x=>{for(let y=0;y<GH;y++)if(Rm[y*GW+x])return 1;return 0;};
+  const rb=x=>{let lo=1e9,hi=-1;for(let y=0;y<GH;y++){const i=y*GW+x;if(Rm[i]){lo=Math.min(lo,Rlo[i]);hi=Math.max(hi,Rhi[i]);}}return [lo,hi];};
+  for(const [a,b] of runs(rc)){g.beginPath();for(let x=a;x<b;x++){const [lo,hi]=rb(x);g[x===a?'moveTo':'lineTo']((x+.5)*GS*sx,sy(hi));}for(let x=b-1;x>=a;x--){const [lo,hi]=rb(x);g.lineTo((x+.5)*GS*sx,sy(lo));}g.closePath();g.fillStyle='rgba(224,138,0,.10)';g.fill();g.strokeStyle=CRs;g.lineWidth=1.4;g.setLineDash([6,4]);g.stroke();g.setLineDash([]);}
+  DZ.forEach((z,k)=>{const dk=x=>{for(let y=0;y<GH;y++)if(Dl[k][y*GW+x])return 1;return 0;};for(const [a,b] of runs(dk)){g.fillStyle='rgba(194,24,91,.09)';g.fillRect(a*GS*sx,sy(z[1]),(b-a)*GS*sx,sy(z[0])-sy(z[1]));g.strokeStyle=CDs;g.lineWidth=1.6;g.strokeRect(a*GS*sx,sy(z[1]),(b-a)*GS*sx,sy(z[0])-sy(z[1]));}});
+  g.strokeStyle='rgba(31,111,208,.7)';g.setLineDash([5,4]);g.lineWidth=1.2;g.beginPath();for(const z of LZ){g.moveTo(22,sy(z));g.lineTo(W,sy(z));}g.stroke();g.setLineDash([]);
+  g.fillStyle='rgba(31,111,208,.9)';['低層','中層','高層'].forEach((n,k)=>g.fillText(n+'の気流',W-62,sy(LZ[k])-3));
+  g.fillStyle='#b8a98a';g.strokeStyle='#8a7a52';g.lineWidth=1;g.beginPath();g.moveTo(0,sy(0));for(let x=0;x<GW;x++){let m=0;for(let y=0;y<GH;y++)m=Math.max(m,Hg[y*GW+x]);g.lineTo((x+.5)*GS*sx,sy(m));}g.lineTo(W,sy(0));g.closePath();g.fill();g.stroke();
+  g.fillStyle='#6a7a88';g.fillText('高さ',2,10);
+  for(let k=0;k<parts.length;k+=2){const p=parts[k];g.fillStyle=col(p.s||0);g.fillRect(p.x*sx,sy(p.z),1.8,1.8);}   // 気流の粒(高さごと)
+  isl.forEach((o,i)=>{const x=o.x*sx,y=sy(o.alt);mark(g,x,y,i===sel?8:5.5,i===sel,o.s);g.fillStyle='#22303c';g.font='11px sans-serif';g.fillText(o.n,x+9,y+4);});}
+}
+function pick(e,c,fn){const b=c.getBoundingClientRect(),px=(e.clientX-b.left),py=(e.clientY-b.top);let bi=-1,bd=1e9;isl.forEach((o,i)=>{const [x,y]=fn(o,b);const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;bi=i;}});sel=bd<30?bi:-1;updateInfo();}
+$('top2').addEventListener('pointerdown',e=>pick(e,$('top2'),(o,b)=>[o.x*b.width/WW,o.y*b.width/WW]));
+$('side').addEventListener('pointerdown',e=>pick(e,$('side'),(o,b)=>[o.x*b.width/WW,b.height-8-(o.alt/ALTMAX)*(b.height-18)]));
+function updateInfo(){const n=Dm.length,cd=Dm.reduce((a,v)=>a+v,0),cr=Rm.reduce((a,v)=>a+v,0);
+ $('info').innerHTML=`<h2>この航宙図</h2><div style="font-size:13px">種 ${seed} / 世界 ${worldId}<br>入れない(高さの層ごとに別の場所) ${DZ.map((z,k)=>DZN[k]+'層'+z[0]+'〜'+z[1]+':'+(Dl[k].reduce((a,v)=>a+v,0)/n*100).toFixed(0)+'%').join(' / ')} / 龍種の生息域 ${(cr/n*100).toFixed(0)}%(高さは場所で違う) / 気流の回廊 ${(corr.length/n*100).toFixed(0)}%(全域に対する割合)</div>
+ <table><tr><th>浮島</th><th>大きさ</th><th>斥力</th><th>層</th><th>東西</th><th>南北</th><th>下端の高さ</th><th>地表から</th><th>魔力</th></tr>${isl.map((o,i)=>`<tr${i===sel?' style="background:#ffe9a8"':''}><td>${o.n}</td><td>${o.s.toFixed(1)}</td><td>${o.k.toFixed(1)}</td><td>${LVN[o.lv]}</td><td>${o.x.toFixed(0)}</td><td>${o.y.toFixed(0)}</td><td>${o.z.toFixed(0)}</td><td>${(o.z-Hg[cellAt(o.x,o.y)]).toFixed(0)}</td><td>${Mm[cellAt(o.x,o.y)].toFixed(2)}</td></tr>`).join('')}</table><small>図の浮島をタップすると、全部の図で強調されます。層替え ${lvEv}回${lvLast?'(直近: '+lvLast+')':''}</small>`;}
+// ---------- 動かす ----------
+function loop(){requestAnimationFrame(loop);const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;if(!pausedF){t+=dt;step(dt);}
+ if(now-lastInfo>1000){lastInfo=now;updateInfo();}place();syncIslands();R.render(S,cam);draw2d();}
+$('mk').onclick=()=>build(parseInt($('seed').value)||1);
+$('rnd').onclick=()=>build(Math.floor(Math.random()*9000)+1);
+$('pz').onclick=()=>{pausedF=!pausedF;$('pz').textContent=pausedF?'動かす':'止める';};
+$('w').onchange=async()=>{await loadWorld($('w').value);build(seed);};
+resize();
+const qs=new URLSearchParams(location.search);
+await loadWorld(qs.get('w')||'pm55');if(qs.get('w'))$('w').value=qs.get('w');
+build(parseInt(qs.get('seed'))||Math.floor(Math.random()*9000)+1);
+$('hud').textContent='ドラッグで回す。青い粒=気流(濃いほど速い。高さで向きと速さが変わる)、赤紫=入れない、橙=龍種の生息域、丸い島=浮島。';
+loop();
+window.__sim=(sec,o)=>{Object.assign(cfg,{h:1,m:1,dn:1,ii:1,cr:1},o||{});stat.steps=stat.hit=stat.res=stat.ii=stat.out=0;stat.minD=stat.minII=1e9;const dt=.05,acc={lo:[0,0],hi:[0,0]},zr=isl.map(()=>[1e9,-1e9]);
+ for(let k=0;k<sec/dt;k++){isl.forEach(q=>moveIsl(q,dt));levelStep(dt);if(k%20===0)isl.forEach((q,qi)=>{zr[qi][0]=Math.min(zr[qi][0],q.alt);zr[qi][1]=Math.max(zr[qi][1],q.alt);const mm=Mm[cellAt(q.x,q.y)],c=q.z-Hg[cellAt(q.x,q.y)];if(mm>.5){acc.hi[0]+=c;acc.hi[1]++;}else if(mm<.05){acc.lo[0]+=c;acc.lo[1]++;}});}
+ return {vr:+(zr.reduce((a,v)=>a+v[1]-v[0],0)/zr.length).toFixed(0),steps:stat.steps,hit:stat.hit,res:stat.res,ii:stat.ii,minII:+stat.minII.toFixed(0),out:+(stat.out/stat.steps*100).toFixed(1),minD:+stat.minD.toFixed(1),hov_mana:acc.hi[1]?+(acc.hi[0]/acc.hi[1]).toFixed(1):null,hov_none:acc.lo[1]?+(acc.lo[0]/acc.lo[1]).toFixed(1):null};};
+window.__cv=v=>{CV=v;};window.__vec=z=>{const o=[];for(let y=0;y<GH;y+=2)for(let x=0;x<GW;x+=2){const i=y*GW+x;spdAt(i,z);o.push([x,y,FX,FY]);}return o;};window.__pos=()=>isl.map(q=>[q.x,q.y,q.vx,q.vy]);window.__par=(a,b,c,d,e)=>{RI=a;KI=b;KC=c;if(d!==undefined)KM=d;if(e!==undefined)BOBA=e;};window.__isl=()=>isl.map(q=>({lv:q.lv,alt:+q.alt.toFixed(0),s:q.s,k:q.k,c:+(q.z-Hg[cellAt(q.x,q.y)]).toFixed(0)}));window.__build=build;window.__world=async id=>{await loadWorld(id);build(seed);};
+window.__ready=true;window.__set=(a,e,d)=>{az=a;el=e;dist=d;};
+</script></body></html>

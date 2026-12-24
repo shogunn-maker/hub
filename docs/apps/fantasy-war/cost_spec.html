@@ -1,0 +1,79 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>通りにくさの1枚の仕様書(案 12-20)</title>
+<style>:root{color-scheme:light dark}body{margin:0;font:15px/1.7 -apple-system,"Hiragino Sans",sans-serif;background:#f7f7f8;color:#1c1c1f}
+@media(prefers-color-scheme:dark){body{background:#17181c;color:#eaeaec}.c,.w,.q{background:#1f2024!important}}
+main{max-width:680px;margin:0 auto;padding:12px 16px 56px}a{color:#2563eb}h1{font-size:1.2rem}h2{font-size:1.05rem;margin:1.6em 0 .3em;border-left:4px solid #2563eb;padding-left:8px}h3{font-size:.98rem;margin:1.2em 0 .2em}
+.c{background:#fff;border-radius:10px;padding:10px 14px;margin:10px 0}
+.w{background:#fff7e0;border:2px solid #e0a800;border-radius:10px;padding:10px 14px;margin:10px 0}
+.q{background:#fdecec;border:2px solid #d9534f;border-radius:10px;padding:10px 14px;margin:10px 0}
+.k{display:inline-block;font-size:12px;border-radius:4px;padding:0 5px;margin-right:4px;color:#fff;background:#2563eb}.k.a{background:#e0a800}.k.u{background:#d9534f}
+small{color:#888}table{border-collapse:col<a href="./">← 管理ページへ</a>
+<h1>通りにくさの1枚の仕様書(案・2026-12-20 Claude まとめ)</h1>
+<div class="w"><b>状態:</b> 案。ユーザーの承認待ち。承認まで作らない。項目 n-cost(親=交通網 n-traffic)。<br>
+<span class="k">決</span>=ユーザーの決定(正は items.json) <span class="k a">案</span>=Claude の案 <span class="k u">問</span>=質問</div>
+
+<h2>1. これは何か</h2>
+<div class="c">
+<p><span class="k">決</span> 交通網の土台「通りにくさの1枚」だけを、経済・人口動態より先に作る。国・街・経済は同じ1枚を読む(12-20 08:39)。</p>
+<p><span class="k">決</span> 区画は街の形成、道(街の中の大通り・路地も)は交通網(12-20 04:57)。</p>
+<p><span class="k">決</span> 案の大筋を了承(12-20 09:40「オッケー」): 世界を作る時に1回作る/読む物=坂・土地・足元・舟で通れる川/移動はまず徒歩と舟/ターンの変化は後/決定に合わせ国境が変わってよい。</p>
+<p>ひとことで: 世界のマス(約28.6km四方)ごとに「どれだけ通りにくいか」を1枚にし、移動のしにくさを使う所はみなこれを読む。</p>
+</div>
+
+<h2>2. 足元は「種類」でなく「軸」で持つ</h2>
+<div class="c">
+<p><span class="k">決</span> 足元は種類に分けず、次元(軸)を作る。同じ砂地でも段階がある(12-06 02:50)。戦略シミュレーターなので精緻に作る(12-06 02:49)。</p>
+<p><span class="k a">案</span> 軸は5本。どれも0(楽)〜1(とても大変)の連続した値。今ある世界のデータだけから作る(新しい地図は要らない)。</p>
+<table><tr><th>軸</th><th>何から作るか</th></tr>
+<tr><td>坂</td><td>高さ(terrain.npz)の隣のマスとの差</td></tr>
+<tr><td>茂み</td><td>群系(雨林が最も濃く、落葉樹林・タイガ・サバンナ・草原・砂漠の順に薄い)</td></tr>
+<tr><td>ぬかるみ・柔らかさ</td><td>湿地・砂漠の砂・雨の多さ(climate_base の雨)</td></tr>
+<tr><td>雪と氷</td><td>月ごとの積雪(water.npz)・氷河。<b>月で変わる</b></td></tr>
+<tr><td>高さの苦しさ</td><td>標高(高い山ほど大変)</td></tr></table>
+</div>
+
+<h2>3. 移動の手段は表の1行</h2>
+<div class="c">
+<p><span class="k">決</span> 移動手段=表の1行(地形別コスト・航続・速さ・積載・拠点・消費・天候の効き・設備)(b-run)。</p>
+<p><span class="k">決</span> 通りにくさの段階0(最も通りやすい)=道・水路・大きく流れの緩い川・湖(12-06 02:49)。</p>
+<p><span class="k a">案</span> 最初は2行だけ。</p>
+<ul><li><b>徒歩</b>: 平地=1。軸ごとの重み(表の数字)を足して重くする。水は渡し場・橋のある所だけ越える。</li>
+<li><b>舟</b>: 船の通れる川(経済の素の「船の通れる月」)と湖=段階0。陸は通れない。乗り降りは港・渡し場・河口(要所の候補 nodes.json)。</li></ul>
+<p><span class="k a">案</span> 道はまだ無いので、段階0の「道」は空のまま。道ができたら同じ1枚に書き足す(街の中の道は交通網ができるまで town_plan.js が代わりに引く)。</p>
+</div>
+
+<h3>空(12-20 追記・最初の案で抜けていた)</h3>
+<p><span class="k">決</span> 魔法の世界なので空を飛べる人がいる。通れるかは通行者しだいで、崖や激流でも飛べる人は通れる。「絶対に通れない土地」は無い(11-28 11:13)。飛行術は確率の低いスキルで、飛べる人はごく少数(11-28 11:14)。</p>
+<p><span class="k">決</span> 飛空兵=時速約60km・1回15分(約15km)・1日合計30kmまで・高さ50m・任務は近くの偵察だけ。英雄は一般の制限を約20%超えられる(12-06)。</p>
+<p><span class="k">決</span> 空と海は使える範囲を限る: ①通常の回廊 ②龍種の生息域(入れるが見つかると甚大な被害) ③魔力のダウンフォース(入ると落ちる=通れない壁)。置き方はガウス揺らぎ。空の通行図=航宙図(k0)で、世界地図とは別系統(11-24)。</p>
+<p><span class="k a">案</span> 窓口は空の手段(飛空兵・龍・飛空艇・航宙船)にも答える。地上の手段はこの1枚を、空の手段は航宙図の空の通りにくさを読む。航宙図はまだ新しい地形に載っていないので、最初の版の空は「地形を無視して、決定の距離まで飛べる」だけにする。</p>
+<p><span class="k">決</span> 空の回廊・龍の生息域・落ちる壁は、航宙図を新しい地形に載せる時に作る。最初の版の空は、地形を無視して決定の距離まで飛べるだけ(12-20 22:40)。</p>
+
+<h2>4. 置き場と読み方</h2>
+<div class="c">
+<p><span class="k a">案</span> 世界を作る一本のアプリ make_world.py の「段8 交通網」の最初の部品として作る。出力=世界フォルダの traffic/cost.npz(軸5本・徒歩と舟の通りにくさ)。</p>
+<p><span class="k a">案</span> 読むのは1か所の窓口だけ(経済の「採れる量の窓口」と同じ形)。「この手段で・この月に・このマスはどれだけ通りにくいか」と「ある所から広げた時の近さ」を返す。</p>
+<p><span class="k a">案</span> 今それぞれが持っている歩きにくさを、この窓口に置き換える:</p>
+<table><tr><th>今</th><th>置き換え</th></tr>
+<tr><td>国の原型 nations_proto.py(自前の歩きにくさ)</td><td>窓口の徒歩+舟</td></tr>
+<tr><td>街の形成 townsim.py(国の原型の計算を借用)</td><td>窓口</td></tr>
+<tr><td>国の興亡 realm_proto.py・rise_proto.py(直線距離)</td><td>窓口(区画どうしの近さ)</td></tr>
+<tr><td>経済の運ぶ部分(仮の窓口・まだコードに無い)</td><td>窓口の近さから目減りを出す</td></tr></table>
+</div>
+
+<h2>5. 後回しにする物</h2>
+<div class="c"><ul>
+<li>道が切れる・直す(領主の仕事 12-06)・洪水などターンごとの変化</li>
+<li>馬・転移門などほかの移動手段</li>
+<li>魔物の危険(通りにくさではなく危なさとして別に持つ案)</li>
+<li>2m の地面のマス(n-ground)での細かい通りにくさ</li></ul></div>
+
+<h2>6. 海</h2>
+<div class="c">
+<p><span class="k">決</span> 海は近海だけ舟で通れる。通れる所を限ることでゲーム性を出す(12-20 09:53)。</p>
+<p><span class="k a">案</span> 近海=海岸から世界のマス1つ分(約30km)まで。外洋は通れない。そのため、海峡・島伝いの航路・港が奪い合う要所になる。舟の表の1行に「近海」を足す(川・湖=段階0、近海はそれより少し重い)。</p>
+</div>
+
+<h2>7. 限界</h2>
+<div class="c">世界のマスは約28.6km四方なので、細い谷道や小さな峠は1枚の中に見えない。それは地面のマスの段で扱う。</div>
+</main></body></html>

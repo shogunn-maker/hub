@@ -1,0 +1,50 @@
+{
+ "id": "flag_wood_1",
+ "name": "木と石(異世界)の旗 #1",
+ "culture": "wood",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "木と石の異世界。大樹・年輪・団栗・鹿角・梟・石門、森の緑と茶と生成り",
+  "photos": [
+   "旗の意匠の伝統: 木と石の異世界。大樹・年輪・団栗・鹿角・梟・石門、森の緑と茶と生成り(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_axe",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_cloth_solid",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_green",
+    "cloth_b": "flag_gold",
+    "cloth_c": "flag_brown"
+   }
+  },
+  {
+   "p": "fg_charge_acorn_hero",
+   "at": [
+    1.25,
+    3.08,
+    0.06742454796949594
+   ],
+   "mat": {
+    "cloth_charge": "flag_gold",
+    "cloth_b": "flag_gold",
+    "cloth_c": "flag_brown"
+   }
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "id": "deco-1222",
+ "title": "問題のある装飾を外した家",
+ "date": "12-22",
+ "node": "m-decoremove",
+ "items": [
+  {
+   "name": "北欧の家",
+   "look": "正面の黄色い窓・青い時計・赤い布と、前の市松の床が消えているか",
+   "view": {
+    "az": 0.35,
+    "el": 0.16
+   },
+   "panels": [
+    {
+     "kind": "house",
+     "label": "前",
+     "sub": "赤い枠=外した物",
+     "recipe": "shows/data/shop_civic_blue@5b7f90f.json",
+     "mark": [
+      "dc_altar_cloth_red",
+      "dc_clock_blue",
+      "dc_floor_tile_diamond",
+      "dc_win_lead_rect_warm"
+     ]
+    },
+    {
+     "kind": "house",
+     "label": "後",
+     "recipe": "shows/data/shop_civic_blue.json"
+    }
+   ]
+  },
+  {
+   "name": "中国の家",
+   "look": "塀に貼った時計と赤い布、前の床タイルが消えているか",
+   "view": {
+    "az": 0.35,
+    "el": 0.16
+   },
+   "panels": [
+    {
+     "kind": "house",
+     "label": "前",
+     "sub": "赤い枠=外した物",
+     "recipe": "shows/data/shop19_cn_clock@5b7f90f.json",
+     "mark": [
+      "dc_altar_cloth_cn_redgold",
+      "dc_clock_cn_bronze",
+      "dc_floor_tile_cn_cloud"
+     ]
+    },
+    {
+     "kind": "house",
+     "label": "後",
+     "recipe": "shows/data/shop19_cn_clock.json"
+    }
+   ]
+  },
+  {
+   "name": "ローマの家",
+   "look": "入口の脇の石の段と、前の青い床タイルが消えているか",
+   "view": {
+    "az": 0.35,
+    "el": 0.16
+   },
+   "panels": [
+    {
+     "kind": "house",
+     "label": "前",
+     "sub": "赤い枠=外した物",
+     "recipe": "shows/data/shop_theatre_marble@5b7f90f.json",
+     "mark": [
+      "dc_floor_tile_wave",
+      "dc_seat_tier_marble"
+     ]
+    },
+    {
+     "kind": "house",
+     "label": "後",
+     "recipe": "shows/data/shop_theatre_marble.json"
+    }
+   ]
+  },
+  {
+   "name": "欧州の木骨の家",
+   "look": "2階左の貼りつけ窓と、正面に浮いていた戸が消えているか",
+   "view": {
+    "az": 0.35,
+    "el": 0.16
+   },
+   "panels": [
+    {
+     "kind": "house",
+     "label": "前",
+     "sub": "赤い枠=外した物",
+     "recipe": "shows/data/wd2_eu@5b7f90f.json",
+     "mark": [
+      "dc_door_eu_timber",
+      "dc_win_eu_timber"
+     ]
+    },
+    {
+     "kind": "house",
+     "label": "後",
+     "recipe": "shows/data/wd2_eu.json"
+    }
+   ]
+  }
+ ]
+}

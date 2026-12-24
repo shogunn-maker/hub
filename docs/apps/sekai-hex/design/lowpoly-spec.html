@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ローポリ建物 発注仕様書</title>
+<style>
+:root{--bg:#f6f1e4;--ink:#2b2418;--seal:#a8321f;--line:#d8cdb0;--card:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"Hiragino Sans",sans-serif;padding:16px;max-width:760px;margin:auto}
+h1{font-size:1.3rem;margin:.2em 0}h2{font-size:1.05rem;border-left:5px solid var(--seal);padding-left:.5em;margin:1.6em 0 .5em}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8em 1em}
+table{border-collapse:collapse;width:100%;font-size:.85rem;background:var(--card)}
+td,th{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:.8rem}
+pre{background:#2b2418;color:#f3e9cf;padding:.8em;border-radius:8px;overflow:auto}
+select,button{font-size:1rem;padding:.5em .8em;border-radius:8px;border:1px solid var(--line);background:#fff}
+button{background:var(--seal);color:#fff;border:0;font-weight:bold}
+textarea{width:100%;height:22em;font:12.5px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:.6em;background:#fff}
+a{color:var(--seal)}
+</style></head><body>
+<p style="margin:0"><a href="index.html">← 設計ページに戻る</a></p>
+<h1>ローポリ建物 発注仕様書</h1>
+<div class="sum"><b>概要</b>:AIに「絵(テクスチャ)」と「形の数値データ(頂点・面・UV)」を一緒に作らせるための注文書です。
+下で建物の種類を選ぶと、<b>そのまま貼れる完結した注文文</b>が出ます。返ってきた <code>atlas.png</code> と <code>model.json</code> をこちらに渡せば、街に置けます。</div>
+
+<h2>1. 注文文を作る</h2>
+<p>ボタンを押すと、その建物の注文文が丸ごとコピーされます。そのままGeminiやChatGPTに貼り、Tudorの展開図を添付してください。</p>
+<div id="list"></div>
+
+<h2>2. 仕様の要点(注文文に全部入っています)</h2>
+<table>
+<tr><th>項目</th><th>決めごと</th></tr>
+<tr><td>座標</td><td>単位メートル / 上が +Y / 玄関は +Z / 原点は建物中央の地面</td></tr>
+<tr><td>形のデータ</td><td>頂点の座標・UV(絵のどこを貼るか)・面の並び を数字の配列で</td></tr>
+<tr><td>絵</td><td>1024×1024 の1枚。どこに何を描くかを固定の割り付け表で指定(形とUVが必ず合う)</td></tr>
+<tr><td>重さ</td><td>三角形 300〜800 個</td></tr>
+<tr><td>必須部品</td><td>屋根の出・煙突(屋根を貫通)・庇や窓出っ張りなど、種類ごとに指定</td></tr>
+<tr><td>自己検査</td><td>AI自身に、個数・範囲・寸法を確認させ結果を報告させる</td></tr>
+</table>
+
+<h2>3. 絵の割り付け(1024×1024、左上が原点)</h2>
+<table id="atl"></table>
+
+<script>
+const ATLAS=[
+["A 正面の壁","0,0,512,320","玄関・窓を描く。壁の全面を使う"],
+["B 背面の壁","512,0,512,320","窓・裏口"],
+["C 左の妻面","0,320,384,384","壁と、その上の三角の破風まで一続きで描く"],
+["D 右の妻面","384,320,384,384","同上"],
+["E 屋根の面","768,320,256,384","屋根材(瓦など)。縦横に繰り返せる絵"],
+["F 煙突・塔の肌","0,704,256,320","煙突や塔の壁材"],
+["G 木・梁","256,704,256,320","庇・窓出っ張り・梁の木材"],
+["H 土台の石","512,704,256,320","基礎・石積み"],
+["I 戸・扉・小屋根","768,704,256,320","扉、小さな屋根、旗など"]
+];
+document.getElementById('atl').innerHTML='<tr><th>記号</th><th>x,y,幅,高さ(px)</th><th>描く内容</th></tr>'+ATLAS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const atlasTxt=ATLAS.map(r=>`  ${r[0]}: 左上x,y,幅,高さ = ${r[1]} … ${r[2]}`).join('\n');
+
+const TYPES=[
+ {n:'西洋の民家(木骨造)',id:'w_house',size:'幅7〜9 × 奥行5〜7 × 軒高4.5 × 棟高7〜9 m',form:'2階建て。切妻屋根(軒の出0.5m)。2階が1階より前に0.3m張り出す。屋根の上に屋根窓を1つ。玄関に小さな庇。煙突は屋根を貫通して棟より1.2m高く、頂部に笠。',style:'白い漆喰壁に濃い茶の木骨(ハーフティンバー)、赤茶の瓦屋根、石の土台'},
+ {n:'西洋の民家 5種セット(絵は共通1枚)',id:'w_set',size:'基準は幅7.5 × 奥行6.5 × 軒高5.5 × 棟高8.5 m(1/1の実寸。小さく作らない)',form:'同じ絵 atlas.png を共用して、5つのモデルを model_hut.json / model_two.json / model_L.json / model_tower.json / model_shop.json として出す。hut=平屋の小屋、two=2階建て(屋根窓1つ・庇・2階張り出し・煙突)、L=主屋に背面の翼を足したL字、tower=2階建てに四角い塔と屋根窓、shop=1階に店の窓と看板と日よけ庇。全部に屋根の出と煙突(shopとhutは小さめでよい)。',style:'白い漆喰壁に濃い茶の木骨(ハーフティンバー)、赤茶の瓦屋根、石の土台'},
+ {n:'東洋の民家 5種セット(絵は共通1枚)',id:'e_set',size:'基準は幅8 × 奥行6 × 棟高6 m(実寸)',form:'同じ絵 atlas.png を共用して、5つを model_hut.json / model_two.json / model_L.json / model_gate.json / model_shop.json として出す。hut=平屋、two=2階建て(縁側の庇を前に1.2m)、L=主屋に背面の翼、gate=門と塀つきの屋敷、shop=店先に大きな庇と看板。屋根は反りを直線の折れで表し、軒の出1m、棟に飾り。煙突は作らない。',style:'白壁と黒い柱、黒灰の瓦屋根、木の縁側'},
+ {n:'砂漠の民家 5種セット(絵は共通1枚)',id:'d_set',size:'基準は幅7 × 奥行6 × 高さ5 m(実寸)',form:'同じ絵 atlas.png を共用して、5つを model_hut.json / model_two.json / model_L.json / model_dome.json / model_shop.json として出す。平らな屋根(縁に立ち上がり30cm)、屋上に小部屋、壁は上が10%細く傾く。dome=丸屋根の塔つき、shop=日よけ布の庇と看板つき。',style:'日干し煉瓦の砂色、青い戸'},
+ {n:'砦(木の柵と櫓)',id:'fort',size:'柵で囲んだ 20×20 m、櫓の高さ9 m',form:'丸太の柵で四角く囲う。四隅に木の櫓(屋根つき、梯子つき)。正面に両開きの門と門櫓。内側に小屋を1つ。',style:'粗い丸太と土、茶色の屋根'},
+ {n:'要塞(石の四角い要塞)',id:'fortress',size:'外周 36×36 m、壁高8 m、塔高13 m',form:'四隅に円筒または四角の塔。厚い石壁(上に歩廊と胸壁のぎざぎざ)。正面に門楼と跳ね橋の板。内側に低い建物を1つ。',style:'灰色の石積み、暗い屋根'},
+ {n:'城(天守と城壁)',id:'castle',size:'全体 40×40 m、天守の高さ28 m',form:'中央に大きな天守(四角、四隅に小塔、頂に胸壁と尖った屋根)。周囲に低い城壁と門楼。天守の入口に階段。',style:'灰白の石、青灰の屋根、赤い旗'},
+ {n:'城壁の部品セット(直線・角・門)',id:'wall_set',size:'壁高6 m、厚さ2 m、直線部は長さ10 m',form:'同じ絵を共用して5つを model_straight.json / model_corner.json / model_tower.json / model_gate.json / model_end.json として出す。つなぐと城壁になるよう、端の断面を揃える(直線の両端が同じ位置・同じ高さ)。上に歩廊と胸壁。',style:'灰色の石積み'},
+ {n:'堀と橋・石畳の道(部品セット)',id:'moat_road',size:'幅4 m、長さ10 mの部品',form:'同じ絵を共用して5つを model_road_straight.json / model_road_T.json / model_road_corner.json / model_moat_straight.json / model_bridge.json として出す。端の位置と高さを揃えてつなげられるようにする。道は石畳の板、堀は両岸の石組みと水面の板、橋は木の欄干つき。',style:'石畳と土、濁った水'},
+ {n:'西洋の民家 5種セット【ノルマンディー風】(写真参考・絵は共通1枚)',id:'nor_set',size:'基準は幅9 × 奥行6.5 × 軒高3.2 × 棟高9 m(実寸。屋根が高く大きい)',form:'同じ絵 atlas.png を共用して、5つを model_house.json / model_dormer.json / model_wing.json / model_barn.json / model_gate.json として出す。house=1.5階建て、壁は低く、屋根は極めて急で大きな寄棟(壁の上に深く被さる)。dormer=house に屋根窓(切妻屋根つき)を4つ並べた形。wing=主屋の脇に切妻の翼を足し、翼の妻面に木のバルコニーと手すり。barn=細長い農家(長さ14m)、屋根は急勾配の寄棟で片側が低く垂れ、屋根窓2つ。gate=あずま屋(屋根つきの門、四隅の木柱、板の両開き扉、石の基礎)。全体に煙突は石積みで細く1本(barn・gateは無し)。',style:'クリーム色の漆喰に濃い茶の木骨(縦の柱が不規則な間隔、斜め材を少し)、薄く細長い茶色の平瓦かスレート灰色の急勾配屋根、淡い石灰石の土台、赤茶か青灰の木の鎧戸、格子の窓、ツタ'},
+ {n:'西洋の民家 5種セット【フランケン木骨風】(写真参考・絵は共通1枚)',id:'fra_set',size:'基準は幅9 × 奥行7 × 軒高5 × 棟高9 m(実寸)',form:'同じ絵 atlas.png を共用して、5つを model_house.json / model_thatch.json / model_row.json / model_stall.json / model_fountain.json として出す。house=2階建て、規則正しい格子の木骨、白枠の縦長窓が各階6つ、中央に玄関と小さなベンチ、緩い寄棟に近い切妻屋根。thatch=茅葺きの低い平屋(屋根が厚く軒が低い)。row=house を妻面で3軒つなげた長屋(軒の高さを少しずつ変える)。stall=市場の露店(縞の日よけ、木の台、柱4本)。fountain=広場の赤い砂岩の四角い噴水(四角い水盤と、上に彫刻の柱)。',style:'白い漆喰に濃い茶の木骨(四角い升目と斜め材)、灰色スレートか茶の平瓦の屋根、茅葺き(薄い黄土色)、赤い砂岩、石畳'},
+ {n:'西洋の石の村 5種セット【シャンパーニュ風】(写真参考・絵は共通1枚)',id:'cha_set',size:'基準は幅10 × 奥行7 × 軒高4.5 × 棟高8 m(実寸)',form:'同じ絵 atlas.png を共用して、5つを model_farm.json / model_cottage.json / model_church.json / model_tower.json / model_wall.json として出す。farm=石積みの大きな農家(切妻、窓が小さい)。cottage=小さな石の家(切妻、赤い瓦、木の鎧戸)。church=石の小さな教会(四角い鐘塔、頂は八角の尖塔、スレートの屋根)。tower=丸い石の塔(高さ10m、円錐の屋根)。wall=石積みの塀(長さ10m、高さ2m、端を揃える)。',style:'灰茶の不規則な割石の壁、赤橙の平瓦屋根、青灰の木の鎧戸、暗い石の土台'},
+ {n:'西洋の商店',id:'w_shop',size:'幅8〜10 × 奥行6〜8 × 棟高7〜8 m',form:'2階建て。1階正面に大きな店の窓と日よけ庇(前に1.2m出る)。看板を横向きに突き出す(板1枚)。切妻屋根、煙突1本。',style:'漆喰と木骨、青緑の屋根、木の看板'},
+ {n:'西洋の教会',id:'w_church',size:'身廊 幅8 × 奥行18 × 壁高8、塔 幅5 × 高さ22 m',form:'細長い身廊(切妻屋根)の正面側に四角い鐘塔。塔の頂は四角錐の尖塔。入口に小さな張り出し玄関。両側壁に控え壁(出っ張り柱)を各3本。',style:'灰色の石壁、暗い青灰の屋根'},
+ {n:'兵舎',id:'barracks',size:'幅14 × 奥行7 × 軒高4 × 棟高6.5 m',form:'平屋の細長い建物。切妻屋根(軒の出0.6m)。長い壁に同じ間隔で戸口3つ(小さな庇つき)。両端に煙突。',style:'粗い石と木、暗い赤茶の屋根'},
+ {n:'倉庫・蔵',id:'storehouse',size:'幅8 × 奥行6 × 軒高4 × 棟高6.5 m',form:'窓が少ない大きな箱型。正面に大きな両開き扉と、上に荷揚げ梁(前に1m出る)。切妻屋根、煙突なし。',style:'木板壁、鈍い茶の屋根'},
+ {n:'工廠(鍛冶・工房)',id:'workshop',size:'幅10 × 奥行8 × 棟高7 m',form:'片側に差し掛け屋根の張り出し作業場(前が開いている)。本体は切妻屋根。大きな煙突を屋根貫通で1本(太め、頂は広がる)。',style:'黒ずんだ石と木、煤けた屋根'},
+ {n:'東洋の民家',id:'e_house',size:'幅8 × 奥行6 × 棟高6 m',form:'入母屋に近い屋根(大きく反り上がらず直線でよい、軒の出1m)。縁側の庇が前に1.2m。屋根の棟に小さな飾り。煙突は作らない。',style:'白壁と黒い柱、黒灰の瓦屋根、木の縁側'},
+ {n:'東洋の寺',id:'e_temple',size:'幅14 × 奥行12 × 棟高10 m',form:'二重の屋根(下の屋根が大きく張り出し、上に小さな屋根)。正面に階段3段と柱6本。棟の両端に飾り。',style:'赤い柱、白壁、暗い瓦屋根'},
+ {n:'砂漠の民家',id:'d_house',size:'幅7 × 奥行6 × 高さ5 m',form:'平らな屋根(縁に低い立ち上がり30cm)。屋上に小部屋を1つ。壁は少し内側に傾ける(上が10%細い)。小さな丸屋根の塔を1つ角に。',style:'日干し煉瓦の砂色、青い戸'},
+ {n:'砦の塔',id:'tower',size:'底 6×6 × 高さ16 m',form:'四角い塔。上部が0.6m張り出した胸壁(ぎざぎざ)。上に低い四角錐の屋根。入口は高さ3mに戸口と階段。',style:'灰色の石積み'}
+];
+function order(t){
+return `【依頼】ゲームの街に置く、ローポリ建物「${t.n}」を作ってください。
+絵(テクスチャ)と、形の数値データの「両方」を、同じ設計で作ります。次の2つを必ず出してください。
+
+■成果物1:テクスチャ画像 atlas.png
+・1024×1024ピクセルの1枚。左上が原点。画風は手描き風の絵(${t.style})。
+・下の割り付けどおりの位置に描く。領域をはみ出さない。
+${atlasTxt}
+・壁や屋根は、光や影を絵に焼き込まず、フラットな色で描く(ゲーム内で光を当てるため)。
+・【絶対禁止】絵の中に、文字・数字・記号・ロゴ・ラベル・透かし・領域名(A,Bなど)・看板の文字・表札を一切入れない。看板や標識は、文字のない無地の板や、模様だけで描く。
+
+■成果物2:形のデータ model.json
+・画像生成ではなく、Python等のコード実行で、数字から作る。
+・形式(キー名はこのとおり。値は数字の配列):
+{
+  "name": "${t.id}_a",
+  "unit": "m",
+  "atlas": "atlas.png",
+  "atlasSize": 1024,
+  "bbox": {"w": 幅, "d": 奥行, "h": 高さ},
+  "positions": [x,y,z, x,y,z, …],
+  "uvs": [u,v, u,v, …],
+  "indices": [i,j,k, i,j,k, …],
+  "parts": [{"name":"walls","start":0,"count":◯}, {"name":"roof",…}, {"name":"chimney",…}, …]
+}
+・座標:単位メートル。上が+Y、建物の正面(玄関)が+Z。原点は建物の中心の地面の位置。
+・positions と uvs は同じ頂点数。面ごとに頂点を分けてよい(共有しない)。
+・uvs は「atlas.png 上のピクセル座標(左上原点、u=横、v=縦)」で書く。
+・indices は三角形。外側から見て反時計回りに並べる。底面は作らない。
+・parts は indices の何番目から何個(3の倍数)かで区切り、部品名をつける。
+・各面のUVは、その面に合う割り付け領域の中へ、面の形に比例して貼る。
+  - 壁と妻面:壁の全体をその領域いっぱいに使う。三角の破風も同じ領域の上側に収める。
+  - 屋根の面:E領域。煙突:F領域。梁・庇の木:G領域。基礎:H領域。扉・小屋根:I領域。
+・三角形の数は 300〜800個(indices の長さ÷3)。
+
+■部品名と貼る領域(必ず守る。ここがいちばん大事)
+・parts の name は次の名前にする。各部品のUVは、右の領域の「内側」だけを使う。
+  walls_front → A / walls_back → B
+  walls_left と gable_left → C / walls_right と gable_right → D
+  roof_*(屋根の面・棟) → E
+  chimney, chimney_cap, tower_walls(塔) → F
+  timber_*(梁・柱), porch_posts, canopy(庇), overhang(張り出し), dormer の枠 → G
+  stone_foundation(基礎) → H
+  door, window_glass, window_frames, signboard(看板), 小さな屋根 → I
+・窓枠・戸・庇・煙突のような小さな部品には、家全体の絵や展開図を貼らない。木・石・瓦など、その部品の「素材だけ」を描いた領域(G,H,F,I)を貼る。
+・添付の展開図は「画風の見本」。展開図そのものを atlas.png に貼り付けない。atlas.png は上の割り付けに合わせて、領域ごとに描き直す。
+・三角の破風は、同じ側の妻面領域(CまたはD)の上側に貼る。灰色の無地や空白にしない。
+・全部品について、UVの最小・最大が割り付け領域の外にはみ出していないことを確かめる。
+
+■形の指定(省略せず、立体のモデルにする。壁の絵だけで済ませない)
+・大きさ:${t.size}
+・${t.form}
+・煙突や庇のような出っ張りは、壁に絵を描くのではなく、別の立体として作る。
+・建物の裏側も、見られても破綻しない形にする。
+・三角の破風は、屋根の棟と直角の壁(妻面)にだけ付ける。屋根から突き出さない、屋根を貫通しない。
+・3Dの部品として作る窓枠・梁・柱・庇は、壁の領域(A〜D)の絵には描かない(絵と3Dが二重にならないようにする)。壁の絵は漆喰・窓ガラス・木骨の下地だけにする。
+・面が頂点を持たない(indices が範囲外を指す)ような壊れた面を作らない。
+・側面の壁(CとD)にも窓や戸を描く(無地の壁にしない)。窓ガラスは I 領域の絵か、専用の素材(ガラスの色)を I 領域の端に描いて使う。
+
+■出す前の自己検査(結果を文章で報告)
+1. 三角形の数は300〜800か
+2. indices の最大値が頂点数未満か、positions と uvs の頂点数が一致するか
+3. 全uvが 0〜1024 の範囲に入っているか
+4. bbox の値と、実際の頂点の最小・最大が一致しているか
+5. 煙突など指定の部品が、parts に全部あるか
+6. 部品ごとのUVの範囲が、上の「貼る領域」の内側に収まっているか(部品名と領域の一覧を表にして報告)
+7. 破風が屋根から突き出していないか、壊れた面(範囲外のindices)が無いか
+8. atlas.png に、文字・数字・記号・ラベルが1つも写っていないか(拡大して全体を確認し、あれば消して描き直す)
+
+■渡し方
+model.json と atlas.png をファイルでダウンロードできる形で出してください。
+ファイルが出せない場合は、model.json の全文をコードブロックで出し、省略しないでください。`;
+}
+const list=document.getElementById('list');
+TYPES.forEach(t=>{
+  const d=document.createElement('div');d.style.cssText='background:#fffaf0;border:1px solid #d8cdb0;border-radius:10px;padding:.6em .8em;margin:.5em 0';
+  const b=document.createElement('button');b.textContent='コピー';b.style.marginRight='.6em';
+  const sp=document.createElement('b');sp.textContent=t.n;
+  const m=document.createElement('span');m.style.cssText='margin-left:.6em;color:#a8321f;font-size:.85rem';
+  const det=document.createElement('details');det.innerHTML='<summary style="font-size:.8rem">注文文を見る</summary>';
+  const ta=document.createElement('textarea');ta.readOnly=true;ta.value=order(t);det.appendChild(ta);
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value)}catch(e){det.open=true;ta.select();document.execCommand('copy')}m.textContent='コピーしました';setTimeout(()=>m.textContent='',1800)};
+  d.append(b,sp,m,det);list.appendChild(d)});
+</script>
+</body></html>

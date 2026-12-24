@@ -1,0 +1,76 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>通りにくさの1枚の詳細設計(案 12-21)</title>
+<style>:root{color-scheme:light dark}body{margin:0;font:15px/1.7 -apple-system,"Hiragino Sans",sans-serif;background:#f7f7f8;color:#1c1c1f}
+@media(prefers-color-scheme:dark){body{background:#17181c;color:#eaeaec}.c,.w,.q{background:#1f2024!important}}
+main{max-width:680px;margin:0 auto;padding:12px 16px 56px}a{color:#2563eb}h1{font-size:1.2rem}h2{font-size:1.05rem;margin:1.6em 0 .3em;border-left:4px solid #2563eb;padding-left:8px}h3{font-size:.98rem;margin:1.2em 0 .2em}
+.c{background:#fff;border-radius:10px;padding:10px 14px;margin:10px 0}
+.w{background:#fff7e0;border:2px solid #e0a800;border-radius:10px;padding:10px 14px;margin:10px 0}
+.q{background:#fdecec;border:2px solid #d9534f;border-radius:10px;padding:10px 14px;margin:10px 0}
+.k{display:inline-block;font-size:12px;border-radius:4px;padding:0 5px;margin-right:4px;color:#fff;background:#2563eb}.k.a{background:#e0a800}.k.u{background:#d9534f}
+small{color:#888}table{border-collapse:col<a href="./">← 管理ページへ</a> ・ <a href="cost_spec.html">仕様書(承認 12-21)</a>
+<h1>通りにくさの1枚の詳細設計(案・2026-12-21 Claude)</h1>
+<div class="w"><b>状態:</b> 案。ユーザーの確認待ち。確認まで作らない。項目 n-cost(親=交通網 n-traffic)。数字はすべて仮(試して決める)。<br>
+<span class="k">決</span>=決定 <span class="k a">案</span>=Claude の案 <span class="k u">問</span>=質問</div>
+
+<h2>0. 全体の形</h2>
+<div class="c">
+<p><span class="k">決</span> 仕様書を承認(12-21 06:20「詳細設計に入って」)。</p>
+<p><span class="k a">案</span> 作る物は2つだけ。</p>
+<table><tr><th>ファイル</th><th>役目</th><th>いつ動く</th></tr>
+<tr><td>traffic_cost.py</td><td>足元の軸と、舟の通れる水を作り、世界フォルダの traffic/cost.npz に書く</td><td>世界を作る時に1回(make_world.py の段8の最初)</td></tr>
+<tr><td>traffic.py(窓口)</td><td>「この手段・この月・このマスの通りにくさ」と「ある所から広げた時の近さ」を返す。読む側はみなここを通す</td><td>読む側が呼んだ時</td></tr></table>
+<p>経済の「採れる量の窓口」(food_table.py)と同じ形にする。中身を直す時は窓口の中だけを直し、読む側の呼び方は変えない。</p>
+</div>
+
+<h2>1. traffic/cost.npz の中身</h2>
+<div class="c">
+<table><tr><th>欄</th><th>中身</th><th>何から</th></tr>
+<tr><td>坂</td><td>0〜1。隣のマスとの高さの差が大きいほど1に近い</td><td>terrain.npz の高さ</td></tr>
+<tr><td>茂み</td><td>0〜1。群系の表(熱帯雨林1・温帯雨林0.8・タイガ0.6・熱帯季節林0.7・落葉樹林0.5・湿地0.4・サバンナ0.2・ツンドラ0.1・草原0.05・砂漠と氷河0)</td><td>気候の群系</td></tr>
+<tr><td>ぬかるみ</td><td>0〜1。湿地1・ツンドラ0.5(夏の泥)・暑い砂漠の砂0.5・雨の多い所ほど少し上げる</td><td>群系・年の雨</td></tr>
+<tr><td>雪と氷(12か月)</td><td>0〜1。積雪(雪を水にした深さ)が約30cmで1。氷河はいつも1</td><td>water.npz の月の積雪・氷河</td></tr>
+<tr><td>高さの苦しさ</td><td>0〜1。2500mまで0、5000mで1</td><td>高さ</td></tr>
+<tr><td>舟の水(12か月)</td><td>舟が通れるか。船の通れる川(深さ1.5m以上の月)・湖・近海(海岸から1マス約30kmまで)</td><td>経済の素の「船の通れる月」・湖・海</td></tr>
+<tr><td>大河</td><td>徒歩で越えにくい川(流れの量が多い所)。渡り場は越えやすい</td><td>水の層の流量・要所の候補(渡り場)</td></tr></table>
+<p><small>軸の値は種類でなく程度(決定 12-06 02:50)。同じ砂漠でも砂の深さ・雨で違う値になる。</small></p>
+</div>
+
+<h2>2. 移動手段の表(traffic.py の中)</h2>
+<div class="c">
+<p><span class="k a">案</span> 手段ごとに1行。最初は4行。</p>
+<table><tr><th>手段</th><th>通りにくさ</th><th>航続・その他</th></tr>
+<tr><td>徒歩</td><td>平地=1。軸ごとの重みを足す(坂3・茂み2・ぬかるみ2・雪3・高さ3)。大河は渡り場以外で重く(+3)。海と湖は通れない</td><td>—</td></tr>
+<tr><td>舟</td><td>川・湖=0.5(段階0)・近海=0.7。陸は通れない</td><td>川は船の通れる月だけ</td></tr>
+<tr><td>徒歩と舟</td><td>マスごとに安い方。乗り換えは岸のマスならどこでも(港の決まりは後)</td><td>国・街・経済が使う既定</td></tr>
+<tr><td>飛空兵</td><td>どこでも1(地形を無視・決定 12-20)</td><td>1日30km・高さ50m(決定 12-06)。空の回廊は航宙図を載せる時(決定 12-20)</td></tr></table>
+<p><small>道ができたら「道=段階0」を徒歩に足す。馬・龍・飛空艇・航宙船・転移門は行を足すだけ。</small></p>
+</div>
+
+<h2>3. 窓口の呼び方</h2>
+<div class="c"><ul>
+<li><b>通りにくさ</b>(手段・月)→ 地図と同じ大きさの1枚</li>
+<li><b>広げる</b>(手段・出発点の一覧・月・上限)→ どの出発点に一番近いか と その近さ(km相当)。今 nations_proto.py にある「首都から広げる」計算をここへ移す</li>
+<li><b>区画どうしの近さ</b>(手段・区画の中心の一覧)→ 近さの表。国の興亡の試作が使う</li></ul></div>
+
+<h2>4. 読む側の置き換え</h2>
+<div class="c">
+<table><tr><th>今</th><th>置き換え</th></tr>
+<tr><td>nations_proto.py: 自前の歩きにくさ(大河は重い・湖と海は通れない)</td><td>窓口の「徒歩と舟」で広げる。<b>国境が変わる</b>(了承済み)</td></tr>
+<tr><td>townsim.py: 国の原型の広げる計算を借りている</td><td>窓口の「広げる」</td></tr>
+<tr><td>realm_proto.py: 領邦の隣り合いの数(どこも同じ1歩)</td><td>窓口の「区画どうしの近さ」で、山越え・川沿いの差が出る</td></tr>
+<tr><td>rise_proto.py(lords_proto が使う): 直線距離</td><td>窓口の「区画どうしの近さ」</td></tr>
+<tr><td>経済の運ぶ部分(まだコードに無い)</td><td>作る時に窓口の近さを読む</td></tr></table>
+<p><span class="k a">案</span> war_test.py・rise_fall_test.py(古い試験台で、自前の国を作る)はこのたびは置き換えず、そのまま辞書として残す。</p>
+<p><small>訂正: 点検の報告で「国の興亡は直線距離」と書いたが、realm_proto.py は領邦の隣り合いの数、直線距離は rise_proto.py だった。</small></p>
+</div>
+
+<h2>5. 試験</h2>
+<div class="c"><ol>
+<li>世界 sp36 を作り直し、全シミュレーターが動くか(点検と同じ9本)。</li>
+<li>大きな川・湖・近海に沿って近さが伸びるか(絵で見る)。</li>
+<li>国境の変わり方を、置き換えの前後の国の地図で並べて見る。</li>
+<li>速さ: 通りにくさを作るのは数秒、広げるのは今と同じくらい(国の原型で約27秒)を目安に測る。</li></ol></div>
+
+<h2>6. 限界</h2>
+<div class="c">世界のマスは約28.6km四方なので、細い谷道・小さな峠・川の中の島は見えない(地面のマスの段で扱う)。乗り換えを岸のどこでもできるので、港の取り合いはまだ出ない。</div>
+</main></body></html>

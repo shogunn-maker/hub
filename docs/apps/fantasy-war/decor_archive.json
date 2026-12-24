@@ -1,0 +1,2945 @@
+{
+ "note": "12-22 に外した装飾の配置と組み合わせ表の記録。外した部品の一覧と形は decor_archive.js。削除した組み合わせ表の元のファイルは git の履歴(12-22 の54件はコミット 5b7f90f、12-23 の12件は 55d7c91 まで)にある",
+ "recipes_deleted": [
+  {
+   "id": "win_ne_lit",
+   "name": "灯りの窓の丸太の家",
+   "culture": "ne",
+   "from": "絵の窓10種を付けた家(土台 ne_house の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_cn_lattice",
+   "name": "木の格子窓の四合院",
+   "culture": "cn",
+   "from": "絵の窓10種を付けた家(土台 cn_court の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_me_mashrabiya",
+   "name": "マシュラビーヤの家",
+   "culture": "me",
+   "from": "絵の窓10種を付けた家(土台 me_house の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_kr_hanji",
+   "name": "韓紙の窓の韓屋",
+   "culture": "kr",
+   "from": "絵の窓10種を付けた家(土台 kr_hanok の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_tb_tibet",
+   "name": "台形窓のチベットの家",
+   "culture": "tb",
+   "from": "絵の窓10種を付けた家(土台 tibet の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_gr_trulli",
+   "name": "小さなアーチ窓のギリシャの家",
+   "culture": "gr",
+   "from": "絵の窓10種を付けた家(土台 greek の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_rm_round",
+   "name": "丸窓のローマの家",
+   "culture": "rm",
+   "from": "絵の窓10種を付けた家(土台 roman の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_mea_bars",
+   "name": "鉄格子窓の日干し煉瓦の家",
+   "culture": "mea",
+   "from": "絵の窓10種を付けた家(土台 mea_house の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_alp_flower",
+   "name": "花箱の窓のシャレー",
+   "culture": "alp",
+   "from": "絵の窓10種を付けた家(土台 chalet の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "win_gr_shutter",
+   "name": "青い雨戸のギリシャの家",
+   "culture": "gr",
+   "from": "絵の窓10種を付けた家(土台 greek_b の組み合わせ表に窓部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_jp",
+   "name": "組子窓の町家",
+   "culture": "jp",
+   "from": "窓と戸の文化違い20種を付けた家(土台 jp_town の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_in",
+   "name": "ジャロカ窓のハヴェリ",
+   "culture": "in",
+   "from": "窓と戸の文化違い20種を付けた家(土台 in_haveli の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_af",
+   "name": "彫刻雨戸の窓のアフリカの家",
+   "culture": "af",
+   "from": "窓と戸の文化違い20種を付けた家(土台 africa の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_an",
+   "name": "石積み窓のインカの家",
+   "culture": "an",
+   "from": "窓と戸の文化違い20種を付けた家(土台 inca の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_oc",
+   "name": "タパ布窓のマオリの家",
+   "culture": "oc",
+   "from": "窓と戸の文化違い20種を付けた家(土台 maori の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_id",
+   "name": "竹格子窓のトンコナン",
+   "culture": "id",
+   "from": "窓と戸の文化違い20種を付けた家(土台 tongkonan の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_bt",
+   "name": "彩色窓ラプセルのブータンの家",
+   "culture": "bt",
+   "from": "窓と戸の文化違い20種を付けた家(土台 bhutan の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_ne",
+   "name": "菱格子窓の丸太の家",
+   "culture": "ne",
+   "from": "窓と戸の文化違い20種を付けた家(土台 ne_house の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_ru",
+   "name": "彫刻飾り枠窓のイズバ",
+   "culture": "ru",
+   "from": "窓と戸の文化違い20種を付けた家(土台 izba の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd_win_eub",
+   "name": "煉瓦アーチ窓の木骨の町家",
+   "culture": "eub",
+   "from": "窓と戸の文化違い20種を付けた家(土台 mu_house_b の組み合わせ表に窓・戸部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_kr_bojagi",
+   "name": "ポジャギの店(韓屋)",
+   "culture": "kr",
+   "from": "装飾第10弾を付けた店(土台 kr_hanok の組み合わせ表に装飾部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_bt_lotus",
+   "name": "蓮の店(ブータンの家)",
+   "culture": "bt",
+   "from": "装飾第10弾を付けた店(土台 bhutan の組み合わせ表に装飾部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_alp_flower",
+   "name": "花の雨戸の店(シャレー)",
+   "culture": "alp",
+   "from": "装飾第10弾を付けた店(土台 chalet の組み合わせ表に装飾部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_fant_glass",
+   "name": "水晶ガラスの店(水晶の家)",
+   "culture": "fant",
+   "from": "装飾第10弾を付けた店(土台 f_crystal の組み合わせ表に装飾部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_ru_sun",
+   "name": "太陽の店(イズバ)",
+   "culture": "ru",
+   "from": "装飾第10弾を付けた店(土台 izba の組み合わせ表に装飾部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd2_fant_win",
+   "name": "水晶の窓の水晶の家",
+   "culture": "fant",
+   "from": "看板・窓・戸 第11弾24種を付けた店・家(土台 f_crystal の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd2_gr_win",
+   "name": "青い雨戸のアーチ窓のギリシャの家",
+   "culture": "gr",
+   "from": "看板・窓・戸 第11弾24種を付けた店・家(土台 greek_b の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "wd2_alp_win",
+   "name": "彫刻枠と花箱の窓のシャレー",
+   "culture": "alp",
+   "from": "看板・窓・戸 第11弾24種を付けた店・家(土台 chalet の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_eu_knot",
+   "name": "結び目彫刻と百合紋の町家",
+   "culture": "eu",
+   "from": "装飾第12弾24種を付けた店・家(土台 mu_house_b の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_tb_thangka",
+   "name": "タンカと毛織物のチベットの家",
+   "culture": "tb",
+   "from": "装飾第12弾24種を付けた店・家(土台 tibet の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_gr_mosaic",
+   "name": "波のモザイクのギリシャの家",
+   "culture": "gr",
+   "from": "装飾第12弾24種を付けた店・家(土台 greek の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_rm_fresco",
+   "name": "月桂冠の壁画のインスラ",
+   "culture": "rm",
+   "from": "装飾第12弾24種を付けた店・家(土台 roman_c の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_dark_thorn2",
+   "name": "いばらと月の塔",
+   "culture": "dark",
+   "from": "装飾第12弾24種を付けた店・家(土台 f_crooked の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_wood_acorn",
+   "name": "どんぐりの旗のかぼちゃの家",
+   "culture": "wood",
+   "from": "装飾第12弾24種を付けた店・家(土台 f_pumpkin の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_ru_glass",
+   "name": "アーチの色ガラスのイズバ",
+   "culture": "ru",
+   "from": "装飾第12弾24種を付けた店・家(土台 izba の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_oc_tapa",
+   "name": "タパ布とコルの集会所",
+   "culture": "oc",
+   "from": "装飾第12弾24種を付けた店・家(土台 maori の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_an_sun",
+   "name": "太陽の色ガラスと毛織物のインカの家",
+   "culture": "an",
+   "from": "装飾第13弾24種を付けた店・家(土台 inca の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_oc_shell",
+   "name": "貝の色ガラスの集会所",
+   "culture": "oc",
+   "from": "装飾第13弾24種を付けた店・家(土台 maori の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_alp_glass",
+   "name": "エーデルワイスの色ガラスと盾のシャレー",
+   "culture": "alp",
+   "from": "装飾第15弾24種を付けた店・家(土台 chalet の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_eub_flower",
+   "name": "花の雨戸の町家",
+   "culture": "eub",
+   "from": "装飾第15弾24種を付けた店・家(土台 mu_house_b の組み合わせ表に部品を足した。12-19 ユーザー指示)"
+  },
+  {
+   "id": "shop_cathedral_blue",
+   "name": "青い薔薇窓と緋の身廊の旗の町家",
+   "culture": "eu",
+   "from": "装飾第16弾24種(大聖堂と城)を付けた家(土台 mu_house_b の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_cathedral_flame",
+   "name": "炎の尖頭窓と青の身廊の旗のシャレー",
+   "culture": "alp",
+   "from": "装飾第16弾24種(大聖堂と城)を付けた家(土台 chalet の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_me_mashrabiya",
+   "name": "轆轤細工と星文の木格子の中庭の家",
+   "culture": "me",
+   "from": "装飾第17弾24種(中東と南アジアの格子)を付けた家(土台 me_house の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_me_balcony",
+   "name": "張り出し窓とアーチ窓のマシュラビーヤの中庭の家",
+   "culture": "me",
+   "from": "装飾第17弾24種(中東と南アジアの格子)を付けた家(土台 me_house_b の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_me_teak",
+   "name": "鋲打ちチークと棕櫚文の格子の中庭の家",
+   "culture": "me",
+   "from": "装飾第17弾24種(中東と南アジアの格子)を付けた家(土台 me_house_c の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_mea_pointed",
+   "name": "尖頭アーチの格子窓と多彩星文タイルの日干し煉瓦の家",
+   "culture": "mea",
+   "from": "装飾第17弾24種(中東と南アジアの格子)を付けた家(土台 mea_house_c の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_civic_gold",
+   "name": "金の時計と緑の菱格子窓の町家",
+   "culture": "eu",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 mu_house_b の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_civic_sun",
+   "name": "太陽の時計と青いアーチ窓のシャレー",
+   "culture": "alp",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 chalet の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_theatre_red",
+   "name": "緋の舞台の幕と丸窓のインスラ",
+   "culture": "rm",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 roman_c の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_civic_ship",
+   "name": "船の風見と琥珀の菱形窓の町家",
+   "culture": "eu",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 mu_house_b の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_tower_clock",
+   "name": "石の時計と青の舞台の幕の曲がった塔",
+   "culture": "dark",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 f_crooked の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop_theatre_gold",
+   "name": "金の舞台の幕と木の観客席のハンザの家",
+   "culture": "ne",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 ne_hanseatic の組み合わせ表に部品を足した。12-20 ユーザー指示)"
+  },
+  {
+   "id": "shop19_kr_taegeuk",
+   "name": "太極の風見と青磁タイルの韓屋",
+   "culture": "kr",
+   "from": "装飾第19弾24種を付けた家(土台 kr_hanok)。12-21 ユーザー指示「家に付けて確認して」"
+  },
+  {
+   "id": "shop19_oc_koru",
+   "name": "波の風見とタパタイルのマオリの家",
+   "culture": "oc",
+   "from": "装飾第19弾24種を付けた家(土台 shop_oc_tapa)。12-21 ユーザー指示「家に付けて確認して」"
+  },
+  {
+   "id": "shop19_cn_clock",
+   "name": "青銅の時計と雲文の中国の家",
+   "culture": "cn",
+   "from": "装飾第19弾24種を付けた家(土台 cn_court)。12-21 ユーザー指示「家に付けて確認して」。12-22 問題のある装飾の配置3つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop19_in_lotus",
+   "name": "蓮の時計と祭壇布のハヴェリ",
+   "culture": "in",
+   "from": "装飾第19弾24種を付けた家(土台 in_haveli)。12-21 ユーザー指示「家に付けて確認して」。12-22 問題のある装飾の配置3つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop19_jp_wave",
+   "name": "波の浮き彫りと青海波の日本の家",
+   "culture": "jp",
+   "from": "装飾第19弾24種を付けた家(土台 jp_town)。12-21 ユーザー指示「家に付けて確認して」。12-22 問題のある装飾の配置3つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop19_me_astrolabe",
+   "name": "アストロラーベの時計の中東の家",
+   "culture": "me",
+   "from": "装飾第19弾24種を付けた家(土台 me_house)。12-21 ユーザー指示「家に付けて確認して」。12-22 問題のある装飾の配置4つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop_bt_knot",
+   "name": "吉祥結びの絨毯のブータンの家",
+   "culture": "bt",
+   "from": "装飾第12弾24種を付けた店・家(土台 bhutan の組み合わせ表に部品を足した。12-19 ユーザー指示)。12-22 問題のある装飾の配置1つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop_cathedral_star",
+   "name": "星の尖頭窓と紫の祭壇布のインスラ",
+   "culture": "rm",
+   "from": "装飾第16弾24種(大聖堂と城)を付けた家(土台 roman_c の組み合わせ表に部品を足した。12-20 ユーザー指示)。12-22 問題のある装飾の配置4つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop_dark_glass",
+   "name": "いばらの色ガラスと絨毯の曲がった塔",
+   "culture": "dark",
+   "from": "装飾第15弾24種を付けた店・家(土台 f_crooked の組み合わせ表に部品を足した。12-19 ユーザー指示)。12-22 問題のある装飾の配置2つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop_me_geo",
+   "name": "幾何学の店(中庭の家)",
+   "culture": "me",
+   "from": "装飾第10弾を付けた店(土台 me_house の組み合わせ表に装飾部品を足した。12-19 ユーザー指示)。12-22 問題のある装飾の配置2つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop_theatre_marble",
+   "name": "大理石の観客席と波文の床のインスラ",
+   "culture": "rm",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 roman_c の組み合わせ表に部品を足した。12-20 ユーザー指示)。12-22 問題のある装飾の配置2つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "wd2_eu",
+   "name": "菱格子の窓と木骨の戸の町家",
+   "culture": "eu",
+   "from": "看板・窓・戸 第11弾24種を付けた店・家(土台 mu_house_b の組み合わせ表に部品を足した。12-19 ユーザー指示)。12-22 問題のある装飾の配置2つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop_cathedral_red",
+   "name": "赤い薔薇窓と白い祭壇布のハンザの家",
+   "culture": "ne",
+   "from": "装飾第16弾24種(大聖堂と城)を付けた家(土台 ne_hanseatic の組み合わせ表に部品を足した。12-20 ユーザー指示)。12-22 問題のある装飾の配置4つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  },
+  {
+   "id": "shop_civic_blue",
+   "name": "青い時計と矩形格子窓のハンザの家",
+   "culture": "ne",
+   "from": "装飾第18弾24種(鉛格子の窓・時計・舞台の幕・観客席・風見・祭壇布・床タイル・浮き彫り板)を付けた家(土台 ne_hanseatic の組み合わせ表に部品を足した。12-20 ユーザー指示)。12-22 問題のある装飾の配置4つを抜いた(decor_archive.json)",
+   "why": "装飾が無くなり、土台の家と同じ形になった(12-23 ユーザー了承)"
+  }
+ ],
+ "recipes_changed": [
+  "shop_bakery",
+  "shop_tavern",
+  "shop_smithy",
+  "shop_herb",
+  "shop_fish",
+  "shop_book",
+  "shop_potion",
+  "shop_key",
+  "shop_house",
+  "shop_chapel",
+  "shop_kr_tteok",
+  "shop_cn_noodle",
+  "shop_me_spice",
+  "shop_mea_dates",
+  "shop_in_marigold",
+  "shop_jp_tea",
+  "shop_jp_wagasa",
+  "shop_an_maize",
+  "shop_oc_hook",
+  "shop_ne_ship",
+  "shop_ru_samovar",
+  "shop_tb_wheel",
+  "shop_id_coffee",
+  "shop_gr_olive",
+  "shop_eub_pretzel",
+  "shop_rm_amphora",
+  "shop_fant_crystal",
+  "shop_dark_thorn",
+  "shop_wood_mushroom",
+  "shop_me_azulejo",
+  "shop_af_mudcloth",
+  "shop_jp_wave",
+  "shop_jp_indigo",
+  "shop_in_marigold2",
+  "shop_cn_lacquer",
+  "shop_ne_tavern",
+  "shop_an_rainbow",
+  "wd2_mea",
+  "wd2_dark",
+  "wd2_wood",
+  "wd2_rm",
+  "shop_cn_cloud",
+  "shop_me_girih",
+  "shop_eub_tile",
+  "shop_kr_paper",
+  "shop_mea_salt",
+  "shop_af_beads",
+  "shop_ru_honey",
+  "shop_id_rattan",
+  "shop_rm_mosaic",
+  "shop_fant_star",
+  "shop_wood_berry",
+  "shop_tb_butter",
+  "shop_eu_armour",
+  "shop_jp_fan",
+  "shop_kr_hat",
+  "shop_mea_leather",
+  "shop_af_gold",
+  "shop_ne_fur",
+  "shop_gr_wave",
+  "shop_hall_gold",
+  "shop_castle_gate",
+  "shop_castle_grille",
+  "shop_mea_jali",
+  "shop_mea_circles",
+  "shop_in_jali",
+  "shop_in_jali2",
+  "shop19_fant_crystal",
+  "shop19_tb_prayer",
+  "shop_ne_amber"
+ ],
+ "placements": [
+  {
+   "recipe": "shop_bakery",
+   "p": "dc_shutter_red",
+   "at": [
+    0,
+    1.4,
+    3.6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tavern",
+   "p": "dc_banner_sun",
+   "at": [
+    0,
+    1.6,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_smithy",
+   "p": "dc_shield_lion",
+   "at": [
+    -0.9,
+    1.8,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_smithy",
+   "p": "dc_banner_flame",
+   "at": [
+    1.6,
+    3.2,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_herb",
+   "p": "dc_shutter_green",
+   "at": [
+    0,
+    1.4,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_herb",
+   "p": "dc_curtain_lace",
+   "at": [
+    -1.5,
+    3,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_herb",
+   "p": "dc_banner_tree",
+   "at": [
+    1.6,
+    3.2,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_fish",
+   "p": "dc_shield_wave",
+   "at": [
+    -1.8,
+    4.5,
+    3.6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_book",
+   "p": "dc_banner_star",
+   "at": [
+    -3.2,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_book",
+   "p": "dc_curtain_blue",
+   "at": [
+    -3,
+    0,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_book",
+   "p": "dc_banner_moon",
+   "at": [
+    0,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_potion",
+   "p": "dc_banner_tree",
+   "at": [
+    -3.2,
+    1.6,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_potion",
+   "p": "dc_shield_star",
+   "at": [
+    2.7,
+    1.8,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_key",
+   "p": "dc_shield_eagle",
+   "at": [
+    0.9,
+    4.5,
+    3.6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_house",
+   "p": "dc_shutter_blue",
+   "at": [
+    0,
+    1.4,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_house",
+   "p": "dc_shutter_white",
+   "at": [
+    -2.8,
+    2.8,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_house",
+   "p": "dc_curtain_red",
+   "at": [
+    1.5,
+    3,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_house",
+   "p": "dc_shield_ship",
+   "at": [
+    1.8,
+    0,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_house",
+   "p": "dc_banner_mountain",
+   "at": [
+    0,
+    3.2,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_glass_cross",
+   "at": [
+    -3.2,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_glass_lily",
+   "at": [
+    -1.6,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_glass_rose",
+   "at": [
+    0,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_glass_diamond",
+   "at": [
+    1.6,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_banner_crown",
+   "at": [
+    4.8,
+    0,
+    1.4
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_banner_dragon",
+   "at": [
+    6.4,
+    0,
+    1.4
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_rug_red",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_shield_bear",
+   "at": [
+    2.7,
+    1.8,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_chapel",
+   "p": "dc_curtain_red",
+   "at": [
+    1.5,
+    0,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_kr_tteok",
+   "p": "dc_shutter_hanji",
+   "at": [
+    -2.8,
+    1.4,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cn_noodle",
+   "p": "dc_banner_knot",
+   "at": [
+    -3.2,
+    1.6,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cn_noodle",
+   "p": "dc_shutter_lattice",
+   "at": [
+    -2.8,
+    1.4,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_spice",
+   "p": "dc_rug_blue",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "家の近くにあるが正面に付いていない"
+  },
+  {
+   "recipe": "shop_me_spice",
+   "p": "dc_curtain_geo",
+   "at": [
+    -1.5,
+    0,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_spice",
+   "p": "dc_glass_geo",
+   "at": [
+    1.6,
+    1.6,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_dates",
+   "p": "dc_rug_kilim",
+   "at": [
+    0,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_mea_dates",
+   "p": "dc_curtain_ger",
+   "at": [
+    1.5,
+    1.5,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_in_marigold",
+   "p": "dc_glass_lotus",
+   "at": [
+    1.6,
+    1.6,
+    4.3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_tea",
+   "p": "dc_curtain_noren",
+   "at": [
+    1.5,
+    1.5,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_tea",
+   "p": "dc_banner_wave",
+   "at": [
+    -3.2,
+    1.6,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_tea",
+   "p": "dc_rug_tatami",
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_jp_wagasa",
+   "p": "dc_shutter_bamboo",
+   "at": [
+    -2.8,
+    1.4,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_an_maize",
+   "p": "dc_rug_andean",
+   "at": [
+    -2,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_an_maize",
+   "p": "dc_shield_sunstone",
+   "at": [
+    -2.7,
+    1.8,
+    4.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_oc_hook",
+   "p": "dc_rug_pandanus",
+   "at": [
+    -2,
+    0,
+    8
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_oc_hook",
+   "p": "dc_shield_turtle",
+   "at": [
+    1.8,
+    0.9,
+    5.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ne_ship",
+   "p": "dc_wallpanel_slate",
+   "at": [
+    1.6,
+    1.6,
+    3.6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ru_samovar",
+   "p": "dc_shutter_plain",
+   "at": [
+    0,
+    1.4,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tb_wheel",
+   "p": "dc_banner_mandala",
+   "at": [
+    -3.2,
+    1.6,
+    3.7
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_id_coffee",
+   "p": "dc_curtain_batik",
+   "at": [
+    -1.5,
+    3,
+    4.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_gr_olive",
+   "p": "dc_glass_mosaic",
+   "at": [
+    0,
+    1.6,
+    3.1
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_gr_olive",
+   "p": "dc_wallpanel_serpentine",
+   "at": [
+    -3.2,
+    1.6,
+    3.1
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_ne_lit",
+   "p": "dc_win_lit",
+   "at": [
+    1.6,
+    1.6,
+    3.12
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_cn_lattice",
+   "p": "dc_win_lattice",
+   "at": [
+    -3.2,
+    1.6,
+    3.12
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_me_mashrabiya",
+   "p": "dc_win_mashrabiya",
+   "at": [
+    -3.2,
+    3.2,
+    3.24
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_kr_hanji",
+   "p": "dc_win_hanji",
+   "at": [
+    -3.2,
+    1.6,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_tb_tibet",
+   "p": "dc_win_tibet",
+   "at": [
+    -3.2,
+    3.2,
+    3.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_gr_trulli",
+   "p": "dc_win_trulli",
+   "at": [
+    0,
+    3.2,
+    3.1
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_rm_round",
+   "p": "dc_win_round",
+   "at": [
+    3.2,
+    1.6,
+    6.1
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_mea_bars",
+   "p": "dc_win_bars",
+   "at": [
+    0,
+    1.6,
+    3.24
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_alp_flower",
+   "p": "dc_win_flower",
+   "at": [
+    1.6,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "win_gr_shutter",
+   "p": "dc_win_shutter_blue",
+   "at": [
+    0,
+    1.6,
+    3.1
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_eub_pretzel",
+   "p": "dc_shield_oak",
+   "at": [
+    -1.8,
+    2.7,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_rm_amphora",
+   "p": "dc_glass_vine",
+   "at": [
+    -3.2,
+    1.6,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_fant_crystal",
+   "p": "dc_glass_sunrise",
+   "at": [
+    0,
+    3.2,
+    5.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_dark_thorn",
+   "p": "dc_wallpanel_carved",
+   "at": [
+    -1.6,
+    3.2,
+    2.3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_wood_mushroom",
+   "p": "dc_curtain_beads",
+   "at": [
+    0,
+    1.5,
+    4.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_azulejo",
+   "p": "dc_wallpanel_azulejo",
+   "at": [
+    -3.2,
+    1.6,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_af_mudcloth",
+   "p": "dc_wallpanel_mudcloth",
+   "at": [
+    -1.6,
+    1.6,
+    3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_wave",
+   "p": "dc_rug_straw",
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "wd_win_jp",
+   "p": "dc_win_jp_kumiko",
+   "at": [
+    -3.2,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_in",
+   "p": "dc_win_in_jharokha",
+   "at": [
+    -1.6,
+    3.2,
+    5
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_af",
+   "p": "dc_win_af_carved",
+   "at": [
+    -1.6,
+    0,
+    2.75
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_an",
+   "p": "dc_win_an_stone",
+   "at": [
+    1.6,
+    0,
+    4.1
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_oc",
+   "p": "dc_win_oc_tapa",
+   "at": [
+    -1.6,
+    3.2,
+    5.9
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_id",
+   "p": "dc_win_id_bamboo",
+   "at": [
+    -1.6,
+    3.2,
+    4.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_bt",
+   "p": "dc_win_bt_rabsel",
+   "at": [
+    -3.2,
+    3.2,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_ne",
+   "p": "dc_win_ne_diamond",
+   "at": [
+    1.6,
+    1.6,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_ru",
+   "p": "dc_win_ru_carved",
+   "at": [
+    1.6,
+    1.6,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd_win_eub",
+   "p": "dc_win_eub_brick",
+   "at": [
+    0,
+    3.2,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_indigo",
+   "p": "dc_shield_jp_tomoe",
+   "at": [
+    -3.6,
+    1.8,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_in_marigold2",
+   "p": "dc_curtain_in_sari",
+   "at": [
+    -3,
+    4.5,
+    4.3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cn_lacquer",
+   "p": "dc_wallpanel_cn_lacquer",
+   "at": [
+    -3.2,
+    1.6,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_kr_bojagi",
+   "p": "dc_wallpanel_kr_bojagi",
+   "at": [
+    -3.2,
+    1.6,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_bt_lotus",
+   "p": "dc_wallpanel_bt_painted",
+   "at": [
+    -3.2,
+    3.2,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_bt_lotus",
+   "p": "dc_banner_bt_lotus",
+   "at": [
+    1.6,
+    3.2,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ne_tavern",
+   "p": "dc_curtain_ne_wool",
+   "at": [
+    1.5,
+    3,
+    3.6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_an_rainbow",
+   "p": "dc_banner_an_chakana",
+   "at": [
+    0,
+    3.2,
+    4.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_alp_flower",
+   "p": "dc_shutter_alp_flower",
+   "at": [
+    -2.8,
+    2.8,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_geo",
+   "p": "dc_shutter_me_geo",
+   "at": [
+    -2.8,
+    1.4,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_geo",
+   "p": "dc_rug_me_arch",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "家の近くにあるが正面に付いていない"
+  },
+  {
+   "recipe": "shop_fant_glass",
+   "p": "dc_glass_fant_crystal",
+   "at": [
+    1.6,
+    3.2,
+    5.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ru_sun",
+   "p": "dc_banner_ru_sun",
+   "at": [
+    -3.2,
+    1.6,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_mea",
+   "p": "dc_win_mea_mud",
+   "at": [
+    -1.6,
+    1.6,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_dark",
+   "p": "dc_win_dark_thorn",
+   "at": [
+    -1.6,
+    3.2,
+    2.3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_wood",
+   "p": "dc_win_wood_mushroom",
+   "at": [
+    1.6,
+    1.6,
+    4.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_fant_win",
+   "p": "dc_win_fant_crystal",
+   "at": [
+    0,
+    3.2,
+    5.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_rm",
+   "p": "dc_win_rm_lattice",
+   "at": [
+    1.6,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_gr_win",
+   "p": "dc_win_gr_arch",
+   "at": [
+    -1.6,
+    1.6,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_alp_win",
+   "p": "dc_win_alp_carved",
+   "at": [
+    1.6,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_eu",
+   "p": "dc_win_eu_timber",
+   "at": [
+    -3.2,
+    3.2,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "wd2_eu",
+   "p": "dc_door_eu_timber",
+   "at": [
+    0,
+    0,
+    2.45
+   ],
+   "why": "家の近くにあるが正面に付いていない"
+  },
+  {
+   "recipe": "shop_eu_knot",
+   "p": "dc_wallpanel_eu_knot",
+   "at": [
+    -1.6,
+    1.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_eu_knot",
+   "p": "dc_banner_eu_fleur",
+   "at": [
+    1.6,
+    1.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tb_thangka",
+   "p": "dc_wallpanel_tb_thangka",
+   "at": [
+    -3.2,
+    1.6,
+    3.7
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tb_thangka",
+   "p": "dc_curtain_tb_wool",
+   "at": [
+    1.5,
+    3,
+    3.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_gr_mosaic",
+   "p": "dc_wallpanel_gr_mosaic",
+   "at": [
+    -1.6,
+    1.6,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_rm_fresco",
+   "p": "dc_wallpanel_rm_fresco",
+   "at": [
+    1.6,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cn_cloud",
+   "p": "dc_shutter_cn_lattice",
+   "at": [
+    -4.2,
+    1.4,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cn_cloud",
+   "p": "dc_rug_cn_cloud",
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_dark_thorn2",
+   "p": "dc_banner_dark_thorn",
+   "at": [
+    0,
+    3.2,
+    2.6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_dark_thorn2",
+   "p": "dc_curtain_dark_velvet",
+   "at": [
+    0,
+    1.5,
+    2.3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_wood_acorn",
+   "p": "dc_banner_wood_acorn",
+   "at": [
+    -1.6,
+    1.6,
+    4.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_girih",
+   "p": "dc_glass_me_girih",
+   "at": [
+    -3.2,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_girih",
+   "p": "dc_shield_me_crescent",
+   "at": [
+    2.7,
+    1.8,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ru_glass",
+   "p": "dc_glass_ru_arch",
+   "at": [
+    0,
+    1.6,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_oc_tapa",
+   "p": "dc_shutter_oc_tapa",
+   "at": [
+    -2.8,
+    1.4,
+    5.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_oc_tapa",
+   "p": "dc_shield_oc_koru",
+   "at": [
+    0.9,
+    1.8,
+    5.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_bt_knot",
+   "p": "dc_rug_bt_knot",
+   "at": [
+    -2,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_eub_tile",
+   "p": "dc_shield_eub_tower",
+   "at": [
+    -1.8,
+    2.7,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_kr_paper",
+   "p": "dc_shield_kr_taegeuk",
+   "at": [
+    -2.7,
+    1.8,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_salt",
+   "p": "dc_shutter_mea_palm",
+   "at": [
+    1.4,
+    1.4,
+    3.1
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_af_beads",
+   "p": "dc_curtain_af_kente",
+   "at": [
+    -1.5,
+    1.5,
+    3.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ru_honey",
+   "p": "dc_shutter_ru_painted",
+   "at": [
+    0,
+    1.4,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_id_rattan",
+   "p": "dc_wallpanel_id_carved",
+   "at": [
+    1.6,
+    3.2,
+    4.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_id_rattan",
+   "p": "dc_rug_id_ikat",
+   "at": [
+    -2,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_an_sun",
+   "p": "dc_glass_an_sun",
+   "at": [
+    0,
+    1.6,
+    4.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_an_sun",
+   "p": "dc_curtain_an_wool",
+   "at": [
+    1.5,
+    1.5,
+    4.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_oc_shell",
+   "p": "dc_glass_oc_shell",
+   "at": [
+    3.6,
+    1.6,
+    1.6
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_rm_mosaic",
+   "p": "dc_wallpanel_rm_mosaic",
+   "at": [
+    -3.2,
+    4.8,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_rm_mosaic",
+   "p": "dc_banner_rm_laurel",
+   "at": [
+    0,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_fant_star",
+   "p": "dc_wallpanel_fant_crystal",
+   "at": [
+    0,
+    3.2,
+    5.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_wood_berry",
+   "p": "dc_wallpanel_wood_carved",
+   "at": [
+    -1.6,
+    3.2,
+    4.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_wood_berry",
+   "p": "dc_shutter_wood_bark",
+   "at": [
+    1.4,
+    1.4,
+    4.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_wood_berry",
+   "p": "dc_shield_wood_acorn",
+   "at": [
+    -2.7,
+    2.7,
+    4.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tb_butter",
+   "p": "dc_banner_tb_prayer",
+   "at": [
+    -3.2,
+    1.6,
+    3.7
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_eu_armour",
+   "p": "dc_glass_eu_rose",
+   "at": [
+    0,
+    3.2,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_eu_armour",
+   "p": "dc_curtain_eu_lace",
+   "at": [
+    1.5,
+    1.5,
+    2.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_fan",
+   "p": "dc_glass_jp_sakura",
+   "at": [
+    -3.2,
+    3.2,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_fan",
+   "p": "dc_shutter_jp_lattice",
+   "at": [
+    -2.8,
+    1.4,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_jp_fan",
+   "p": "dc_rug_jp_indigo",
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_kr_hat",
+   "p": "dc_curtain_kr_bojagi",
+   "at": [
+    -3,
+    1.5,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_leather",
+   "p": "dc_curtain_mea_stripe",
+   "at": [
+    0,
+    1.5,
+    3.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_af_gold",
+   "p": "dc_banner_af_sun",
+   "at": [
+    -1.6,
+    0,
+    3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ne_fur",
+   "p": "dc_wallpanel_ne_knot",
+   "at": [
+    -1.6,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_alp_glass",
+   "p": "dc_glass_alp_edelweiss",
+   "at": [
+    1.6,
+    3.2,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_alp_glass",
+   "p": "dc_shield_alp_edelweiss",
+   "at": [
+    0.9,
+    0.9,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_dark_glass",
+   "p": "dc_glass_dark_thorn",
+   "at": [
+    -1.6,
+    3.2,
+    2.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_dark_glass",
+   "p": "dc_rug_dark_thorn",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_gr_wave",
+   "p": "dc_shield_gr_olive",
+   "at": [
+    1.8,
+    0.9,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_eub_flower",
+   "p": "dc_shutter_eub_flower",
+   "at": [
+    1.4,
+    1.4,
+    2.3
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_blue",
+   "p": "dc_glass_rose_blue",
+   "at": [
+    -1.6,
+    3.2,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_blue",
+   "p": "dc_relief_portal_vine",
+   "at": [
+    -1.6,
+    1.6,
+    2.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_blue",
+   "p": "dc_banner_nave_crimson",
+   "at": [
+    1.6,
+    1.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_red",
+   "p": "dc_glass_rose_red",
+   "at": [
+    -1.6,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_red",
+   "p": "dc_relief_portal_knot",
+   "at": [
+    0,
+    1.6,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_red",
+   "p": "dc_altar_cloth_white",
+   "at": [
+    1.6,
+    1.6,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_flame",
+   "p": "dc_glass_lancet_flame",
+   "at": [
+    1.6,
+    3.2,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_flame",
+   "p": "dc_relief_portal_sun",
+   "at": [
+    -3.2,
+    1.6,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_flame",
+   "p": "dc_banner_nave_blue",
+   "at": [
+    -1.6,
+    0,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_star",
+   "p": "dc_glass_lancet_star",
+   "at": [
+    -3.2,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_star",
+   "p": "dc_relief_portal_wave",
+   "at": [
+    0,
+    1.6,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_star",
+   "p": "dc_altar_cloth_purple",
+   "at": [
+    1.6,
+    1.6,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_cathedral_star",
+   "p": "dc_floor_tile_star",
+   "at": [
+    0,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_hall_gold",
+   "p": "dc_banner_nave_gold",
+   "at": [
+    -1.6,
+    1.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_hall_gold",
+   "p": "dc_shield_hall_tower",
+   "at": [
+    0.9,
+    3.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_castle_gate",
+   "p": "dc_win_tower_lit",
+   "at": [
+    -1.6,
+    1.6,
+    2.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_castle_gate",
+   "p": "dc_banner_castle_crimson",
+   "at": [
+    0,
+    3.2,
+    2.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_castle_grille",
+   "p": "dc_win_tower_arch",
+   "at": [
+    0,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_castle_grille",
+   "p": "dc_vane_arrow",
+   "at": [
+    0,
+    6.3,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_castle_grille",
+   "p": "dc_shield_hall_key",
+   "at": [
+    1.8,
+    1.8,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_mashrabiya",
+   "p": "dc_mashrabiya_turned",
+   "at": [
+    -3.2,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_mashrabiya",
+   "p": "dc_mashrabiya_star",
+   "at": [
+    0,
+    1.6,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_mashrabiya",
+   "p": "dc_band_star_turq",
+   "at": [
+    4.2,
+    2,
+    2
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_balcony",
+   "p": "dc_mashrabiya_balcony",
+   "at": [
+    0,
+    0,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_balcony",
+   "p": "dc_mashrabiya_arch",
+   "at": [
+    -3.2,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_balcony",
+   "p": "dc_tile_iznik",
+   "at": [
+    4.2,
+    0,
+    2
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_teak",
+   "p": "dc_mashrabiya_teak",
+   "at": [
+    4.2,
+    1.6,
+    1.6
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_teak",
+   "p": "dc_mashrabiya_palmette",
+   "at": [
+    4.2,
+    0,
+    3.2
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_me_teak",
+   "p": "dc_band_arabesque",
+   "at": [
+    4.2,
+    2,
+    0
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_jali",
+   "p": "dc_win_arch_horseshoe",
+   "at": [
+    1.6,
+    0,
+    3.11
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_jali",
+   "p": "dc_band_sandstone",
+   "at": [
+    4,
+    0,
+    2.19
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_circles",
+   "p": "dc_tile_green",
+   "at": [
+    0,
+    0,
+    3.11
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_circles",
+   "p": "dc_band_muqarnas",
+   "at": [
+    6,
+    0,
+    2.19
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_pointed",
+   "p": "dc_win_arch_pointed",
+   "at": [
+    1.6,
+    0,
+    3.11
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_mea_pointed",
+   "p": "dc_tile_star_multi",
+   "at": [
+    -2,
+    2,
+    3.11
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_in_jali",
+   "p": "dc_band_lotus",
+   "at": [
+    3.78,
+    6,
+    2
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_in_jali",
+   "p": "dc_win_arch_cusped",
+   "at": [
+    1.6,
+    0,
+    4.31
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_in_jali2",
+   "p": "dc_band_terracotta",
+   "at": [
+    3.78,
+    4,
+    2
+   ],
+   "ry": 90,
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_gold",
+   "p": "dc_clock_gold",
+   "at": [
+    -1.6,
+    3.2,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_gold",
+   "p": "dc_relief_portal_star",
+   "at": [
+    -1.6,
+    1.6,
+    2.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_gold",
+   "p": "dc_win_lead_diamond_green",
+   "at": [
+    1.6,
+    1.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_blue",
+   "p": "dc_win_lead_rect_warm",
+   "at": [
+    -1.6,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_blue",
+   "p": "dc_clock_blue",
+   "at": [
+    0,
+    1.6,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_blue",
+   "p": "dc_altar_cloth_red",
+   "at": [
+    1.6,
+    1.6,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_sun",
+   "p": "dc_win_lead_arch_blue",
+   "at": [
+    1.6,
+    3.2,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_sun",
+   "p": "dc_clock_sun",
+   "at": [
+    -1.6,
+    0,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_sun",
+   "p": "dc_altar_cloth_blue",
+   "at": [
+    -3.2,
+    1.6,
+    3.25
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_red",
+   "p": "dc_win_lead_bullseye",
+   "at": [
+    1.6,
+    3.2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_red",
+   "p": "dc_curtain_stage_red",
+   "at": [
+    -2,
+    0,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_red",
+   "p": "dc_seat_tier_stone",
+   "at": [
+    0,
+    0,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_ship",
+   "p": "dc_win_lead_quarry_amber",
+   "at": [
+    -1.6,
+    1.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_ship",
+   "p": "dc_vane_ship",
+   "at": [
+    0,
+    3.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_civic_ship",
+   "p": "dc_relief_portal_shield",
+   "at": [
+    1.6,
+    1.6,
+    2.62
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tower_clock",
+   "p": "dc_curtain_stage_blue",
+   "at": [
+    -2,
+    2,
+    2.4
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tower_clock",
+   "p": "dc_clock_stone",
+   "at": [
+    0,
+    3.2,
+    2.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_tower_clock",
+   "p": "dc_win_lead_iron_teal",
+   "at": [
+    -1.6,
+    0,
+    2.35
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_gold",
+   "p": "dc_curtain_stage_gold",
+   "at": [
+    -2,
+    2,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_gold",
+   "p": "dc_seat_tier_wood",
+   "at": [
+    0,
+    0,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_gold",
+   "p": "dc_vane_sunmoon",
+   "at": [
+    0,
+    6.3,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_marble",
+   "p": "dc_seat_tier_marble",
+   "at": [
+    -2,
+    0,
+    3.65
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_theatre_marble",
+   "p": "dc_floor_tile_wave",
+   "at": [
+    0,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop19_cn_clock",
+   "p": "dc_clock_cn_bronze",
+   "at": [
+    -3.2,
+    0,
+    6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_cn_clock",
+   "p": "dc_altar_cloth_cn_redgold",
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_cn_clock",
+   "p": "dc_floor_tile_cn_cloud",
+   "at": [
+    -2,
+    0,
+    8
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop19_me_astrolabe",
+   "p": "dc_clock_me_astrolabe",
+   "at": [
+    -3.2,
+    3.2,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_me_astrolabe",
+   "p": "dc_vane_me_crescent",
+   "at": [
+    0.9,
+    4.5,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_me_astrolabe",
+   "p": "dc_floor_tile_me_girih",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "家の近くにあるが正面に付いていない"
+  },
+  {
+   "recipe": "shop19_me_astrolabe",
+   "p": "dc_seat_tier_me_tile",
+   "at": [
+    0,
+    0,
+    3.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_in_lotus",
+   "p": "dc_clock_in_lotus",
+   "at": [
+    -3.2,
+    0,
+    6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_in_lotus",
+   "p": "dc_altar_cloth_in_marigold",
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_in_lotus",
+   "p": "dc_floor_tile_in_lotus",
+   "at": [
+    -2,
+    0,
+    8
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop19_fant_crystal",
+   "p": "dc_glass_sunrise",
+   "at": [
+    0,
+    3.2,
+    5.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_fant_crystal",
+   "p": "dc_clock_fant_crystal",
+   "at": [
+    -1.6,
+    1.6,
+    5.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_fant_crystal",
+   "p": "dc_seat_tier_fant_crystal",
+   "at": [
+    0,
+    0,
+    5.05
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_kr_taegeuk",
+   "p": "dc_vane_kr_taegeuk",
+   "at": [
+    0,
+    4.5,
+    3.55
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_kr_taegeuk",
+   "p": "dc_relief_portal_kr_cloud",
+   "at": [
+    -3.2,
+    0,
+    6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_kr_taegeuk",
+   "p": "dc_tile_kr_celadon",
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_jp_wave",
+   "p": "dc_relief_portal_jp_wave",
+   "at": [
+    -3.2,
+    1.6,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_jp_wave",
+   "p": "dc_tile_jp_seigaiha",
+   "at": [
+    0,
+    0,
+    3.15
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_jp_wave",
+   "p": "dc_floor_tile_jp_ichimatsu",
+   "at": [
+    -2,
+    0,
+    6
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop19_oc_koru",
+   "p": "dc_shutter_oc_tapa",
+   "at": [
+    -2.8,
+    1.4,
+    5.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_oc_koru",
+   "p": "dc_shield_oc_koru",
+   "at": [
+    0.9,
+    1.8,
+    5.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_oc_koru",
+   "p": "dc_vane_oc_wave",
+   "at": [
+    -1.8,
+    5.4,
+    5.2
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_oc_koru",
+   "p": "dc_relief_portal_oc_koru",
+   "at": [
+    -3.2,
+    0,
+    8
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_oc_koru",
+   "p": "dc_tile_oc_tapa",
+   "at": [
+    0,
+    0,
+    8
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_tb_prayer",
+   "p": "dc_banner_mandala",
+   "at": [
+    -3.2,
+    1.6,
+    3.7
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_tb_prayer",
+   "p": "dc_vane_tb_prayer",
+   "at": [
+    -2.7,
+    7.2,
+    0
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_tb_prayer",
+   "p": "dc_altar_cloth_tb_brocade",
+   "at": [
+    1.6,
+    1.6,
+    3.53
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop19_tb_prayer",
+   "p": "dc_seat_tier_eub_brick",
+   "at": [
+    0,
+    0,
+    3.7
+   ],
+   "why": "部品を保管へ"
+  },
+  {
+   "recipe": "shop_ne_ship",
+   "p": "dc_rug_fur",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_eub_pretzel",
+   "p": "dc_rug_tartan",
+   "at": [
+    0,
+    0,
+    2
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_ne_amber",
+   "p": "dc_rug_ne_rune",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_fant_star",
+   "p": "dc_rug_fant_star",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_cathedral_red",
+   "p": "dc_floor_tile_checker",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  },
+  {
+   "recipe": "shop_civic_blue",
+   "p": "dc_floor_tile_diamond",
+   "at": [
+    -2,
+    0,
+    4
+   ],
+   "why": "前庭の地面に敷いただけ"
+  }
+ ]
+}

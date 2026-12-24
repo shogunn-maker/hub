@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>百人隊長戦記 データ設計</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+html,body{margin:0}body{font-size:14px}img{max-width:100%}[hidden]{display:none!important}
+
+/* 配置: 1つの出来事を縦に通して見る絵コンテ。各コマに「見せ方担当AIの判断」を付ける */
+:root{
+  --bg:#f3ede0; --card:#fbf7ee; --ink:#2b2218; --sub:#6e6050; --line:#d9ccb4;
+  --seal:#a63a26; --wash:#e6dcc6; --gap:#fff3d9;
+  --ff-d:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --ff-b:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1812; --card:#262017; --ink:#efe6d3; --sub:#b3a68e; --line:#3d3426; --seal:#e0765f; --wash:#31291d; --gap:#3a2f1a; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1812; --card:#262017; --ink:#efe6d3; --sub:#b3a68e; --line:#3d3426; --seal:#e0765f; --wash:#31291d; --gap:#3a2f1a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--ff-b);line-height:1.75;
+  padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--ff-d);font-size:1.7rem;line-height:1.35;margin:0;text-wrap:balance}
+h2{font-family:var(--ff-d);font-size:1.25rem;margin:0;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--sub)}
+.kicker{font-size:.75rem;letter-spacing:.12em;color:var(--seal);font-weight:700}
+.rule{border:0;border-top:1px solid var(--line);margin:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.box ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+.crumb{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:.78rem;color:var(--sub);align-items:center}
+.crumb b{color:var(--ink);background:var(--wash);padding:1px 8px;border-radius:10px;font-weight:700}
+.crumb span.s{opacity:.6}
+.frame{display:flex;flex-direction:column;gap:10px}
+.frame .view{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--wash)}
+.frame .view img{width:100%;height:100%;object-fit:cover;display:block}
+.frame .tag{position:absolute;left:8px;top:8px;background:rgba(43,34,24,.78);color:#fff;font-size:.72rem;padding:2px 8px;border-radius:3px}
+.frame .box.wait{aspect-ratio:16/9;justify-content:center;align-items:center;text-align:center;border:2px dashed var(--seal);background:var(--gap);border-radius:4px}
+.wait strong{font-family:var(--ff-d);font-size:1.05rem}
+.meta{display:grid;grid-template-columns:5.5em 1fr;gap:4px 10px;font-size:.88rem}
+.meta dt{color:var(--sub);font-weight:700}
+.meta dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips li{list-style:none;border:1px solid var(--seal);color:var(--seal);padding:0 9px;border-radius:12px;font-size:.78rem}
+.chips{margin:0;padding:0}
+.link{display:flex;gap:10px;align-items:center;color:var(--sub);font-size:.82rem;padding-left:4px}
+.link::before{content:"";width:2px;height:26px;background:var(--seal);display:block}
+table{border-collapse:collapse;font-size:.82rem;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:700}
+.scroll{overflow-x:auto}
+pre.p{white-space:pre-wrap;margin:0;font:inherit;font-size:.8rem;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 10px;user-select:all}
+.ask ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+
+table{border-collapse:collapse;width:100%;font-size:.82rem}th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}th{background:var(--wash)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;padding:0 6px;border-radius:8px;background:var(--seal);color:#fff}
+.tag.a{background:#b07a1d}.tag.b{background:#7a7a6a}
+.sc{overflow-x:auto}
+
+</style></head><body><main>
+<div><div class="kicker">データ設計(たたき台・第2版)</div><h1>世界を、できるだけ単純なデータにまとめる</h1>
+<p class="lead"><a href="index.html">← 見せ方の試作へ</a> / <a href="world.html">世界と筋の設計</a></p></div>
+
+<div class="box"><h2>位置づけ</h2><ul>
+<li>世界統一までの<b>ウォーゲーム</b>。征服が全て。負けを認めて降伏したら征服済み。全勢力が征服されたら統一で終了。いつまでも統一されないのもあり。</li>
+<li>国境は、最初に決めるものではなく<b>シミュレーターが動いて決まる結果</b>。初期の国は、時間ゼロの状態(Azgaarの出力)。</li>
+<li>地形も、戦争に効く<b>データの一つ</b>。</li>
+<li>見せ方(地図・絵)は、このデータから作る。六角形の格子は使わない。</li>
+</ul></div>
+
+<h2>1. 世界は5種類のデータ</h2>
+<div class="sc"><table>
+<tr><th>種類</th><th>持つもの</th></tr>
+<tr><td><b>拠点</b><br>(都市・村・砦・峠・渡し・港)</td><td>位置、種類、支配している国(国と拠点の持ち主関係は、ここだけが正)、文化、民心、人口(人間と亜人の割合)、食糧(収穫と備蓄)、産物と資源、守りやすさ(地形・城壁)、周りの土地の肥沃度・気候・災害の素地</td></tr>
+<tr><td><b>道</b><br>(拠点と拠点をつなぐ)</td><td>種類(陸・川・海・空)、両端の拠点、距離、険しさ(山・川・森)、補給の通りやすさ、交易の量、通行止め(災害)。街道も獣道も、移動できるつながりはすべて道(拠点どうしの隣り合い)。島は海の道でつなぐ</td></tr>
+<tr><td><b>国</b></td><td>首都、君主(人物)、状態(存続・降伏・滅亡)、国庫、安定度、敵味方の関係(拠点の一覧・軍団の一覧・国力は、他から数えて出すので持たない)</td></tr>
+<tr><td><b>人物</b><br>(君主・将軍・大臣・百人隊長など)</td><td>役職、能力8個と性格5個(同じパラメータ)、年齢・性別・健康、種族(人間・亜人)、文化、親と子(家系)、経歴(戦闘経験: 実戦なし・実戦あり・元反乱者)、関係(主従・師弟・恨みなど)、所属、居場所(君主=首都、将軍=軍団、それ以外=拠点。1か所だけ)。<b>主人公は百人隊長の1人</b>で、パラメータは統計の分布の上位寄りに決める(高めだが、失敗や戦死もあり得る)</td></tr>
+<tr><td><b>軍団</b></td><td>所属する国(なし=勢力)、将軍(人物)、兵数、質、士気、糧食、今いる拠点、兵種の割合(歩兵・騎兵・弓・亜人兵・水軍・空軍)</td></tr>
+</table></div>
+<p class="lead"><b>軍の表し方(仮置き)</b>: 軍団は、将軍(人物)、兵数、質(練度・装備)、士気、今いる拠点、兵種の割合(歩兵・騎兵・弓・亜人兵)だけを持つ。百人隊長は、軍団の中の隊の長として人物で表す。戦術シミュレーターでは、軍団を隊に分けて戦場で動かす。</p>
+<p class="lead">土地(標高・川・気候)は、拠点の周りの「領地」と、道の「険しさ」に集めて持つ。細かい地形は、見せる時に作る。</p>
+
+<h2>2. 各シミュレーターが読み書きするデータ</h2>
+<div class="sc"><table>
+<tr><th>シミュレーター</th><th>決めること</th><th>読む・書く</th></tr>
+<tr><td>人口動態</td><td>出生・死亡・移住、亜人の割合</td><td>拠点.人口、食糧、亜人の割合、軍へ徴兵</td></tr>
+<tr><td>経済</td><td>生産、税収、交易、物資の流れ(人口動態と密接)</td><td>拠点.産物、道.交易量、国.国庫</td></tr>
+<tr><td>戦略(君主)<br>※地政学を含む</td><td>君主の能力と性格で、狙う拠点・戦う相手・和戦・降伏の判断が変わる。君主が代わると方針も変わる。<b>地政学(要所の価値・脅威・勢力の釣り合い)は、別のシミュレーターにせず、ここの判断材料として持つ</b></td><td>人物.能力と性格、国.敵味方、国.軍、国の位置関係、峠・渡し・港の価値、隣国の戦力と距離</td></tr>
+<tr><td>戦術</td><td>会戦の勝敗、損害、拠点の陥落(進軍と補給の準備は戦略が決める)</td><td>軍団、道.険しさ、拠点.守りやすさと支配、天候、降伏の条件</td></tr>
+<tr><td>承継</td><td>君主の死亡(年齢と健康から統計で自然に起きる)と、誰が継ぐか。①子が継ぐ ②有力者が簒奪する ③戦争になり分裂する</td><td>人物.所属・関係(親子・主従・恨み)・子供を作る能力・独占欲・カリスマ性、国.君主、国.安定度</td></tr>
+<tr><td>天候と災害</td><td>雨・風・台風・地震・噴火のランダムな出来事</td><td>道.通行止め、拠点.食糧と人口、災害の素地</td></tr>
+</table></div>
+
+<h2>2.5 戦略と戦術は別のシミュレーター(2026-11-14 ユーザー指示)</h2>
+<div class="sc"><table>
+<tr><th></th><th>戦略(国の運営)</th><th>戦術(戦争・戦場)</th></tr>
+<tr><td>単位</td><td>国、拠点の網、季節や年</td><td>一つの会戦、部隊、地形、天候</td></tr>
+<tr><td>能力</td><td>君主の戦略能力(経済・人当たり・登用・教育など国を動かす力)</td><td>将軍・君主の戦術能力(統率・奇襲・陣形など戦場で勝つ力)</td></tr>
+<tr><td>決めること</td><td>いつ誰と戦うか、兵と補給の準備、同盟、和戦</td><td>会戦の勝敗、損害、拠点の陥落</td></tr>
+<tr><td>形</td><td>数値を集計して進める(ターン制のような形)</td><td>戦場の配置と時間で進める(細かい形)</td></tr>
+</table></div>
+<p class="lead">二つは全く違う形で作り、戦略が戦術に「兵数・士気・補給・地形・天候」を渡し、戦術が戦略に「損害・陥落・撤退」を返す。戦術は戦略に勝ることもある(桶狭間のように、劣勢でも奇襲の条件がそろえば勝てる)。蛮勇は戦略向きの性格(劣勢でも戦争を始める)。</p>
+<p class="lead">面白さの中心: 結果が「なぜそうなったか」を、パラメータの寄与として説明できること。結果はパラメータでほぼ決まるが、一つのエンジンでは決まらず、複数のシミュレーターの結果が重なって決まる。</p>
+<h2>2.6 群像劇としての人物(2026-11-14 ユーザー指示)</h2>
+<div class="box"><ul>
+<li>これは百人隊長が成り上がるソフト。君主だけでなく、<b>将軍・大臣・百人隊長たちの群像劇</b>になる。</li>
+<li>人物は役職に関わらず同じパラメータ(能力8個・性格5個)を持つ。役職によって、使うパラメータが違う(君主は戦略系、将軍・百人隊長は戦術系)。</li>
+<li><b>パラメータは、人物が必要になった時に作り、作ったあとはその人が持ち続ける</b>(遅延生成)。</li>
+<li><b>経験値補正</b>: 人物は、戦場・統治・外交・経済などの経験を積み、関連する能力が伸びる(伸びは次第に鈍る、年齢で衰える)。実戦経験は性格にも効く(実戦を知らない軍人は無謀になりやすいが、経験を積むと慎重になる)。<b>レベルは見せる</b>(レベルが上がるのが面白さ)。パラメータごとに、世界の人々の分布の中での位置からレベルを出す。平均の半分でレベル10、平均でレベル30になるよう調整する。役職と経歴も併せて示す。</li>
+<li><b>素質と実力</b>: パラメータは「素質」(生まれ持った能力値)。レベルは、素質に<b>経験による割引率</b>をかけた「実力」から出す。経験が浅いと割引が大きく、経験を積むと割引が小さくなる。</li>
+<li><b>主人公は、素質は高いが経験不足から始める</b>。割引でレベルは低めに出て、戦いの経験を積むほどレベルが上がる。</li>
+<li><b>世界の人々の経験</b>は、年齢(これも統計の分布で決める)と立場(役職)で決める。年齢が上がると経験は増え、老いると能力は衰える。立場が高いほど経験が多い。</li>
+<li><b>成長のしかた</b>: 主人公は<b>経験がすべて</b>。経験を積むほど割引が減り、実力(レベル)が上がる。それ以外の人は、<b>成長パラメータ</b>(伸びやすさ)をランダムに作り、レベルは自然に上がったり下がったりする。成長するのはパラメータを持つ人だけで、<b>成長イベント</b>(戦争・災害など)で上がる。成長イベントの中身は後で実装する。</li>
+<li><b>奇跡特性</b>(内部の隠し特性): 世界の人々の<b>2%</b>がランダムに持つ。主人公は内部的に必ず持ち、直ぐに死なないようにする。<b>絶体絶命の時、パラメータに20%の補正</b>がかかる。</li>
+<li>出世の道: 百人隊長 → 千人隊長 → 将軍 → (君主)。上の人の登用力と、戦いの成果で決まる。</li>
+<li>主人公は、パラメータが高めの百人隊長。ただし結果は固定しない(成り上がれるか、戦死するか、野に下るか)。</li>
+<li>全員を細かく持つと重いので、<b>パラメータでAIが動くのは、主人公の周りの人と、戦う相手だけ</b>。それ以外は、必要になった時に統計の分布から作る。<b>各国の君主は全員、パラメータで動かす</b>(24国なら24人で数が少なく、世界の動きを決める中心だから)。世界を作る時に全員分を作る。君主以外は、必要になった時に作る。</li>
+</ul></div>
+<h2>2.7 君主の死と承継(2026-11-14 ユーザー指示)</h2>
+<div class="box"><ul>
+<li><b>死亡</b>は年齢と健康から、統計で自然に起きる。戦死・災害・暗殺も同じ「死亡」として扱う。</li>
+<li><b>承継シミュレーター</b>が、誰が継ぐかを決める。3つの結末がある。
+<ol>
+<li><b>子が継ぐ</b>: 息子や娘が継ぐ。後継ぎの有無は「子供を作る能力」、継ぐ人の力は本人のパラメータで決まる。幼い、弱いなどで不安定になる。</li>
+<li><b>有力者が簒奪する</b>: 将軍や大臣など、軍と人望を持つ人物が取る。軍を持つ人、カリスマ性が高い人、独占欲が高い人ほど起こしやすい。君主が弱い時、後継ぎがいない時に起きやすい。</li>
+<li><b>戦争になり分裂する</b>: 後継ぎ争いで国が割れる。割れた部分は「国」ではなく<b>勢力(団)</b>になる。</li>
+</ol></li>
+<li><b>勢力(団)の持ち方</b>: 勢力は新しい種類を作らず、<b>国に属さない軍団</b>として持つ(将軍、兵数、質、士気、今いる拠点)。国のように首都や国庫を持たない。拠点を取って安定すれば「国」に昇格し、君主を立てる。逆に、取れなければ他の国に吸収される。</li>
+<li>この仕組みは、百人隊長が「勢力の将軍」として成り上がる道にもなる(群像劇の舞台が増える)。</li>
+<li>承継の判断も、パラメータで動く(関係する人物はパラメータを持つ人として、この時に作る)。</li>
+</ul></div>
+
+<h2>2.8 見せ方の視点とイベント(2026-11-14 ユーザー指示)</h2>
+<div class="box"><ul>
+<li><b>視点は2系統</b>。<b>主人公の目</b>(主人公の目線で見る)と、<b>神の目</b>(観察者として見る)。どちらでも見られるようにする。</li>
+<li><b>主人公の目 = 第6層(兵)の作り</b>。いまの景色(遠景=円筒、近景=3D)がこれにあたる。道沿いの移動は、<b>自動で進む映像</b>と<b>自分で操作して歩く</b>の両方をできるようにする。</li>
+<li><b>神の目 = 第1層から第5層</b>(世界・地方・戦域・戦場・隊)。第6層でも神の目は使える。主人公(または注目する人)を<b>見下ろして後を追う</b>視点と、<b>自由に動き回れる</b>操作の2つを作る。</li>
+<li>第1〜5層の神の目は、<b>イベント追随型</b>。イベントが起きた所へ視線が移る。<b>どの層で見せるかは、イベントの効果レベルで決める</b>。</li>
+<li><b>操作はやさしく</b>。両指で広げる(ピンチ)操作はややこしくなるのでやめる。タップ・ドラッグ・ボタンだけにする。拡大・縮小は、層を切り替えることで行う。</li>
+</ul></div>
+<p class="lead"><b>効果レベルと層(仮置き)</b>: 影響が及ぶ範囲が大きいほど、上の層で見せる。</p>
+<div class="sc"><table>
+<tr><th>効果レベル</th><th>見せる層</th><th>イベントの例</th></tr>
+<tr><td>1(世界)</td><td>第1層 世界</td><td>世界統一、大国の滅亡、君主の死と国の分裂</td></tr>
+<tr><td>2(地方)</td><td>第2層 地方</td><td>国の降伏、同盟、地方の反乱、災害(大地震・噴火)</td></tr>
+<tr><td>3(戦域)</td><td>第3層 戦域</td><td>戦役の開始、都市の陥落、軍団の移動</td></tr>
+<tr><td>4(戦場)</td><td>第4層 戦場</td><td>会戦、攻城戦</td></tr>
+<tr><td>5(隊)</td><td>第5層 隊</td><td>小競り合い、隊の昇進・全滅、百人隊長の初陣</td></tr>
+<tr><td>6(兵)</td><td>第6層 兵(主人公の目 / 追う視点)</td><td>主人公や注目する人の行動、一騎打ち、道中の出来事</td></tr>
+</table></div>
+<p class="lead">イベントのデータは、種類・場所・時間・関わる人物・<b>効果レベル</b>の5つを持つ。同じ時に複数のイベントが起きたら、効果レベルが大きいもの、または主人公に近いものを優先して追う。</p>
+
+<h2>3. 世界を作る時の初期値の作り方</h2>
+<div class="box"><ul>
+<li>地形・川・街道・都市・国:Azgaarの出力から取る(拠点・道・国のデータに変換)。</li>
+<li>峠・渡し・港:地形から見つけて、拠点にする(自作)。</li>
+<li>住みやすさ:肥沃度・水・気候から計算(自作)。</li>
+<li>亜人の割合:住みやすさが最大の所を中央として最小2%、辺境ほど増える。70%超の地域は亜人の国(自作)。</li>
+<li>軍・国庫:人口と産物から、初期値を割り出す(自作)。</li>
+</ul></div>
+
+<h2>4. 終わりの条件</h2>
+<div class="box"><ul>
+<li><b>降伏(仮置き)</b>: 国は「抵抗する力」を持つ。軍の兵数と士気、国庫、首都の守りの合計で決まる。<b>首都を落とされる</b>と大きく減り、軍が壊れる・士気が崩れる・食糧が尽きるでも減る。これが一定を下回ると、君主が降伏を考える。</li>
+<li>降伏するかどうかは、君主の性格で変わる(狂気性と独占欲が高いと最後まで戦い、金銭感覚や人当たりが高いと条件次第で早く降る)。降伏した国は、相手の国に入る。君主は処遇(厚遇・幽閉・処刑)を相手の性格で決める。</li>
+<li>統一:すべての国が、一つの国に征服されるか降伏した状態。終了。</li>
+</ul></div>
+
+<p class="lead"><b>君主のパラメータ(ユーザー案13個を整理)</b>。値は統計の分布から決める(多くは中ほど、極端は少数)。判断はルールで動かし、文章を作るAIは物語の文章に使う。</p>
+<div class="sc"><table>
+<tr><th>種類</th><th>パラメータ</th><th>効くところ</th></tr>
+<tr><td rowspan="8">能力(どれだけうまくできるか)</td><td>経済の能力</td><td>経済・食糧の伸び</td></tr>
+<tr><td>人当たりの能力</td><td>外交、家臣・同盟国との関係</td></tr>
+<tr><td>子供を作る能力</td><td>後継ぎの有無、代替わり、お家騒動</td></tr>
+<tr><td>統率力</td><td>戦争(軍の力の引き出し方)</td></tr>
+<tr><td>カリスマ性</td><td>国の安定、士気、降伏しにくさ</td></tr>
+<tr><td>独創性</td><td>新しい戦略・やり方を思いつく(戦略カタログの閾値に効く)</td></tr>
+<tr><td>部下を見る目(登用力)</td><td>将軍・大臣の質</td></tr>
+<tr><td>教育力</td><td>後継者や部下の能力の育ち</td></tr>
+<tr><td rowspan="5">性格(何をしたがるか)</td><td>偏狭</td><td>他民族・亜人・異教への態度、受け入れにくさ</td></tr>
+<tr><td>独占欲</td><td>奪いたがる度合い(征服の動機)</td></tr>
+<tr><td>狂気性</td><td>突飛・無謀な判断、暴走</td></tr>
+<tr><td>猟奇性</td><td>残虐な支配、粛清、捕虜や敗者の扱い</td></tr>
+<tr><td>金銭感覚</td><td>浪費か蓄財か(国庫の使い方)</td></tr>
+</table></div>
+<p class="lead">戦略カタログ: 過去の戦略・戦術(挟撃、奇襲、兵糧攻め、離間の計など)ごとに必要な能力の閾値を持つ。閾値を超えると使え、超えた分だけ成功確率が上がる。閾値に使う能力は、<b>戦略と戦術で分ける</b>(新しい能力は増やさず、既存の能力8個の組み合わせで決める)。</p>
+<table><tr><th>種類</th><th>使う人</th><th>閾値に使う能力</th><th>技の例</th></tr>
+<tr><td>戦略(国の運営)</td><td>君主</td><td>経済の能力・独創性・人当たり・部下を見る目</td><td>富国強兵、同盟、離間の計、兵糧攻めの準備、遷都</td></tr>
+<tr><td>戦術(戦争)</td><td>将軍・百人隊長</td><td>統率力・カリスマ性・独創性</td><td>挟撃、奇襲、夜襲、釣り野伏せ、背水の陣</td></tr></table>
+<p class="lead">各技は「必要な能力と閾値」を2〜3個だけ持つ。閾値を超えると使え、超えた分だけ成功確率が上がる。戦闘経験(実戦あり)は、戦術の閾値を満たしやすくする。数値は実装のときに調整する(仮置き)。</p>
+<h2>5. 見直し: 地形データと整合性(2026-11-14)</h2>
+<p class="lead">全体を見直して、抜けと食い違いを洗い出した。直したものは上の表に反映済み。</p>
+<h3>5.1 地形データ: 必要なもの・Azgaarにあるか</h3>
+<div class="sc"><table>
+<tr><th>必要なもの</th><th>Azgaarにあるか</th><th>どうするか</th></tr>
+<tr><td>標高・川・海岸・気候帯(biome)・人口・文化・宗教・国・街道・海路</td><td>ある</td><td>そのまま使う</td></tr>
+<tr><td>火山・鉱山・橋・灯台・関所・古戦場・山賊・海賊(markers)</td><td>ある</td><td>火山=噴火の素地、鉱山=鉄の資源、橋=渡し、灯台=港、に使う</td></tr>
+<tr><td>季節ごとの気温・降水</td><td>年間の値だけ</td><td>季節の変動は自作(単純な式)。天候・収穫・行軍に使う</td></tr>
+<tr><td>肥沃度</td><td>ない</td><td>気候帯と川から自作の式で出す</td></tr>
+<tr><td><b>辺境の拠点</b>(亜人の村・部族の砦)</td><td><b>ない</b>(人のいない所に拠点を作らない)</td><td><b>自作で置く</b>。地図の約70%が辺境なので、ここに拠点がないと亜人の国が作れない</td></tr>
+<tr><td>峠・渡し・港</td><td>橋・灯台のみ</td><td>峠=山越えの道の最高点、渡し=道が川を越える点、港=海岸の拠点。自作</td></tr>
+<tr><td>資源</td><td>鉱山のみ</td><td><b>5種に絞る</b>: 食糧・鉄(武器)・馬(騎兵)・塩(交易)・木材。気候帯と鉱山から自作</td></tr>
+<tr><td>災害の素地</td><td>火山のみ</td><td>地震=山脈と海岸の縁、台風=海岸、洪水=川沿いの低地。自作</td></tr>
+<tr><td>領地(拠点が持つ土地の範囲)</td><td>セルはある</td><td>すべての陸のセルを、いちばん近い拠点に割り当てる。国境の絵はこれから出る</td></tr>
+</table></div>
+<h3>5.2 見つかった抜け(直したもの)</h3>
+<ul>
+<li><b>軍団</b>が国の中に埋もれていた → 5つ目のデータにした。勢力は「国に属さない軍団」で表せる(新しい種類は不要)。</li>
+<li><b>人物</b>に年齢・性別・健康・家系がなかった → 死亡と承継が動かないので追加。種族(人間・亜人)も追加。</li>
+<li><b>文化</b>がなかった → 「偏狭」と占領後の反乱(民心)に対象が必要なので、拠点と人物に文化を持たせる。</li>
+<li><b>道</b>の定義が街道だけに読めた → 移動できるつながりすべて(獣道・川・海路を含む)とした。島も海の道で連結する。</li>
+<li><b>戦争</b>と戦術が二重になっていた → 進軍・補給は戦略、会戦と陥落は戦術に整理した。</li>
+<li><b>国の状態</b>がなかった → 存続・降伏・滅亡を持たせる。統一の判定はこれで数える。</li>
+</ul>
+<h3>5.3 整合性のルール(1つの情報は1か所だけ持つ)</h3>
+<ul>
+<li>拠点の持ち主は「拠点.支配している国」だけが正。国の拠点一覧・国力は、そこから数えて出す(持たない)。</li>
+<li><b>人の数の保存</b>: 兵は拠点の人口から徴兵する。兵数 ≦ 人口 × 徴兵の上限。戦死すれば兵数が減り、人口は戻らない。</li>
+<li><b>お金の保存</b>: 国庫の増減は、税(拠点の産物)−軍の維持費−俸給、だけ。</li>
+<li><b>食糧の保存</b>: 軍団の糧食は拠点の食糧から移して持ち運ぶ。切れたら士気が落ちる。</li>
+<li>人物の居場所は1か所だけ(君主=首都、将軍=軍団、その他=拠点)。死んだら役職が空き、承継か昇進で埋める。</li>
+<li>道のつながりは、孤立した拠点がないように作る(つながらない島は海の道でつなぐ)。</li>
+</ul>
+<h3>5.4 初期値を作る順番(循環させないため)</h3>
+<p class="lead">地形 → 領地 → 拠点(辺境も) → 道 → 住みやすさ → 亜人の割合 → 人口 → 産物・資源 → 国と君主(家系つき) → 軍団 → 将軍 → 主人公(百人隊長)。</p>
+<h3>5.5 まだ決めていないこと</h3>
+<ul>
+<li><b>時間の単位(2026-11-14 ユーザー指示で確定)</b>: 時間は見せ方の層ごとに決める。<b>世界・国・地方の層は、1ターン=1か月</b>(12回で1年、季節・収穫・年齢が自然に回る)。<b>それより下(都市・戦場)の時間は、見せ方によって決める</b>ので、見せ方を設計する時に決める。下の層は、上の層の1か月の中を細かく見る形になる(戦術なら、その月に起きた会戦を分・時間の単位で見る)。</li>
+<li><b>海と空(2026-11-14 ユーザー指示)</b>: 海は「海の道」、水軍は兵種の1つ。<b>空軍も兵種の1つ</b>(竜騎兵・飛空船)。空軍は山・川・海・険しさを無視して、拠点どうしを直線の「空の道」で移動できる。ただし<b>遅い</b>(飛空船も竜騎兵も、世界の層では陸の行軍より遅く、数も少なく、補給が重い)。風・台風に弱い。遅いので、空軍だけで世界を制圧はできず、陸の軍を助ける(偵察・奇襲・補給路の切断・険しい地形の越え)役になる。</li>
+<li><b>主人公が死んだ時(2026-11-14 ユーザー指示で確定)</b>: <b>終わり</b>。主人公の死で、その物語は終わる。直ぐ死なないよう、主人公は奇跡特性を必ず持つ。</li>
+</ul>
+</main></body></html>

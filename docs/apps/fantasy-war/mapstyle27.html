@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>段階16 部品から山を作る</title>
+<style>body{font-family:sans-serif;background:#f4ecd8;color:#2b2418;margin:0;padding:16px;line-height:1.7}h1{font-size:1.3em}img{max-width:100%;border-radius:6px}table{border-collapse:collapse;font-size:.85em}td,th{border:1px solid #b9a98a;padding:4px 8px}</style></head><body>
+<h1>段階16: 部品から山を作る(試作)</h1>
+<p><b>概要(修正版)</b>: ユーザー案の5工程のうち、①部品②地形の点数との近さで選ぶ③地形から色を決める、④足もとをなじませる、までを実際の地図3枚に当てました(手調整なし)。部品の絵は点数表のとおり、場所の地形の点数(高さ・険しさ・寒さ・乾燥・湿潤・火山性・浸食台地・なだらか)と向きが近いものが選ばれて置かれます。</p>
+<h2>結果(3つの世界)</h2>
+<h3>Azgaar</h3><img src="mapstyle/gv/m27_az.jpg"><small class="eid" style="display:block;font-size:.85em;font-weight:bold;color:#7a2e1e">絵番号 E086</small><img src="mapstyle/gv/m27_az_crop.jpg"><small class="eid" style="display:block;font-size:.85em;font-weight:bold;color:#7a2e1e">絵番号 E087</small>
+<h3>PWG</h3><img src="mapstyle/gv/m27_pwg.jpg"><small class="eid" style="display:block;font-size:.85em;font-weight:bold;color:#7a2e1e">絵番号 E088</small><img src="mapstyle/gv/m27_pwg_crop.jpg"><small class="eid" style="display:block;font-size:.85em;font-weight:bold;color:#7a2e1e">絵番号 E089</small>
+<h3>簡易生成</h3><img src="mapstyle/gv/m27_simple.jpg"><small class="eid" style="display:block;font-size:.85em;font-weight:bold;color:#7a2e1e">絵番号 E090</small>
+<h2>処理の時間とメモリ(実測)</h2>
+<table><tr><th></th><th>全体の秒</th><th>最大メモリ</th><th>置いた部品数</th></tr><tr><td>Azgaar</td><td>約10〜13</td><td>約600MB</td><td>174</td></tr><tr><td>PWG</td><td>約9〜12</td><td>約600MB</td><td>54</td></tr><tr><td>簡易生成</td><td>約8〜9</td><td>約600MB</td><td>39</td></tr></table>
+<h2>ユーザー指示(18:48)と第3版</h2>
+<p>指示: 「全ての山や稜線はこの絵で作る。色は元の地図による。絵は大きさを変えて全体をうまい絵に見せる」。<b>変更</b>: ①線だけの稜線(前の段階の稜線の線)はやめ、山も稜線も部品の絵で描く。②部品の線と明暗だけを使い、色は下の地図の地面の色から作る(雪も地図の寒い所の色)。③大きさは高さに応じて約34〜180画素幅と大きく変え、高い所は大きく、すそ野は小さな丘にする。④岩のごろごろ・台地・砂丘・火山は、その場所の点数が高い時だけ選ばれやすいようにした。</p>
+<h2>ユーザーの指摘と修正(11-19 18:42)</h2>
+<p>「ちゃんと絵を置いてない」「変な家がある」。<b>原因</b>: ①最初の版は部品の絵を灰色の明暗に変えて色を塗り直したため、元の線と色が潰れて絵として置けていなかった。②家の記号は、山とは別に前の段階から入っていた都市の仮の印(川の近くに5個、四角に赤い屋根の簡単な絵)で、位置も意味も無いまま置かれていた。<b>修正</b>: 部品の絵(線・色)をそのまま貼り、地面の色味を弱く掛けるだけにした。家の記号はこの試作では外した。</p>
+<h2>目視の評価(第2版の評価。第3版は下)</h2>
+<ul><li>良くなった点: 元の線画の線と明暗が見える。外形が地形で変わる。家の記号が消えた。</li>
+<li>まだ悪い点: 丸い岩山・岩のごろごろ・台地が多く選ばれ、山の連なり感が弱い。台地(柱状の塊)が地面から浮いて見える所がある。色は部品の紙色が残り、地面と色が合わない所がある。手前の地形を前に置く処理(⑤)が未実装。山の少ない世界(簡易生成)はほぼ山が無い。</li></ul>
+<h2>第4版(ユーザー「やってみて」)</h2>
+<p>やったこと: ①明るさを上げ、墨の黒を弱めた。②不自然に目立った部品(遺跡風の塔・樽や切り株のような台地・積み重なった崖・丸い岩のごろごろ・細い尖塔など、私の目視で約35個)は選ばない対象にした。③すそ野の足もとのぼかしを広げ(部品の高さの約3割)、地面への移りをなだらかにした。置いた部品数は第3版と同じ(Azgaar174・PWG54・簡易生成39)。</p>
+<ul><li>目視の印象: 全体が明るくなり、地図の色の山脈が連なって見える。切り株や樽のような台地は減った。尖った峰と大きな群れの外形が変わって並ぶ。</li><li>まだ悪い点: Azgaar中央の山脈は細部が密で、絵が重なって潰れて見える所がある。PWGは山が少なくおとなしい。簡易生成は山がほぼ無い。手前の地形を前に置く処理(⑤)は未実装。外した部品の判断は私の目視で、ユーザーの確認前。</li></ul>
+<h2>目視の評価(第3版)</h2>
+<ul><li>良くなった点: 山が地図の色(砂色・緑)になり、浮いた灰色の切り絵感が減った。大小の山が重なり、山脈らしいかたまりができた。線の稜線は無くなり、山の絵だけで山地ができている。</li>
+<li>まだ悪い点: 全体に暗く、墨の黒が濃い所がある。岩の塔(樽のような形の台地)や細い尖塔が目立って不自然な所がある。山脈の縁(すそ野)の移りが急で、山の塊として見える所がある。手前の地形を前に置く処理(⑤)は未実装。</li></ul>
+<h2>限界・未確認</h2>
+<ul><li>各1枚・目視のみ。点数は私の推論の案で、ユーザー確認前。</li>
+<li>火山性・浸食台地は乱数の場から仮の割合(4%・8%)で当てており、地球の分布の率は未調査。</li>
+<li>⑤(手前の地形を前に置く)と、周りと合わない所の形の変更は未実装。</li>
+<li>部品の絵は色の明暗だけ使い、色は私が地形から作った(Geminiの色付きの部品も灰色の明暗にしている)。</li></ul>
+<p>次: 色の寒さの効きを弱めて地面の色に寄せる、山の連なりの置き方を直す。</p>
+<p><a href="mapstyle25.html">部品の一覧</a> / <a href="mapstyle26.html">点数表</a> / <a href="mapstyle24.html">前の段階15</a></p></body></html>

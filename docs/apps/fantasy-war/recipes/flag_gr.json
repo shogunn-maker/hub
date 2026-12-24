@@ -1,0 +1,58 @@
+{
+ "id": "flag_gr_1",
+ "name": "ギリシャの旗 #1",
+ "culture": "gr",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "ギリシャとビザンツ。梟・月桂冠・竪琴・三段櫂船、雷文(メアンダー)の縁、キ・ローと双頭の鷲、紫と金",
+  "photos": [
+   "旗の意匠の伝統: ギリシャとビザンツ。梟・月桂冠・竪琴・三段櫂船、雷文(メアンダー)の縁、キ・ローと双頭の鷲、紫と金(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_ring",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_vertical_meander",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_white",
+    "cloth_b": "flag_blue",
+    "cloth_c": "flag_gold"
+   }
+  },
+  {
+   "p": "fg_crossbar",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_charge_owl_s_rim",
+   "at": [
+    0.6,
+    2.7,
+    0.06
+   ],
+   "mat": {
+    "cloth_charge": "flag_blue",
+    "cloth_b": "flag_blue",
+    "cloth_c": "flag_gold"
+   }
+  }
+ ]
+}

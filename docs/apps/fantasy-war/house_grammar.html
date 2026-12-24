@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>家の部品キットと形の文法(試作)</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f2f4;--p:#fff;--bd:#d6d6dc;--tx:#1c1c1f;--mu:#666670;--ac:#2563eb}
+@media(prefers-color-scheme:dark){:root{--bg:#141416;--p:#1e1e22;--bd:#34343a;--tx:#ececf0;--mu:#9a9aa5;--ac:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);font-family:-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:700px;margin:0 auto;padding:12px 16px}
+h1{font-size:1.15rem;margin:4px 0}h2{font-size:1rem;margin:18px 0 6px}
+.note{font-size:.82rem;color:var(--mu);margin:2px 0 8px;line-height:1.55}
+#stage{width:100%;height:52dvh;min-height:320px;background:#cfd8e3;border-radius:12px;touch-action:none;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{font:inherit;font-size:.9rem;padding:7px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--p);color:var(--tx)}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lab{font-size:.78rem;color:var(--mu);align-self:center;margin-right:2px}
+table{border-collapse:collapse;width:100%;font-size:.8rem;background:var(--p);border-radius:10px;overflow:hidden}
+td,th{border-bottom:1px solid var(--bd);padding:5px 7px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600}
+.box{background:var(--p);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:.86rem;line-height:1.6}
+ol,ul{margin:4px 0;padding-left:1.3em}li{margin:2px 0}
+.tg{position:absolute;transform:translate(-50%,-100%);font:600 11px/1.25 -apple-system,sans-serif;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.88);color:#111;white-space:nowrap;pointer-events:none}.tg.row{background:#2563eb;color:#fff;font-size:12px}.tg.hs{background:#fde68a}
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-1px;margin-right:3px}
+</style></head><body><div class="w">
+<h1>家の部品キットと形の文法(試作)</h1>
+<p class="note">概要(12-10 更新: 地域5つ・型6つ・木骨の模様4種・屋根の端の形4種・屋根窓): 部品はすべて同じ格子(1マス=幅2m・1階=高さ2.6m、仮の寸法)で作ってあり、端と端がぴったり合います(部品キット)。どこにどの部品を置くかは、間取りから決まりに沿って決めます(形の文法)。下の3つの見方で確かめられます。寸法・色・決まりはすべて私の案で、まだ決まっていません。</p>
+<canvas id="stage"></canvas>
+<div class="bar"><span class="lab">動かし方</span><button id="panb">1本指: 回す</button><button id="home">はじめの視点に戻す</button><button id="tagb" class="on">番号: 出す</button><span class="lab">2本指でずらす・広げると指の所へ寄る(マウスは右ドラッグかShift+ドラッグでずらす・ホイールでカーソルの所へ寄る)</span></div>
+<div class="bar"><span class="lab">見方</span><button id="m-kit">① 部品の一覧</button><button id="m-step">② 1軒の組み立て</button><button id="m-town" class="on">③ 町に並べる</button><button id="m-vil">④ 村に並べる</button><button id="m-fk">⑤ 部品から組む(異世界の家)</button><button id="texf" class="on">⑤の絵: 貼る</button></div>
+<div class="bar"><span class="lab">地域</span><button data-r="plaster" class="on">白漆喰と木骨</button><button data-r="cotswold">蜂蜜色の石</button><button data-r="suffolk">木骨と茅葺き</button><button data-r="fachwerk">白壁と赤茶の木骨(独)</button><button data-r="brick">赤煉瓦と階段破風</button><button data-r="plank">板張り</button></div>
+<div class="bar"><span class="lab">部品</span><button data-src="kit">キットの元の部品</button><button data-src="hh" class="on">英国の家から移した部品</button></div>
+<div class="bar" id="stepbar" style="display:none"><span class="lab">段階</span><button data-s="1">1 箱</button><button data-s="2">2 階</button><button data-s="3">3 間</button><button data-s="4">4 壁の部品</button><button data-s="5" class="on">5 屋根まで</button><button id="ptype">間取りの型を変える</button></div>
+<div class="bar" id="townbar"><button id="reseed">別の並びにする</button><button id="fv">村の家: 普通の家</button></div>
+<div class="box" id="info">読み込み中…</div>
+<div class="box" id="fklist" style="display:none;margin-top:8px"></div>
+
+<h2>部品の一覧(この地域の分)</h2>
+<p class="note">番号は「① 部品の一覧」の画面の番号と同じです。地域を変えると、同じ形のまま色と屋根の厚みが変わります。</p>
+<p class="note">「出どころ」に「英国の家」とある部品は、「英国の家から移した部品」を選んだ時に、英国の家(hall_house.html)の作りに大きさを合わせて差し替わります。石の絵(Geminiで作ったコッツウォルズの石壁と石の屋根)は、地域「蜂蜜色の石」の時だけ貼ります。</p>
+<table id="kit"><tr><th>番号</th><th>部品</th><th>役割(どの機能から置かれるか)</th><th>出どころ</th><th>三角形</th></tr></table>
+
+<h2>形の文法(置き方の決まり)</h2>
+<div class="box"><ol>
+<li><b>家 → 棟</b>: 間取りの型(一列・L字・T字・コ字・妻入りの翼)が、棟(長方形のブロック)の数と並びを決める。棟の奥行きは2マスか3マスだけ(屋根と妻の部品の種類を少なくするため)。</li>
+<li><b>棟 → 階</b>: 1階建てか2階建て。木骨の地域では、2階を前後に25cm張り出す。</li>
+<li><b>階 → 間</b>: 壁を1マスずつに割る。それぞれの間に、機能(広間・部屋・台所・物置・店・入口)を付ける。</li>
+<li><b>間 → 壁の部品</b>: 入口なら戸、広間なら大きな窓、台所なら小窓、物置なら窓なし、街の店なら店の口。妻側は真ん中だけ窓。ほかの棟の内側に入る壁は置かない。</li>
+<li><b>棟 → 屋根</b>: 屋根を1マスずつ並べ、両端に軒の出を付ける。ほかの棟にぶつかる端には、妻も軒の出も置かない。</li>
+<li><b>炉 → 煙突</b>: 広間と台所の間の上に煙突を置く。台所の裏には、半分の確率で差し掛け小屋を付ける。入口には、3割の確率でポーチを付ける。</li>
+<li><b>英国の家から移した部品だけの決まり</b>: 広間の表の大きな窓を、4割の家で1つだけ出窓にする。2階建てで4マス以上の母屋には、入口の裏に階段塔(2m角=ちょうど1マス)を付ける(上階への階段が要る大きな家だけ。11-28 の決定)。</li>
+<li><b>検索で足した決まり(12-10)</b>: 家ごとに、木骨の模様(四角の枠・密な縦柱・人の形の筋かい・煉瓦の詰め物)と、屋根の端の形(切妻・半寄棟・寄棟・階段状の破風)を、地域ごとの割合で選ぶ。寄棟は端の2マスを使うので、短い棟では半寄棟にする。1階建ての家は5割で屋根窓を付ける(屋根裏部屋)。新しい型「妻入りの町家」は、妻を通りに向け、妻の真ん中に戸、両脇に店か窓を置く(煉瓦とドイツの町に多い)。</li>
+<li><b>検索で足した型(12-10 その2)</b>: 形・大きさ・用途がひと目で違う家を10型足した。貧しい小屋(2×2マス・煙突なし)/ロングハウス(細長い平屋の片側が家畜小屋で大戸つき)/ウィールデン(両端の2階だけ張り出し、真ん中の広間がへこむ・寄棟)/低地ドイツの農家(大きな半寄棟の屋根の下に人と家畜、妻に大戸)/塔の家(4階建ての石の塔・屋上に胸壁・下は細い窓)/バストル(下の階が家畜で窓は細く、2階の戸へ外階段)/長屋(2マスずつ戸と窓をくり返し、戸ごとに煙突)/商家(3階建ての妻入り・妻の上に荷揚げ口と梁)/宿屋(表の真ん中に馬車の通り口と吊り看板・裏に2つの翼)/屋敷(H字。広間の棟の両側に2階建ての翼)。町には町の型、村には村の型を並べる。</li>
+<li><b>⑤ 本物の構法で部品化した異世界の家(12-12・第1回5種)</b>: 手本の建物の作り方を調べ(建築技法DB a55・a80〜a83)、段1の部品41種に分け、組む決まりで1軒を組む。イグルー=主の丸屋根2マス・小部屋0〜2・入口のトンネル1〜2マス/ゲル=径3か4マス・格子の壁5〜6枚・戸は南/芝の家=板の妻2〜4(1つ2マス)・奥行き3〜4マス・芝の壁1m/トゥルッリ=四角い室(2×2マス)2〜4・主の円すいだけねじれ/マレーの家=母屋3×3〜4マス・縁側1〜2マス・柱は格子の交点・半分の家に台所の別棟。色は材料キーで塗る。前の丸ごとの版は fantasy_tech.js の OLD1 に残す。 第2回(12-13): キノコ・木の上・切り株・岩窟・浮島(fantasy_kit2.js・OLD2)。第3回(12-13・残りの5種、fantasy_kit3.js・建築技法DB a23・a96・a103〜a105): 水晶=八角形の洗礼堂・対辺3か4マス・白い大理石に緑の帯と縞の角・上の段の盲アーチに水晶/獣の骨=径2か3マス・下あごの骨の裾・骨組み・皮の覆い・牙のアーチ/逆さ舟=長さ4か5マスの舟を伏せる・切った船尾に戸/魔女の塔=石の1階に木骨の階1〜3・上ほど張り出す・階ごとにねじれる/かぼちゃ=径3マス・高さ9mの殻・脇の殻1〜2・茅の塀。前の丸ごとの版は fantasy_tech3.js の OLD3 に残す。これで異世界の家15種はすべて部品で組む。木の上の家の大木は 12-13 に本物の木の作りで作り直した(建築技法DB a106): 根元の板根6枚・上へ細る枝の無い幹・屋根の上の股で大枝2か3本に分かれ、さらに2本ずつ・枝先と曲がり目の葉の塊で丸い樹冠。前の幹 kw_trunk3/4 は部品として残す。</li>
+<li><b>ばらつき</b>: 家ごとに大きさを±4%、色を±4%だけ変える(11-28 の決定)。部品どうしの継ぎ目は、家全体をまとめて伸び縮みさせるのでずれない。</li>
+</ol></div>
+<p class="note" id="lim">限界: 屋根どうしがぶつかる所(L字・T字・翼)は、屋根の板が互いに食い込んだままです(④ 屋根の自動生成で直す予定)。表面の絵は「蜂蜜色の石」×「英国の家から移した部品」の時だけ、コッツウォルズの石壁と石の屋根の絵を貼っています(ほかの地域は色だけ)。絵は位置から貼るので部品をまたいでつながりますが、屋根の絵は棟から軒への1枚貼りではなく繰り返しです。影は付けていません。iPhone実機での速さは未測定です。1マス=2m は仮の寸法です(本来はその土地の計り方で決める。11-28 の決定)。</p>
+</div>
+<script type="importmap">{"imports":{"three":"../sekai-hex/design/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {C,H,Y0,J,TW,REG,DARK,SRC,PB,PAT,wallBase,win,roofSlopes,STONE,BRICK,fc,hhWin,hhDoor,KITDEF,rp,face,KH,hgable,halfEnd,hipEnd,stepg,dorm,gable,rend,chim,KITS,geoOf,kit,relevant,RNG,pick,TYPES,TN,wp,P_re,makePlan,M4,UP,tr,bMat,aabb,hiddenBy,WK,grammar,MAT,initMat,texMat,drawPlaced,houseJit,footprint,setSRC,setOnTex,POOL,ONE} from './house_lib.js';
+import {SIZE as TSIZE} from './town_parts.js';
+import {FSIZE,FPARTS} from './fantasy_parts.js';
+import {TECH} from './fantasy_tech.js';
+import {TECH2} from './fantasy_tech2.js';
+import {TECH3} from './fantasy_tech3.js';
+import {KIT1,RULE_IDS,assemble,PARTS1,triCount,partBag,colorOf,HOUSE_NAMES} from './fantasy_kit1.js';
+import './fantasy_kit2.js';
+import './town_kit1.js';
+import './town_kit2.js';
+import './fantasy_kit3.js';
+import {MATERIALS} from './parts_common.js';
+// 本物の建築技術で作り直した部品(12-12)は、その大きさで並べる
+Object.assign(TECH,TECH2,TECH3,KIT1);FPARTS.forEach(f=>{if(TECH[f.id])f.size=TECH[f.id]});
+const SIZE={...TSIZE,...FSIZE,...TECH};
+const $=id=>document.getElementById(id),cv=$('stage');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+const S=new THREE.Scene();S.background=new THREE.Color(0xcfd8e3);
+const cam=new THREE.PerspectiveCamera(40,1,0.1,900);// 近くの面: 0.5→0.1(12-14 寄った時に手前が消えないように)
+S.add(new THREE.HemisphereLight(0xffffff,0x6d7a5a,0.9));
+const sun=new THREE.DirectionalLight(0xffffff,0.85);sun.position.set(-8,14,6);S.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0x8aa070}));ground.rotation.x=-Math.PI/2;ground.position.y=-0.01;S.add(ground);
+const street=new THREE.Mesh(new THREE.PlaneGeometry(240,7),new THREE.MeshLambertMaterial({color:0xa58f6c}));street.rotation.x=-Math.PI/2;S.add(street);
+
+const ROOT=new THREE.Group();S.add(ROOT);initMat();
+function clear(){ROOT.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose()});ROOT.clear()}
+
+let mode='town',reg='plaster',seed=3,step=5,ptype=1;
+function info(h){$('info').innerHTML=h}
+// 部品の置き場所 → 行列(本物の構法で部品化した異世界の家・12-12)
+const pm=it=>{const m=tr(it.x,it.y,it.z,it.ry||0);if(it.rx)m.multiply(new THREE.Matrix4().makeRotationX(it.rx));return m};
+function buildTown(){
+ const vil=mode==='vil',r=RNG(seed*7919+(vil?29:11)),list=[];let n=0,types={},used={};clear();
+ const pool=()=>{const o={},lk=REG[reg].like||{};for(const k in POOL[vil?'vil':'town']){if(ONE.has(k)&&used[k])continue;o[k]=POOL[vil?'vil':'town'][k]*(lk[k]||1)}return o};
+ if(vil&&FV)[-1,1].forEach(row=>{let x=-60;while(x<56){const f=FPARTS[Math.floor(r()*FPARTS.length)],A=RULE_IDS.includes(f.id)?assemble(f.id,1+Math.floor(r()*1000)):null,z0=A?A.size:f.size,w=z0.w;if(x+w>62)break;
+  const c=.95+r()*.1,ry=row<0?0:Math.PI,hx=x+w/2,hz=row<0?-(3.5+z0.d/2+1):(3.5+z0.d/2+1),Mh=tr(hx,0,hz,ry),col=new THREE.Color(c,c,c);
+  if(A)A.L.forEach(it=>list.push({key:it.key,m:Mh.clone().multiply(pm(it)),col}));else list.push({key:f.id,m:Mh,col});
+  types[f.name]=(types[f.name]||0)+1;n++;x+=w+3+r()*4}});
+ else [-1,1].forEach(row=>{let x=-60;while(x<56){const tk=wp(r,pool()),t=TN(tk),P=makePlan(tk,r,!vil,reg),fp=footprint(P),w=fp[1]-fp[0];used[tk]=1;
+  if(x+w>62)break;const j=houseJit(r),ry=row<0?0:Math.PI,cx=x-fp[0]*(row<0?1:-1)+(row<0?0:w)*0;
+  const hx=row<0?x-fp[0]:x+fp[1],hz=row<0?-(3.5+fp[3]):(3.5+fp[3]);
+  const Mh=tr(hx,0,hz,ry).multiply(j.S);
+  grammar(P,reg).out.forEach(p=>list.push({key:p.key,m:Mh.clone().multiply(p.m),col:j.col}));
+  types[t[1]]=(types[t[1]]||0)+1;n++;x+=w+(vil?4+r()*5:2.5)}});
+ const st=drawPlaced(list,reg,ROOT);street.visible=true;
+ info('<b>'+(vil?'④ 村に並べる':'③ 町に並べる')+'</b>('+REG[reg].n+'・'+(SRC==='hh'?'英国の家から移した部品':'キットの元の部品')+'): 家 '+n+'軒(型の内訳: '+Object.entries(types).map(([k,v])=>k+' '+v).join('・')+')<br>置いた部品 '+st.pieces+'個・使った部品の種類 '+st.kinds+'種・三角形 合計 '+Math.round(st.tri).toLocaleString()+'(1軒平均 '+Math.round(st.tri/n).toLocaleString()+')・まとめて描く回数 '+st.calls+'回<br><span style="color:var(--mu)">同じ部品は何百個あっても1回で描くので、家が増えても描く回数は部品の種類の数のままです。</span>');
+ tgt.set(0,2,0);dist=95;el=.62;draw();
+}
+const FNC={hall:[0xf2c94c,'広間'],room:[0x5b8def,'部屋'],kitchen:[0xe2584d,'台所'],store:[0x9a9a9a,'物置'],shop:[0x3fae6a,'店'],entry:[0x8b5cf6,'入口'],end:[0xd8d2c4,'妻'],byre:[0x8a6a45,'家畜']};
+function buildStep(){
+ clear();street.visible=false;const r=RNG(seed*31+ptype*101),t=TYPES[ptype],P=makePlan(t[0],r,false,reg),G=grammar(P,reg);
+ if(step<=3){
+  const mat=c=>new THREE.MeshLambertMaterial({color:c,transparent:step<3,opacity:.75});
+  if(step===1)P.blocks.forEach((B,i)=>{const L=B.n*C,D=B.d*C,h=Y0+B.fl*H,m=new THREE.Mesh(new THREE.BoxGeometry(L,h,D),mat(i?0xf0a050:0x6a9be0));m.applyMatrix4(bMat(B));m.position.y=h/2;ROOT.add(m)});
+  if(step===2)P.blocks.forEach((B,i)=>{const L=B.n*C,D=B.d*C;for(let f=0;f<B.fl;f++){const m=new THREE.Mesh(new THREE.BoxGeometry(L,H-.2,D),mat(i?(f?0xf6c48a:0xf0a050):(f?0x9cbcf0:0x6a9be0)));m.applyMatrix4(bMat(B));m.position.y=Y0+f*H+H/2;ROOT.add(m)}});
+  if(step===3){const g=new THREE.BoxGeometry(C-.14,H-.14,.08);G.cells.forEach(c=>{const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:FNC[c.fn][0]}));m.applyMatrix4(c.m.clone().multiply(new THREE.Matrix4().makeTranslation(0,H/2,0)));ROOT.add(m)})}
+ }
+ const list=step>=4?G.out.filter(p=>p.stage<=step):[];
+ const st=drawPlaced(list,reg,ROOT);
+ const legend=Object.values(FNC).map(v=>'<span class="sw" style="background:#'+v[0].toString(16).padStart(6,'0')+'"></span>'+v[1]).join(' ');
+ const msg={1:'間取りの型「'+t[1]+'」が、棟(長方形のブロック)の数と並びを決めます。青=母屋・橙=翼。',2:'棟を階に割ります(1階か2階)。',3:'壁を1マスずつの「間」に割り、機能を付けます。<br>'+legend,4:'間の機能から、壁の部品を選んで置きます(入口=戸、広間=大きな窓、台所=小窓…)。ほかの棟に隠れる壁は置きません。',5:'屋根を1マスずつ並べ、端に妻と軒の出、炉の上に煙突、台所の裏に差し掛け、入口にポーチを足します。'}[step];
+ info('<b>② 1軒の組み立て</b>(型: '+t[1]+'・'+REG[reg].n+'・'+(SRC==='hh'?'英国の家から移した部品':'キットの元の部品')+')<br>段階'+step+': '+msg+(step>=4?'<br>この段階の部品 '+st.pieces+'個・種類 '+st.kinds+'種・三角形 '+Math.round(st.tri).toLocaleString():''));
+ const fp=footprint(P);tgt.set((fp[0]+fp[1])/2,3,(fp[2]+fp[3])/2);dist=Math.max(26,(fp[1]-fp[0])*2.3);el=.5;draw();
+}
+let labels=[];
+function sprite(txt){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#1c1c1f';x.beginPath();x.arc(32,32,30,0,7);x.fill();x.fillStyle='#fff';x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,32,34);
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(1.3,1.3,1);return s}
+function buildKit(){
+ clear();street.visible=false;const list=[],cols=6;
+ const KK=kit(reg),RW=KITDEF.filter(d=>KK[d[0]]&&relevant(d,REG[reg])),RO=RW.filter(d=>d[4]!=='civ'&&d[4]!=='cult'&&d[4]!=='fant'&&d[4]!=='fkit'),nr=Math.ceil(RO.length/cols);
+ // 街の部品(大きい)は、元の部品の下に大きさに合わせて並べる
+ let cx=-24,cz=(nr-1)/2*8+12,rowD=0;const pos=d=>{const i=RO.indexOf(d);if(i>=0)return[(i%cols-(cols-1)/2)*7,(Math.floor(i/cols)-(nr-1)/2)*8];const z0=SIZE[d[0]]||{w:8,d:8};if(cx+z0.w>34){cx=-24;cz+=rowD+5;rowD=0}const x=cx+z0.w/2;cx+=z0.w+4;rowD=Math.max(rowD,z0.d);return[x,cz+z0.d/2]};
+ window.__kitpos={};RW.forEach((d,i)=>{const [x,z]=pos(d);window.__kitpos[d[0]]=[x,z];list.push({key:d[0],m:tr(x,0,z,0)});
+  let my=0;['m','w','r'].forEach(c=>{const g=KK[d[0]][c];if(g){g.computeBoundingBox();my=Math.max(my,g.boundingBox.max.y)}});const s=sprite(String(i+1));s.position.set(x,my+1.2,z);ROOT.add(s)});
+ const st=drawPlaced(list,reg,ROOT);
+ info('<b>① 部品の一覧</b>('+REG[reg].n+'・'+(SRC==='hh'?'英国の家から移した部品':'キットの元の部品')+'): '+RW.length+'種。すべて幅2mの格子に合わせてあり、横に並べると継ぎ目がぴったり合います。三角形は全種類で '+Math.round(st.tri).toLocaleString()+'。番号は下の表と同じです。');
+ tgt.set(0,1.5,RW.length>RO.length?cz/2:0);dist=RW.length>RO.length?120:62;el=.6;draw();
+}
+const ntri=o=>['m','w','r'].reduce((a,c)=>a+(o[c]?o[c].attributes.position.count/3:0),0);
+function fillTable(){const t=$('kit');while(t.rows.length>1)t.deleteRow(1);const k=kit(reg);KITDEF.filter(d=>k[d[0]]&&relevant(d,REG[reg])).forEach((d,i)=>{const r=t.insertRow();r.innerHTML='<td>'+(i+1)+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td><td>'+(d[4]==='new'?'検索で追加(12-10)':d[4]==='new2'?'検索で追加(12-10 その2)':d[4]==='civ'?'異世界の城下町の定番(12-12)':d[4]==='cult'?'城の文化に合わせた家(12-12)':d[4]==='fkit'?'異世界の家の段1の部品(本物の構法・12-12)':d[4]==='fant'?'異世界ものらしい家(12-12)':d[4]&&SRC==='hh'?'英国の家':'キット')+'</td><td>'+ntri(k[d[0]])+'</td>'})}
+// 材料キーごとに城と同じ素材絵(assets/castle/tex)を貼る(12-13)。絵は世界の位置から箱の6方向に投げて貼る(部品をまたいでつながる)
+const TXL=new THREE.TextureLoader(),TXM={};
+function keyMat(k){if(TXM[k])return TXM[k];const m=MATERIALS[k];const mt=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});// 両面(12-14 寄って部品の内側から見ても面が消えない)
+ if(m&&m.tex){const t=TXL.load('assets/castle/tex/castle_'+m.tex+'.jpg',()=>draw());t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;mt.map=t}
+ else mt.color=new THREE.Color(m?m.col:0x888888);return TXM[k]=mt}
+function drawTex(list){const G={},v=new THREE.Vector3();let tri=0;
+ list.forEach(p=>{const P=partBag(p.key);for(const kk in P.g){const [k,sh]=kk.split('|'),m=MATERIALS[k],a=P.g[kk],g=G[k]||(G[k]={pos:[],col:[]}),f=sh?+sh:1,base=m&&m.tex?null:null;
+  for(let i=0;i<a.length;i+=3){v.set(a[i],a[i+1],a[i+2]).applyMatrix4(p.m);g.pos.push(v.x,v.y,v.z);g.col.push(f,f,f)}}});
+ for(const k in G){const g=G[k],n=g.pos.length/3,uv=new Float32Array(n*2),T=(MATERIALS[k]&&MATERIALS[k].tile)||2;
+  for(let t=0;t<n;t+=3){const p=i=>[g.pos[(t+i)*3],g.pos[(t+i)*3+1],g.pos[(t+i)*3+2]],a=p(0),b=p(1),c=p(2),e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],
+   nx=Math.abs(e1[1]*e2[2]-e1[2]*e2[1]),ny=Math.abs(e1[2]*e2[0]-e1[0]*e2[2]),nz=Math.abs(e1[0]*e2[1]-e1[1]*e2[0]);
+   [a,b,c].forEach((q,i)=>{const [u,w]=nx>=ny&&nx>=nz?[q[2],q[1]]:ny>=nz?[q[0],q[2]]:[q[0],q[1]];uv[(t+i)*2]=u/T;uv[(t+i)*2+1]=w/T})}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(g.pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(g.col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.computeVertexNormals();
+  ROOT.add(new THREE.Mesh(geo,keyMat(k)));tri+=n/3}
+ return{tri,calls:Object.keys(G).length,pieces:list.length,kinds:new Set(list.map(p=>p.key)).size}}
+let TEXF=true;
+// ⑤ 本物の構法で部品化した異世界の家: 列ごとに 段1の部品(左)→ 決まりで組んだ1軒を3通り(右)
+function buildFK(){clear();const list=[],white=new THREE.Color(1,1,1),tags=[],rows=[];let z=0,tris=[];
+ RULE_IDS.forEach(id=>{const keys=[...new Set(assemble(id,1).L.map(it=>it.key))].concat(Object.keys(PARTS1).filter(k=>{const L=assemble(id,1).L;return L.some(it=>PARTS1[it.key]&&PARTS1[it.key].model===PARTS1[k].model)&&!L.some(it=>it.key===k)}));
+  const no=RULE_IDS.indexOf(id)+1,nm=HOUSE_NAMES[id]?HOUSE_NAMES[id][0]:id;tags.push({p:[-76,1,z],t:no+' '+nm,c:'row'});
+  let x=-70;keys.forEach((k,j)=>{list.push({key:k,m:tr(x,0,z,0),col:white});tags.push({p:[x,topOf(k)+.4,z],t:no+'-'+(j+1),c:'part'});x+=5});x=Math.max(x,-20)+6;
+  rows.push('<b>'+no+' '+nm+'</b><br>部品: '+keys.map((k,j)=>no+'-'+(j+1)+' '+(PARTS1[k]?PARTS1[k].name:k)).join('・')+'<br>組んだ家: '+no+'-A・'+no+'-B・'+no+'-C(決まりで組んだ3通り)');
+  [1,2,3].forEach((sd,q)=>{const A=assemble(id,sd);x+=A.size.w/2;A.L.forEach(it=>list.push({key:it.key,m:tr(x,0,z,0).multiply(pm(it)),col:white}));tags.push({p:[x,A.size.h+.6,z],t:no+'-'+'ABC'[q],c:'hs'});tris.push(id+' '+sd+':'+triCount(id,sd));x+=A.size.w/2+4});z+=16});
+ setTags(tags);$('fklist').innerHTML='<b>⑤ の番号の一覧</b>(画面の札と同じ。寄ると部品の番号も出ます。「7-3」や「7-B」のように言えば指せます)<br>'+rows.join('<br>');
+ const st=TEXF?drawTex(list):drawPlaced(list,reg,ROOT);street.visible=false;
+ info('<b>⑤ 部品から組む(異世界の家・本物の構法)</b>'+(TEXF?'(材料キーごとに城と同じ素材絵を貼る)':'(色だけ)')+': 1列が1つの手本。左=段1の部品('+Object.keys(PARTS1).length+'種)、右=決まりで組んだ1軒を3通り。<br>1軒の三角形: '+RULE_IDS.map(id=>[1,2,3].map(sd=>triCount(id,sd)).join('/')).map((t,i)=>HOUSE_NAMES[RULE_IDS[i]][0]+' '+t).join('・')+'<br>置いた部品 '+st.pieces+'個・種類 '+st.kinds+'種・まとめて描く回数 '+st.calls+'回');
+ tgt.set(-15,2,Math.max(30,(z-16)/2));dist=Math.max(110,z*.75);el=.7;draw()}// 列が15に増えたので、全部の列が入るようにカメラを引く(12-13)
+function build(){fillTable();$('stepbar').style.display=mode==='step'?'flex':'none';$('townbar').style.display=(mode==='town'||mode==='vil')?'flex':'none';
+ ['kit','step','town','vil','fk'].forEach(m=>$('m-'+m).classList.toggle('on',m===mode));
+ setTags([]);$('fklist').style.display=mode==='fk'?'block':'none';
+ mode==='fk'?buildFK():(mode==='town'||mode==='vil')?buildTown():mode==='step'?buildStep():buildKit();HOME=[tgt.clone(),dist,el,az]}
+// ---- カメラ ----
+let az=.55,el=.62,dist=95;const tgt=new THREE.Vector3();
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function draw(){size();cam.position.set(tgt.x+dist*Math.cos(el)*Math.sin(az),tgt.y+dist*Math.sin(el),tgt.z+dist*Math.cos(el)*Math.cos(az));cam.lookAt(tgt);R.render(S,cam);placeTags()}
+// ---- 番号の札(12-14 ユーザー「番号とかないと指摘できない」): 3Dの位置を画面に写して札を重ねる。列の札はいつも、組んだ家の札は少し寄ると、部品の札はもっと寄ると出る ----
+const wrap=document.createElement('div');wrap.style.position='relative';cv.parentNode.insertBefore(wrap,cv);wrap.appendChild(cv);
+const LAY=document.createElement('div');LAY.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:12px';wrap.appendChild(LAY);
+let TAGS=[],TAGON=true,HOME=null;const TOP={};
+function topOf(k){if(TOP[k]!=null)return TOP[k];let m=0;const P=partBag(k);for(const kk in P.g){const a=P.g[kk];for(let i=1;i<a.length;i+=3)if(a[i]>m)m=a[i]}return TOP[k]=m}
+function setTags(a){LAY.innerHTML='';TAGS=a.map(o=>{const d=document.createElement('div');d.className='tg '+o.c;d.textContent=o.t;LAY.appendChild(d);return{v:new THREE.Vector3(...o.p),d,c:o.c}})}
+function placeTags(){const w=cv.clientWidth,h=cv.clientHeight,q=new THREE.Vector3();
+ for(const t of TAGS){const show=TAGON&&(t.c==='row'||(t.c==='hs'&&dist<170)||(t.c==='part'&&dist<60));if(!show){t.d.style.display='none';continue}
+  q.copy(t.v).project(cam);const x=(q.x+1)/2*w,y=(1-q.y)/2*h;if(q.z>1||x<-40||x>w+40||y<-20||y>h+30){t.d.style.display='none';continue}
+  t.d.style.display='block';t.d.style.left=x+'px';t.d.style.top=y+'px'}}
+// ---- 動かし方(12-14 ユーザー「パンができるように」「拡大すると見えなくなる」): 1本指=回す(ボタンで「ずらす」に切り替え)・2本指=ずらす+広げて寄る・寄る時は指/カーソルの所へ寄る ----
+const ptr=new Map();let pd=0,pm2=null,PAN1=false;
+const RC=new THREE.Raycaster(),PL=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function groundAt(cx,cy){const r=cv.getBoundingClientRect();RC.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),cam);PL.constant=-tgt.y;const p=new THREE.Vector3();return RC.ray.intersectPlane(PL,p)?p:null}
+function zoomAt(f,cx,cy){const nd=Math.max(2,Math.min(260,dist*f)),p=groundAt(cx,cy);if(p&&p.distanceTo(tgt)<dist*3){const k=1-nd/dist;tgt.x+=(p.x-tgt.x)*k;tgt.z+=(p.z-tgt.z)*k}dist=nd}
+function panBy(dx,dy){const s=2*dist*Math.tan(cam.fov*Math.PI/360)/Math.max(1,cv.clientHeight),c=Math.cos(az),n=Math.sin(az),g=1/Math.max(.35,Math.sin(el));
+ tgt.x-=(c*dx)*s;tgt.z-=(-n*dx)*s;tgt.x-=(n*dy)*s*g;tgt.z-=(c*dy)*s*g}
+const mid=()=>{const[a,b]=[...ptr.values()];return[(a[0]+b[0])/2,(a[1]+b[1])/2]};
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size==2){const[a,b]=[...ptr.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);pm2=mid()}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const o=ptr.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size==1){if(PAN1||e.shiftKey||(e.buttons&2))panBy(dx,dy);else{az-=dx*.006;el=Math.max(.08,Math.min(1.45,el+dy*.005))}}
+ else{const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=mid();if(pm2)panBy(m[0]-pm2[0],m[1]-pm2[1]);if(pd&&d)zoomAt(pd/d,m[0],m[1]);pd=d;pm2=m}draw()});
+const up=e=>{ptr.delete(e.pointerId);pd=0;pm2=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(1+e.deltaY*.001,e.clientX,e.clientY);draw()},{passive:false});
+$('panb').onclick=()=>{PAN1=!PAN1;$('panb').textContent='1本指: '+(PAN1?'ずらす':'回す');$('panb').classList.toggle('on',PAN1)};
+$('home').onclick=()=>{if(HOME){tgt.copy(HOME[0]);[dist,el,az]=[HOME[1],HOME[2],HOME[3]];draw()}};
+$('tagb').onclick=()=>{TAGON=!TAGON;$('tagb').textContent='番号: '+(TAGON?'出す':'隠す');$('tagb').classList.toggle('on',TAGON);draw()};
+addEventListener('resize',draw);
+$('m-kit').onclick=()=>{mode='kit';build()};$('m-step').onclick=()=>{mode='step';build()};$('m-town').onclick=()=>{mode='town';build()};$('m-vil').onclick=()=>{mode='vil';build()};$('m-fk').onclick=()=>{mode='fk';build()};$('texf').onclick=()=>{TEXF=!TEXF;$('texf').textContent='⑤の絵: '+(TEXF?'貼る':'色だけ');$('texf').classList.toggle('on',TEXF);mode='fk';build()};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{reg=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b));build()});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{step=+b.dataset.s;document.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b));build()});
+document.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{setSRC(b.dataset.src);document.querySelectorAll('[data-src]').forEach(x=>x.classList.toggle('on',x===b));build()});
+$('ptype').onclick=()=>{ptype=(ptype+1)%TYPES.length;build()};
+let FV=false;$('fv').onclick=()=>{FV=!FV;$('fv').textContent='村の家: '+(FV?'異世界ものらしい家':'普通の家');$('fv').classList.toggle('on',FV);if(mode!=='vil')mode='vil';build()};
+$('reseed').onclick=()=>{seed=seed%97+1;build()};
+window.__set=(o)=>{if(o.fv!=null){FV=!!o.fv;$('fv').textContent='村の家: '+(FV?'異世界ものらしい家':'普通の家');$('fv').classList.toggle('on',FV)}if(o.src)setSRC(o.src);if(o.mode)mode=o.mode;if(o.reg)reg=o.reg;if(o.step)step=o.step;if(o.ptype!=null)ptype=o.ptype;if(o.seed)seed=o.seed;build();if(o.az!=null){az=o.az;}if(o.el!=null)el=o.el;if(o.dist)dist=o.dist;if(o.tgt)tgt.set(...o.tgt);draw()};
+setOnTex(()=>draw());build();window.__ready=true;
+</script></body></html>

@@ -1,0 +1,50 @@
+{
+ "id": "flag_cn_1",
+ "name": "中国の旗 #1",
+ "culture": "cn",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "竜と鳳凰・四神・十二章・八卦、八旗の「縁取りの有無」、雷文の縁、炎の三角旗。赤と金、黄と黒",
+  "photos": [
+   "旗の意匠の伝統: 竜と鳳凰・四神・十二章・八卦、八旗の「縁取りの有無」、雷文の縁、炎の三角旗。赤と金、黄と黒(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_fan",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_streamer_diag",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_indigo",
+    "cloth_b": "flag_gold",
+    "cloth_c": "flag_white"
+   }
+  },
+  {
+   "p": "fg_charge_turtle_s_rim",
+   "at": [
+    0.62,
+    3.55,
+    0.08845184978163842
+   ],
+   "mat": {
+    "cloth_charge": "flag_gold",
+    "cloth_b": "flag_gold",
+    "cloth_c": "flag_blue"
+   }
+  }
+ ]
+}

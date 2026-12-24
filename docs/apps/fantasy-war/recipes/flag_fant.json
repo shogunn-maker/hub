@@ -1,0 +1,58 @@
+{
+ "id": "flag_fant_1",
+ "name": "白亜(異世界)の旗 #1",
+ "culture": "fant",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "白亜の異世界。白い塔・銀の星・羽根・鍵・鐘・結晶、白と空色と銀",
+  "photos": [
+   "旗の意匠の伝統: 白亜の異世界。白い塔・銀の星・羽根・鍵・鐘・結晶、白と空色と銀(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_ring",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_vertical_solid",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_white",
+    "cloth_b": "flag_blue",
+    "cloth_c": "flag_silver"
+   }
+  },
+  {
+   "p": "fg_crossbar",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_charge_star_s_rim",
+   "at": [
+    0.6,
+    2.7,
+    0.06
+   ],
+   "mat": {
+    "cloth_charge": "flag_blue",
+    "cloth_b": "flag_blue",
+    "cloth_c": "flag_silver"
+   }
+  }
+ ]
+}

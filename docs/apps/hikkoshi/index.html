@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="引っ越し">
+<title>入力データの引っ越し</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f8;--panel-bg:#fff;--border:#dcdce0;--text:#1c1c1f;--muted:#6b6b73;--accent:#2563eb;--ok:#15803d;--danger:#dc2626;}
+[hidden]{display:none !important;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+header{padding:16px;max-width:640px;margin:0 auto;}
+.back-link{display:inline-block;margin-bottom:8px;color:var(--muted);text-decoration:none;font-size:.85rem;}
+header h1{margin:0 0 4px;font-size:1.3rem;}
+header p{margin:0;color:var(--muted);font-size:.9rem;}
+main{max-width:640px;margin:0 auto;padding:0 16px 48px;display:flex;flex-direction:column;gap:16px;}
+.panel{background:var(--panel-bg);border:1px solid var(--border);border-radius:10px;padding:16px;}
+.panel h2{margin:0 0 6px;font-size:1.05rem;}
+.panel p{margin:6px 0;}
+button,.pick{display:block;width:100%;border:none;border-radius:8px;padding:12px 16px;min-height:48px;font-size:1rem;font-family:inherit;text-align:center;cursor:pointer;background:var(--accent);color:#fff;margin-top:10px;}
+button.sub,.pick.sub{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+button:disabled{opacity:.45;cursor:default;}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;}
+input[type=file]:focus-visible + .pick{outline:3px solid var(--accent);outline-offset:2px;}
+ul{margin:8px 0;padding-left:1.2em;}
+.note{color:var(--muted);font-size:.88rem;}
+.msg:empty{display:none;}
+.msg{margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);white-space:pre-wrap;word-break:break-word;}
+.msg.ok{border-color:var(--ok);color:var(--ok);}
+.msg.ng{border-color:var(--danger);color:var(--danger);}
+@media (prefers-color-scheme: dark){
+:root{--bg:#17181c;--panel-bg:#1f2024;--border:#303136;--text:#eaeaec;--muted:#9a9aa2;--accent:#3b82f6;--ok:#4ade80;--danger:#f87171;}
+}
+</style>
+</head>
+<body>
+<header>
+<a class="back-link" href="../../">← ハブに戻る</a>
+<h1>🚚 入力データの引っ越し</h1>
+<p>ハブのアプリに入力した内容を、1つのファイルにまとめて新しい番地へ移します。どこにも送信しません。</p>
+</header>
+<main>
+<section class="panel">
+<h2>1. 取り出す(前の番地で)</h2>
+<div id="found">調べています…</div>
+<button id="save" type="button" disabled>ファイルに保存する</button>
+<button id="download" type="button" class="sub" disabled>うまくいかない時: ダウンロードする</button>
+<p class="note">「“ファイル”に保存」を選んでください。APIキーを入れたアプリがあると、それも入ります。人に渡さないでください。</p>
+<div id="save-msg" class="msg" role="status"></div>
+</section>
+<section class="panel">
+<h2>2. 保存できたか確かめる(前の番地で)</h2>
+<input id="check-file" type="file"><label class="pick sub" for="check-file">保存したファイルを選んで確かめる</label>
+<div id="check-msg" class="msg" role="status"></div>
+</section>
+<section class="panel">
+<h2>3. 読み込む(新しい番地で)</h2>
+<input id="load-file" type="file"><label class="pick" for="load-file">保存したファイルを選ぶ</label>
+<div id="load-msg" class="msg" role="status"></div>
+<button id="apply" type="button" hidden>この内容を読み込む</button>
+</section>
+</main>
+<script>
+(() => {
+  const FORMAT = 'hub-hikkoshi';
+  const $ = (id) => document.getElementById(id);
+  // ハブの入口の番地。取り出した時と読み込む時で違えば、データの中のハブ内リンクも書き換える
+  const BASE = new URL('../../', location.href).href;
+  const APPS = [
+    [/^helloMemoApp/, 'ひとことメモ'], [/^novel-?note/i, '小説設定ノート'], [/^workmap/i, 'WorkMap'],
+    [/^raglog/i, '育てる質問箱'], [/^bspl/, '決算書'], [/^journal/, 'キー仕訳'], [/^urlLinkViewer/, 'URLリンク内容ビューア'],
+    [/^text-avatar/, 'テキストアバター'], [/^avatar-app/, 'VRMアバター'], [/^neonDash/, 'ネオン・ダッシュ'],
+    [/^chibi-war/, 'ちびっこ大合戦'], [/^pdf(Editor|Studio)/, 'PDFの設定'], [/^(smart-box|llmSettings)/, '賢い箱'],
+    [/^bench_/, 'ファンタジー世界戦争の作業台'], [/^(fmg-|d2$)/, 'ファンタジー世界戦争の地図'],
+  ];
+  const label = (name) => (APPS.find(([re]) => re.test(name)) || [])[1] || name;
+
+  function say(id, text, kind) {
+    $(id).textContent = text;
+    $(id).className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  // ---------- 値 ⇄ JSON(日付・バイナリなども元の形に戻せるようにする) ----------
+  function toB64(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function fromB64(b64) {
+    const s = atob(b64);
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+  class CannotCopy extends Error {}
+
+  async function pack(v) {
+    if (v === null || typeof v === 'string' || typeof v === 'boolean') return v;
+    if (typeof v === 'number') return Number.isFinite(v) && !Object.is(v, -0) ? v : { $: 'number', v: Object.is(v, -0) ? '-0' : String(v) };
+    if (v === undefined) return { $: 'undefined' };
+    if (typeof v === 'bigint') return { $: 'bigint', v: String(v) };
+    if (Array.isArray(v)) {
+      const out = [];
+      for (const x of v) out.push(await pack(x));
+      return out;
+    }
+    if (v instanceof Date) return { $: 'date', v: v.getTime() };
+    if (v instanceof Blob) {
+      const r = { $: 'blob', type: v.type, v: toB64(new Uint8Array(await v.arrayBuffer())) };
+      if (v instanceof File) { r.name = v.name; r.time = v.lastModified; }
+      return r;
+    }
+    if (v instanceof ArrayBuffer) return { $: 'buffer', v: toB64(new Uint8Array(v)) };
+    if (ArrayBuffer.isView(v)) return { $: 'view', type: v.constructor.name, v: toB64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
+    if (v instanceof Map) return { $: 'map', v: await pack([...v]) };
+    if (v instanceof Set) return { $: 'set', v: await pack([...v]) };
+    if (Object.prototype.toString.call(v) !== '[object Object]') throw new CannotCopy(Object.prototype.toString.call(v));
+    const pairs = {};
+    for (const k of Object.keys(v)) Object.defineProperty(pairs, k, { value: await pack(v[k]), enumerable: true });
+    return '$' in v ? { $: 'object', v: pairs } : pairs;
+  }
+
+  function unpack(v, text) {
+    if (typeof v === 'string') return text(v);
+    if (v === null || typeof v !== 'object') return v;
+    if (Array.isArray(v)) return v.map((x) => unpack(x, text));
+    const plain = (o) => {
+      const out = {};
+      for (const k of Object.keys(o)) Object.defineProperty(out, k, { value: unpack(o[k], text), enumerable: true, writable: true, configurable: true });
+      return out;
+    };
+    switch (v.$) {
+      case undefined: return plain(v);
+      case 'object': return plain(v.v);
+      case 'number': return Number(v.v);
+      case 'undefined': return undefined;
+      case 'bigint': return BigInt(v.v);
+      case 'date': return new Date(v.v);
+      case 'blob': return v.name === undefined ? new Blob([fromB64(v.v)], { type: v.type }) : new File([fromB64(v.v)], v.name, { type: v.type, lastModified: v.time });
+      case 'buffer': return fromB64(v.v).buffer;
+      case 'view': {
+        const types = { Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array, Float32Array, Float64Array, BigInt64Array, BigUint64Array, DataView };
+        return new types[v.type](fromB64(v.v).buffer);
+      }
+      case 'map': return new Map(unpack(v.v, text));
+      case 'set': return new Set(unpack(v.v, text));
+      default: throw new Error('知らない形のデータがあります: ' + v.$);
+    }
+  }
+
+  // ---------- IndexedDB ----------
+  const done = (req) => new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  function openDb(name, version, upgrade) {
+    return new Promise((resolve, reject) => {
+      const req = version ? indexedDB.open(name, version) : indexedDB.open(name);
+      req.onupgradeneeded = () => upgrade && upgrade(req.result);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error('ほかのタブでアプリが開いています。閉じてからやり直してください'));
+    });
+  }
+
+  async function readDb(info) {
+    const db = await openDb(info.name);
+    const out = { name: info.name, version: db.version, stores: [], skipped: 0 };
+    try {
+      for (const storeName of db.objectStoreNames) {
+        const store = db.transaction(storeName).objectStore(storeName);
+        const s = {
+          name: storeName, keyPath: store.keyPath, autoIncrement: store.autoIncrement,
+          indexes: [...store.indexNames].map((n) => {
+            const x = store.index(n);
+            return { name: n, keyPath: x.keyPath, unique: x.unique, multiEntry: x.multiEntry };
+          }),
+          rows: [],
+        };
+        const [keys, values] = await Promise.all([done(store.getAllKeys()), done(store.getAll())]);
+        for (let i = 0; i < keys.length; i++) {
+          try {
+            s.rows.push([await pack(keys[i]), await pack(values[i])]);
+          } catch (e) {
+            // 小説設定ノートの「開くための鍵」は、ブラウザが取り出しを許さない。新しい番地でパスワードを入れ直す
+            if (!(e instanceof CannotCopy)) throw e;
+            out.skipped++;
+          }
+        }
+        out.stores.push(s);
+      }
+    } finally {
+      db.close();
+    }
+    return out;
+  }
+
+  // ---------- 取り出し ----------
+  async function collect() {
+    const local = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      Object.defineProperty(local, k, { value: localStorage.getItem(k), enumerable: true });
+    }
+    if (!indexedDB.databases) throw new Error('このブラウザは古くて、全部を取り出せません。iPhoneのiOSを新しくしてください');
+    const dbs = [];
+    const infos = (await indexedDB.databases()).sort((a, b) => (a.name < b.name ? -1 : 1));
+    for (const info of infos) dbs.push(await readDb(info));
+    return { local, dbs };
+  }
+  async function digest(data) {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical(data)));
+    return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  function canonical(v) {
+    if (v === null || typeof v !== 'object') return JSON.stringify(v);
+    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+  }
+  function count(data) {
+    const rows = data.dbs.reduce((n, d) => n + d.stores.reduce((m, s) => m + s.rows.length, 0), 0);
+    return { local: Object.keys(data.local).length, rows, skipped: data.dbs.reduce((n, d) => n + d.skipped, 0) };
+  }
+  function names(data) {
+    const used = data.dbs.filter((d) => d.stores.some((s) => s.rows.length)).map((d) => d.name);
+    return [...new Set([...Object.keys(data.local), ...used].map(label))];
+  }
+
+  let file = null;
+  async function prepare() {
+    const data = await collect();
+    const c = count(data);
+    const box = $('found');
+    box.textContent = '';
+    if (!c.local && !c.rows) {
+      box.textContent = 'ここには、入力データがありません。いつもハブを開いている所(Safari、またはホーム画面のアイコン)から、このページを開いてください。';
+      return;
+    }
+    const p = document.createElement('p');
+    p.textContent = `見つかったデータ: ${c.local + c.rows}件`;
+    const ul = document.createElement('ul');
+    for (const n of names(data)) {
+      const li = document.createElement('li');
+      li.textContent = n;
+      ul.append(li);
+    }
+    box.append(p, ul);
+    if (c.skipped) {
+      const q = document.createElement('p');
+      q.className = 'note';
+      q.textContent = '小説設定ノートは、新しい番地でパスワードを1回入れ直します(直した内容は移ります)。';
+      box.append(q);
+    }
+    const text = JSON.stringify({ format: FORMAT, version: 1, base: BASE, savedAt: new Date().toISOString(), sha256: await digest(data), data });
+    const day = new Date().toLocaleDateString('sv-SE');
+    const make = (ext, type) => new File([text], `hub-data-${day}.${ext}`, { type });
+    file = make('json', 'application/json');
+    const can = (f) => !!navigator.canShare && navigator.canShare({ files: [f] });
+    if (!can(file) && can(make('txt', 'text/plain'))) file = make('txt', 'text/plain');
+    $('save').disabled = $('download').disabled = false;
+    $('save').dataset.share = can(file) ? '1' : '';
+  }
+  function download() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    say('save-msg', '「ダウンロード」に保存しました。次に 2 で確かめてください。');
+  }
+  $('download').onclick = download;
+  $('save').onclick = async () => {
+    if (!$('save').dataset.share) return download();
+    try {
+      await navigator.share({ files: [file] });
+      say('save-msg', '次に 2 で、保存できたか確かめてください。');
+    } catch (e) {
+      say('save-msg', e.name === 'AbortError' ? '保存を取りやめました。もう一度押せます。' : '保存の画面を開けませんでした。下の「ダウンロードする」を押してください。', 'ng');
+    }
+  };
+
+  // ---------- 確かめ・読み込み ----------
+  async function readFile(input) {
+    const f = input.files[0];
+    input.value = '';
+    if (!f) return null;
+    let d;
+    try { d = JSON.parse(await f.text()); } catch { throw new Error('このファイルは読めません。「hub-data-」で始まるファイルを選んでください。'); }
+    if (!d || d.format !== FORMAT || d.version !== 1) throw new Error('引っ越し用のファイルではありません。「hub-data-」で始まるファイルを選んでください。');
+    if (await digest(d.data) !== d.sha256) throw new Error('ファイルが途中で欠けています。前の番地で、保存し直してください。');
+    return d;
+  }
+  $('check-file').onchange = async (ev) => {
+    try {
+      const d = await readFile(ev.target);
+      if (!d) return;
+      const c = count(d.data);
+      if (await digest(await collect()) === d.sha256) say('check-msg', `✓ ${c.local + c.rows}件、全部保存できています。`, 'ok');
+      else say('check-msg', 'ファイルは壊れていませんが、この端末の今の中身と違います。保存した後にアプリを使ったなら、このページを開き直して保存し直してください。', 'ng');
+    } catch (e) {
+      say('check-msg', e.message, 'ng');
+    }
+  };
+
+  let incoming = null;
+  $('load-file').onchange = async (ev) => {
+    $('apply').hidden = true;
+    try {
+      const d = await readFile(ev.target);
+      if (!d) return;
+      incoming = d;
+      const c = count(d.data);
+      const same = d.base === BASE ? '\nここは取り出したのと同じ番地です。新しい番地で開いているか確かめてください。' : '';
+      say('load-msg', `${c.local + c.rows}件あります: ${names(d.data).join('、')}\nここに同じ項目があれば、ファイルの内容に置き換えます。${same}`);
+      $('apply').hidden = false;
+    } catch (e) {
+      say('load-msg', e.message, 'ng');
+    }
+  };
+
+  async function writeDb(d, text) {
+    const exists = (await indexedDB.databases()).some((x) => x.name === d.name);
+    const db = await openDb(d.name, exists ? undefined : d.version, (fresh) => {
+      for (const s of d.stores) {
+        const store = fresh.createObjectStore(s.name, { keyPath: s.keyPath, autoIncrement: s.autoIncrement });
+        for (const x of s.indexes) store.createIndex(x.name, x.keyPath, { unique: x.unique, multiEntry: x.multiEntry });
+      }
+    });
+    try {
+      const used = d.stores.filter((s) => s.rows.length);
+      if (!used.length) return;
+      const missing = used.find((s) => !db.objectStoreNames.contains(s.name));
+      if (missing) throw new Error(`保存場所の形が違います(${missing.name})`);
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(used.map((s) => s.name), 'readwrite');
+        tx.oncomplete = resolve;
+        tx.onerror = tx.onabort = () => reject(tx.error || new Error('書き込めませんでした'));
+        for (const s of used) {
+          const store = tx.objectStore(s.name);
+          for (const [k, v] of s.rows) {
+            const value = unpack(v, text);
+            if (s.keyPath === null) store.put(value, unpack(k, (x) => x));
+            else store.put(value);
+          }
+        }
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  $('apply').onclick = async () => {
+    $('apply').disabled = true;
+    const { data, base } = incoming;
+    const text = (s) => (base === BASE ? s : s.split(base).join(BASE));
+    const failed = [];
+    for (const [k, v] of Object.entries(data.local)) {
+      try {
+        localStorage.setItem(k, text(v));
+        if (localStorage.getItem(k) !== text(v)) throw new Error('書き込めませんでした');
+      } catch (e) { failed.push(`${label(k)}: ${e.message}`); }
+    }
+    for (const d of data.dbs) {
+      try { await writeDb(d, text); } catch (e) { failed.push(`${label(d.name)}: ${e.message}`); }
+    }
+    $('apply').disabled = false;
+    if (failed.length) {
+      say('load-msg', '読み込めなかった物があります。前の番地とファイルは消さないでください。\n' + failed.join('\n'), 'ng');
+      return;
+    }
+    const c = count(data);
+    $('apply').hidden = true;
+    say('load-msg', `✓ ${c.local + c.rows}件を読み込みました。各アプリを開いて確かめてください。${c.skipped ? '\n小説設定ノートは、パスワードを1回入れてください。' : ''}`, 'ok');
+  };
+
+  prepare().catch((e) => { $('found').textContent = '取り出せませんでした: ' + e.message; });
+})();
+</script>
+</body>
+</html>

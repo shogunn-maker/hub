@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%84%3C/text%3E%3C/svg%3E">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PDFスタジオ">
+<title>PDFスタジオ</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f8;--panel-bg:#fff;--border:#dcdce0;--text:#1c1c1f;--muted:#6b6b73;--accent:#2563eb;--accent-hover:#1d4ed8;--danger:#dc2626;--sheet:#fff;--tw:170px;--gap:4px;}
+@media (prefers-color-scheme: dark){:root{--bg:#17181c;--panel-bg:#1f2024;--border:#303136;--text:#eaeaec;--muted:#9a9aa3;--sheet:#2a2b30;}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;}
+html{-webkit-text-size-adjust:100%;}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Yu Gothic",sans-serif;background:var(--bg);color:var(--text);overflow:hidden;}
+button{border:none;border-radius:8px;padding:8px 14px;min-height:44px;font-size:.9rem;cursor:pointer;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;}
+button:hover{background:var(--accent-hover);}
+button.sub{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+button.danger{background:transparent;color:var(--danger);border:1px solid var(--danger);}
+button:disabled{opacity:.4;cursor:default;}
+.hidden{display:none!important;}
+.ver{font-size:.72rem;font-weight:600;color:var(--muted);margin-left:8px;border:1px solid var(--border);border-radius:999px;padding:1px 8px;vertical-align:middle;}
+/* 起動画面 */
+#splash{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;transition:opacity .35s;cursor:pointer;}
+#splash.out{opacity:0;pointer-events:none;}
+.sp-box{text-align:center;padding:24px;}
+.sp-icon{font-size:64px;line-height:1;}
+.sp-name{font-size:1.8rem;font-weight:700;margin-top:12px;}
+.sp-name .ver{color:#dbeafe;border-color:rgba(255,255,255,.5);}
+.sp-sub{margin-top:6px;font-size:1rem;opacity:.9;}
+/* アプリ全体 */
+#app{display:flex;flex-direction:column;height:100%;}
+.formhead{display:flex;align-items:center;gap:8px;padding:10px 16px 4px;}
+.formhead h1{margin:0;font-size:1.25rem;}
+.back-link{color:var(--muted);text-decoration:none;font-size:.85rem;margin-left:auto;}
+.menubar .mtop:disabled{opacity:.4;pointer-events:none;}
+.menubar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 12px;border-bottom:1px solid var(--border);position:relative;z-index:40;}
+.menubar .mg{position:relative;}
+.menubar .mtop{background:transparent;color:var(--text);border:0;min-height:38px;padding:4px 10px;white-space:nowrap;border-radius:6px;font-size:.95rem;}
+.menubar .mtop.hot{background:#2563eb;color:#fff;}.menubar .mtop.hot:hover{background:#1d4ed8;}
+.menubar .mtop.on,.menubar .mtop:hover{background:var(--hover,rgba(37,99,235,.12));}
+.mdrop{position:absolute;left:0;top:100%;min-width:160px;display:flex;flex-direction:column;background:var(--panel-bg);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);padding:4px;z-index:50;}
+.mdrop.hidden{display:none;}
+.mdrop button{background:transparent;color:var(--text);border:0;text-align:left;justify-content:flex-start;min-height:40px;padding:6px 14px;border-radius:6px;font-size:.92rem;white-space:nowrap;}
+.mdrop button:hover:not(:disabled){background:var(--hover,rgba(37,99,235,.12));}
+.mdrop button:disabled{opacity:.4;}
+.menubar .msz{margin-left:auto;white-space:nowrap;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.menubar input[type=range]{width:64px;min-height:36px;}
+#dropHint{position:fixed;inset:0;z-index:5000;background:rgba(37,99,235,.18);border:4px dashed #2563eb;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+#dropHint.hidden{display:none;}
+#dropHint div{background:var(--panel-bg,#fff);color:var(--text);padding:14px 22px;border-radius:12px;font-size:1.1rem;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.3);}
+#deskWrap{flex:1;overflow-y:scroll;overflow-x:hidden;padding:14px 12px 40px;position:relative;scrollbar-gutter:stable;}
+#deskWrap::-webkit-scrollbar{width:16px;}
+#deskWrap::-webkit-scrollbar-track{background:var(--bg);border-left:1px solid var(--border);}
+#deskWrap::-webkit-scrollbar-thumb{background:var(--muted);border-radius:8px;border:3px solid var(--bg);}
+#desk{display:flex;flex-wrap:wrap;gap:14px 10px;align-items:flex-start;align-content:flex-start;min-height:100%;}
+#empty{color:var(--muted);text-align:center;padding:60px 16px;font-size:.95rem;line-height:1.8;}
+#status{font-size:.8rem;color:var(--muted);padding:4px 16px;min-height:1.6em;border-top:1px solid var(--border);}
+/* 束(オブジェクト) */
+.card{position:relative;width:calc(var(--tw) + var(--gap) * 10 + 12px);padding:6px 6px 8px;border:2px solid transparent;border-radius:10px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-touch-callout:none;}
+.card.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);}
+.card.dragging{opacity:.35;}
+.card.drop-before::before,.card.drop-after::after{content:"";position:absolute;top:4px;bottom:4px;width:5px;border-radius:3px;background:var(--accent);}
+.card.drop-before::before{left:-8px;}.card.drop-after::after{right:-8px;}
+.chk{position:absolute;top:4px;left:4px;z-index:30;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--panel-bg);border:1px solid var(--border);border-radius:8px;opacity:.95;}
+.chk input{width:22px;height:22px;margin:0;}
+.mnb{position:absolute;top:4px;right:4px;z-index:30;width:34px;height:34px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--panel-bg);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:1.2rem;opacity:.95;}
+.card.mv{touch-action:none;cursor:grab;}
+.card .mnb{display:none;}.card.mv .mnb{display:flex;}   /* ⋮は、ちょうど1つ選んでいる束にだけ出る */
+.stackwrap{padding:0 calc(var(--gap) * 5);display:flex;justify-content:center;}
+.stack{position:relative;width:var(--tw);}
+.stack canvas{display:block;width:100%;height:auto;position:relative;z-index:10;background:#fff;border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.layer{position:absolute;inset:0;background:var(--sheet);border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,.18);}
+.nav{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;font-size:.78rem;color:var(--muted);}
+.nav button{min-height:34px;min-width:34px;padding:2px 8px;font-size:1rem;}
+.nav .pg{min-width:48px;}
+.nm{margin-top:4px;font-size:.78rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px;}
+.ghost{position:fixed;z-index:3000;pointer-events:none;opacity:.85;box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:8px;overflow:hidden;background:#fff;}
+/* 画面(フォーム)のモーダル */
+.modal{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;}
+.panel{background:var(--panel-bg);border:1px solid var(--border);border-radius:12px;width:min(440px,100%);max-height:100%;overflow:auto;padding:14px 16px 16px;box-shadow:0 10px 40px rgba(0,0,0,.4);}
+.panel .formhead{padding:0 0 8px;}
+.panel .info{color:var(--muted);font-size:.82rem;margin:0 0 10px;word-break:break-all;}
+.menubtns{display:flex;flex-direction:column;gap:8px;}
+.menubtns button{justify-content:flex-start;text-align:left;}
+.menubtns small{display:block;font-weight:400;opacity:.85;font-size:.74rem;}
+#formHost{background:var(--bg);padding:0;align-items:stretch;flex-direction:column;z-index:2500;}
+#formHost .formhead{padding:8px 12px;border-bottom:1px solid var(--border);background:var(--panel-bg);}
+#formFrame{flex:1;width:100%;border:0;background:var(--bg);}
+/* スマホの画面: 上のメニューを小さくして、束・ページを広く見せる(フォームの名前と版は、フォームの中の状況の行に出る) */
+@media (max-width:700px),(max-height:480px) and (pointer:coarse){
+#app .formhead{padding:4px 12px 0;}#app .formhead h1{font-size:1rem;}
+.menubar{padding:2px 6px;gap:0;}.menubar .mtop{padding:4px 7px;font-size:.88rem;}
+.menubar .selbtns{order:9;flex:1 0 100%;display:flex;justify-content:space-between;}.menubar .selbtns .mtop{font-size:.8rem;padding:4px 5px;}
+#formHost{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--panel-bg);}
+#formHost .formhead{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="splash" title="タップで進む"><div class="sp-box"><div class="sp-icon">📄</div><div class="sp-name">PDFスタジオ<span class="ver" id="spVer">2.0</span></div><div class="sp-sub">PDF編集ソフト</div></div></div>
+
+<div id="app">
+  <div class="formhead"><h1 id="fnDesk">製本デスク</h1><span class="ver" id="verDesk">2.0</span><a class="back-link" href="../../">← ハブに戻る</a></div>
+  <div class="menubar" id="menubar">
+    <div class="mg"><button class="mtop" data-d="mdFile">ファイル</button><div class="mdrop hidden" id="mdFile">
+      <button id="bNew">新規作成(白紙)</button><button id="bAdd">PDFを開く</button><button id="bClose" disabled title="選んでいる束を閉じる(変更があれば、保存するか確認します。元のファイルは消えません)">閉じる</button><button id="bSave" disabled title="読み込んだ元のファイルがあれば、そこに上書きして保存します。なければ、保存先を選んで保存します(Ctrl+S)">保存 (Ctrl+S)</button><button id="bSaveAs" disabled title="保存先と名前を選んで、PDFファイルとして保存します(Ctrl+Shift+S)">名前を付けて保存 (Ctrl+Shift+S)</button><button id="bPrint" disabled title="選んでいる束を、印刷">印刷</button><button id="bUndo" disabled>元に戻す</button><input id="fAdd" type="file" accept="application/pdf,.pdf" multiple class="hidden">
+    </div></div>
+    <div class="mg"><button class="mtop" data-d="mdEdit">編集</button><div class="mdrop hidden" id="mdEdit">
+      <button id="bRotCur" disabled title="選んでいる束の、いま表示しているページを、右に90度">回転</button><button id="bPgPrev" disabled title="表示しているページを、束の中で1つ前へ">前に移動</button><button id="bPgNext" disabled title="表示しているページを、束の中で1つ後ろへ">後に移動</button><button id="bPgOut" disabled title="表示しているページだけを、別の束として外に出す">切り離し</button><button id="bPrintPg" disabled title="表示しているページだけを、印刷">このページを印刷</button>
+    </div></div>
+    <div class="mg"><button class="mtop" id="bSaveTop" title="ファイルに保存します(Ctrl+S)。変更があると青くなります">保存</button></div>
+    <div class="mg"><button class="mtop" id="bHelp">ヘルプ</button></div>
+    <div class="mg selbtns"><button class="mtop" id="bAll">全選択</button><button class="mtop" id="bNone">全解除</button><button class="mtop" id="bRotAll" disabled title="選んでいる束の全ページを、右に90度">回転</button><button class="mtop" id="bBurst" disabled title="選んでいる束を、1ページずつのPDFにする">全部バラす</button><button class="mtop" id="bSplit" disabled title="表示しているページの前で、束を2つに分ける">分割</button><button class="mtop" id="bMerge" disabled title="選んでいる束を、1つにまとめる">結合</button></div>
+    <label class="msz">大きさ <input id="rSize" type="range" min="40" max="800" step="10" value="170"></label>
+  </div>
+  <div id="deskWrap"><div id="desk"></div><div id="empty">PDFを開くと、ここに「束」として並びます。<br>複数ページのPDFは、重なった束で表示され、下の「＜ ＞」でページをめくれます。<br>束を1つだけ選ぶと、右上に「⋮」が出て、機能メニューが開きます(マウスはダブルクリックでも)。</div></div>
+  <div id="status"></div>
+</div>
+
+<div id="dropHint" class="hidden"><div>ここにPDFをドロップして開く</div></div>
+
+<div id="deskHelp" class="modal hidden"><div class="panel">
+  <div class="formhead"><h1>ヘルプ</h1></div>
+  <div style="font-size:.9rem;line-height:1.7;max-height:70vh;overflow:auto">
+  <p><b>束</b>: 開いたPDF1つが1つの束です。複数ページの束は重なって見え、下の「＜ ＞」でページをめくれます。ドラッグで並べ替えられます。</p>
+  <p><b>ファイル</b>: 新規作成(白紙)/ PDFを開く / 閉じる / 保存(読み込んだ元のファイルがあれば上書き、なければ保存先を選ぶ)/ 名前を付けて保存 / 印刷 / 元に戻す</p>
+  <p><b>編集</b>(選んだ束の、表示しているページ): 回転 / 前に移動 / 後に移動 / 切り離し(別の束として外に出す)/ このページを印刷</p>
+  <p><b>メニューの右の束の操作</b>(いつでも見えます): 全選択 / 全解除 / 回転(束の全ページ)/ 全部バラす / 分割(表示ページの前で2つに)/ 結合(選んだ束を1つに)</p>
+  <p>束を1つだけ選ぶと右上に「⋮」が出ます。そこから「ページ編集」「整形」「罫線編集」を開けます。</p>
+  </div>
+  <div style="margin-top:10px;text-align:right"><button class="sub" id="deskHelpClose">閉じる</button></div>
+</div></div>
+
+<div id="menu" class="modal hidden"><div class="panel">
+  <div class="formhead"><button class="sub" id="menuBack">← 戻る</button><h1>機能メニュー</h1><span class="ver" id="verMenu">2.01</span></div>
+  <p class="info" id="menuInfo"></p>
+  <div class="menubtns" id="menuBtns"></div>
+  <div style="margin-top:10px;text-align:right"><button class="sub" id="menuClose">← 戻る</button></div>
+</div></div>
+
+<div id="formHost" class="modal hidden">
+  <div class="formhead"><h1 id="formName"></h1><span class="ver" id="formVer"></span><button class="sub" id="formClose" style="display:none">✕ 閉じる(保存しない)</button>   <!-- 見出しの「戻る」と同じ役目なので、画面には出さない(中身は、内部の呼び出し用に残す) --></div>
+  <iframe id="formFrame" title="フォーム"></iframe>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+// 必要な部品(PDFを扱うライブラリ)をCDNから読み込めなかったとき: 何も出ずに止まらず、理由と再読み込みのボタンを出す
+(function(){const miss=[];if(typeof PDFLib==="undefined")miss.push("pdf-lib");if(typeof pdfjsLib==="undefined")miss.push("pdf.js");if(!miss.length)return;window.__libMissing=miss;
+  function show(){if(document.getElementById("libFail"))return;const d=document.createElement("div");d.id="libFail";d.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:sans-serif";
+    d.innerHTML='<div style="background:#fff;color:#111;border-radius:12px;padding:18px;max-width:440px;width:100%;line-height:1.7"><p style="margin:0 0 8px;font-weight:700">必要な部品を、読み込めませんでした</p><p style="margin:0 0 12px;font-size:.92rem">('+miss.join("・")+')インターネットの接続を確かめてから、「再読み込み」を押してください。直らないときは、少し待ってから、もう一度お試しください。</p><button id="libRetry" style="min-height:46px;width:100%;font-size:1rem;cursor:pointer">再読み込み</button></div>';
+    (document.body||document.documentElement).appendChild(d);d.querySelector("#libRetry").onclick=function(){location.reload();};}
+  if(document.body)show();else document.addEventListener("DOMContentLoaded",show);})();
+</script>
+<script>
+"use strict";
+// ===== 画面(フォーム)の名前とバージョン。変えたフォームだけ、バージョンを0.01上げる =====
+const FORMS={
+  splash:{name:"PDFスタジオ",ver:"2.08"},
+  desk:{name:"製本デスク",ver:"2.33"},
+  menu:{name:"機能メニュー",ver:"2.03"},
+  edit:{name:"ページ編集",ver:"3.22",src:"forms/editor.html?form=edit"},
+  shape:{name:"整形",ver:"1.21",src:"forms/editor.html?form=shape"},
+  rule:{name:"罫線編集",ver:"1.39",src:"forms/editor.html?form=rule"}
+};
+const $=id=>document.getElementById(id);
+const {PDFDocument}=PDFLib;
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+/* 日本語PDF(フォントを埋め込まない・CMapで文字を指定する形式。e-Taxなど)の文字を出すのに必要 */
+const PDFJS_OPT={cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true,standardFontDataUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/"};
+$("spVer").textContent=FORMS.splash.ver;$("fnDesk").textContent=FORMS.desk.name;$("verDesk").textContent=FORMS.desk.ver;$("verMenu").textContent=FORMS.menu.ver;
+const MAXL=5;   // 束の重なり表示の最大枚数(左右それぞれ)
+
+// ===== 起動画面(約1.5秒) =====
+{let done=false;const out=()=>{if(done)return;done=true;$("splash").classList.add("out");setTimeout(()=>$("splash").remove(),400);};
+ setTimeout(out,1500);$("splash").addEventListener("pointerdown",out);}
+
+// ===== 状態 =====
+let bundles=[];          // 表示順。{id,name,bytes,n,cur,sel,doc,card,key}
+let undoStack=[];
+let nextId=1;
+const status=m=>{$("status").textContent=m||"";};
+const baseName=n=>n.replace(/\.pdf$/i,"");
+
+// ===== データはこのページを開いている間だけ(ブラウザには残さない。次に開くときは空の状態) =====
+function persist(){}
+try{indexedDB.deleteDatabase("pdf-studio");}catch{}   // 以前のバージョンがブラウザに残したデータを消す
+// 最初は、左上の束が選択されている(1つだけ選んでいるときは、その束をつかんで動かせる)
+function defaultSel(){if(bundles.length&&!bundles.some(b=>b.sel))bundles[0].sel=true;}
+function mk(name,bytes,n,cur,id,handle,dirty){return{id:id||nextId++,name,bytes,n,cur:Math.max(0,Math.min(n-1,cur||0)),sel:false,doc:null,card:null,key:"",handle:handle||null,dirty:!!dirty};}   // handle=読み込んだ元のファイル(上書き保存用) dirty=変更フラグ
+
+// ===== 元に戻す =====
+function snap(){undoStack.push(bundles.map(b=>({id:b.id,name:b.name,bytes:b.bytes,n:b.n,cur:b.cur,handle:b.handle,dirty:b.dirty,sel:b.sel})));if(undoStack.length>30)undoStack.shift();$("bUndo").disabled=false;}
+function undo(){const s=undoStack.pop();if(!s)return;bundles.forEach(b=>{if(b.doc){try{b.doc.destroy();}catch{}}if(b.card){io.unobserve(b.card);b.card.remove();}});   // 古い束の表示(カード)も外す(外さないと、同じ束が二重に並んで、サムネイルが出ない・ずれる)
+  bundles=s.map(r=>{const b=mk(r.name,r.bytes,r.n,r.cur,r.id,r.handle,r.dirty);b.sel=!!r.sel;return b;});$("bUndo").disabled=!undoStack.length;render();persist();status("元に戻しました。");}
+
+// ===== PDFの読み込み =====
+// 画像にしたページに、元のPDFの文字データを「見えない文字」として入れ直す(ページ編集で文字の部品として扱え、OCRしなくてよくなる)
+const TXT_FONT_URL="https://cdn.jsdelivr.net/npm/@expo-google-fonts/m-plus-1p@0.4.2/400Regular/MPLUS1p_400Regular.ttf";
+function loadFontkit(){
+  if(window.fontkit)return Promise.resolve();
+  return new Promise((ok,ng)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js";s.onload=ok;s.onerror=()=>ng(new Error("fontkit"));document.head.appendChild(s);});
+}
+// 鍵つきPDFの取り込み方を選ぶダイアログ。"edit"=鍵を外して元のPDFのまま編集できるようにする / "image"=画像として取り込む(元の文章は変わらない) / "cancel"
+function askLocked(name){return new Promise(res=>{
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;";
+  o.innerHTML=`<div style="background:var(--panel-bg,#fff);color:var(--text,#000);border-radius:12px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)">
+   <p class="lk-name" style="margin:0 0 10px;font-weight:700"></p>
+   <p style="margin:0 0 10px;font-size:.92rem">このPDFには鍵が掛かっています。鍵つきの文書なので、取り扱いに注意してください。</p>
+   <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 14px;font-size:.95rem"><input type="checkbox" id="lkChk" style="width:22px;height:22px;flex:none"><span><b>鍵を外して編集できるようにする</b><br><span style="font-size:.82rem;opacity:.8">文字・フォントは元のまま。保存したファイルには鍵が掛かりません。<br>チェックなし: 画像として取り込みます(文字は編集できません)。</span></span></label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"></div></div>`;
+  o.querySelector(".lk-name").textContent="「"+name+"」";
+  const box=o.querySelector("div div:last-child"),chk=o.querySelector("#lkChk"),done=v=>{o.remove();res(v);};
+  [["取り込む",()=>done(chk.checked?"edit":"image")],["やめる",()=>done("cancel")]].forEach(([t,f],i)=>{const x=document.createElement("button");x.textContent=t;x.style.minHeight="44px";if(i)x.className="sub";x.onclick=f;box.appendChild(x);});
+  document.body.appendChild(o);addFit(o);});}
+// 鍵を外す(qpdf を WebAssembly にしたもの。Apache-2.0)。閲覧ソフトと同じく、空のパスワードで開けるものは、そのまま外せる。パスワードが要るものは、聞く
+const QPDF_BASE="https://cdn.jsdelivr.net/npm/@neslinesli93/qpdf-wasm@0.3.0/dist/";let qpdfP=null;
+function loadQpdf(){
+  if(qpdfP)return qpdfP;
+  qpdfP=new Promise((ok,ng)=>{const s=document.createElement("script");s.src=QPDF_BASE+"qpdf.js";
+    s.onload=()=>{const M=window.Module;try{delete window.Module;}catch{window.Module=undefined;}typeof M==="function"?ok(M):ng(new Error("qpdf"));};
+    s.onerror=()=>{qpdfP=null;ng(new Error("qpdf"));};document.head.appendChild(s);});
+  return qpdfP;
+}
+async function qpdfDecrypt(bytes,password){
+  const M=await loadQpdf(),log=[],q=await M({locateFile:()=>QPDF_BASE+"qpdf.wasm",noInitialRun:true,print:t=>log.push(t),printErr:t=>log.push(t)});
+  q.FS.writeFile("/in.pdf",bytes);
+  const args=["--decrypt"];if(password)args.push("--password="+password);args.push("/in.pdf","/out.pdf");
+  let rc=0;try{rc=q.callMain(args);}catch(e){rc=typeof e==="number"?e:(e&&e.status!=null?e.status:2);}
+  let out=null;try{out=q.FS.readFile("/out.pdf");}catch{}
+  return{rc,out,needPw:!out&&(rc===2||/password/i.test(log.join("\n")))};   // パスワードが違うときは、メッセージが出ないので、終了コード2も「パスワードが要る」と見なす
+}
+async function decryptWithPrompt(bytes,name){
+  let pw="";
+  for(let k=0;k<4;k++){
+    const r=await qpdfDecrypt(bytes,pw);
+    if(r.out)return new Uint8Array(r.out);
+    if(!r.needPw)return null;
+    const t=prompt(k?`「${name}」のパスワードが違います。もう一度入力してください`:`「${name}」はパスワードで保護されています。パスワードを入力してください`);
+    if(t===null)throw new Error("取り込みをやめました");pw=t;
+  }
+  return null;
+}
+// fontkit 1.1.1 の切り出しの不具合の修正(字形の位置を、いつも長い形式で書く)。詳しくは forms/editor.html の fixFontkitSubset
+function fixFontkitSubset(font){const sub=font&&font.embedder&&font.embedder.subset,P=sub&&Object.getPrototypeOf(sub);if(!P||P.__longLoca||typeof P._addGlyph!=="function")return;const orig=P._addGlyph;
+  P._addGlyph=function(gid){const r=orig.call(this,gid);this.loca.version=1;return r;};P.__longLoca=true;}
+async function addInvisibleText(out,pages,textRuns,name){
+  const total=textRuns.reduce((a,r)=>a+r.length,0);if(!total)return 0;
+  status(`「${name}」の文字データ(${total}個)を残しています…`);
+  await loadFontkit();out.registerFontkit(window.fontkit);
+  const fb=await (await fetch(TXT_FONT_URL)).arrayBuffer(),font=await out.embedFont(fb,{subset:true});fixFontkitSubset(font);
+  const L=PDFLib;let done=0;
+  pages.forEach((pg,i)=>{
+    pg.setFont(font);const key=pg.fontKey;
+    for(const r of textRuns[i]){
+      try{
+        const nat=font.widthOfTextAtSize(r.str,r.size),nch=Array.from(r.str).length,tc=nch>0?(r.w-nat)/nch:0;   // 元の幅に合わせる(字間で調整)
+        pg.pushOperators(L.pushGraphicsState(),L.beginText(),L.setTextRenderingMode(L.TextRenderingMode.Invisible),L.setFontAndSize(key,r.size),L.setCharacterSpacing(tc),L.setTextMatrix(1,0,0,1,r.x,r.y),L.showText(font.encodeText(r.str)),L.endText(),L.popGraphicsState());
+        done++;
+      }catch(e){}
+    }
+  });
+  return done;
+}
+// 暗号化されたPDFなど、PDFを編集する部品では開けないものを、各ページの画像にして、新しいPDFにする
+async function rasterize(bytes,name,keepText){
+  const task=pdfjsLib.getDocument({data:bytes.slice(),...PDFJS_OPT});
+  task.onPassword=(update,reason)=>{   // 開くのにパスワードが必要なPDF
+    const pw=prompt(reason===pdfjsLib.PasswordResponses.INCORRECT_PASSWORD?`「${name}」のパスワードが違います。もう一度入力してください`:`「${name}」はパスワードで保護されています。パスワードを入力してください`);
+    if(pw===null){task.destroy();return;}update(pw);};
+  let doc;try{doc=await task.promise;}catch(e){throw new Error(e&&e.name==="PasswordException"?"パスワードが分からないため、開けません":"このPDFは開けません");}
+  const out=await PDFDocument.create(),MAXPX=2400,pagesOut=[],textRuns=[];
+  for(let i=1;i<=doc.numPages;i++){
+    status(`「${name}」を画像にして読み込み中… ${i} / ${doc.numPages}`);
+    const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),sc=Math.min(2,MAXPX/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:sc});
+    const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+    const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
+    await pg.render({canvasContext:cx,viewport:vp}).promise;
+    const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",0.88)),img=await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+    const po=out.addPage([v1.width,v1.height]);po.drawImage(img,{x:0,y:0,width:v1.width,height:v1.height});pagesOut.push(po);
+    // 鍵が掛かっていても、PDFの文字データ(フォントの文字)は読める。位置・大きさ・幅を控えて、あとで「見えない文字」として入れる
+    const rs=[];try{const tc=await pg.getTextContent();
+      for(const it of tc.items){if(!it.str||!it.str.trim())continue;
+        const tx=pdfjsLib.Util.transform(v1.transform,it.transform),size=Math.hypot(tx[2],tx[3]);
+        if(!size||Math.abs(tx[1])>size*0.02||tx[0]<0)continue;   // 横書きのみ(ページ編集と同じ)
+        rs.push({str:it.str,x:tx[4],y:v1.height-tx[5],size,w:it.width*v1.scale});}}catch{}
+    textRuns.push(rs);
+    cv.width=cv.height=0;pg.cleanup();
+  }
+  const n=doc.numPages;try{doc.destroy();}catch{}
+  let nText=0;
+  if(keepText){try{nText=await addInvisibleText(out,pagesOut,textRuns,name);}catch(e){console.warn("文字データを残せませんでした",e);}}
+  return{bytes:new Uint8Array(await out.save()),n,nText};
+}
+async function addFiles(files){
+  let added=0,lastNote="";
+  const list=files.filter(it=>{const f=it.f||it;return /\.pdf$/i.test(f.name)||f.type==="application/pdf";});
+  // 読み込みと、ページ数の確認(軽いpdf.js)は、数個ずつ先回りして並行で進める(多数のファイルで、1つずつ待つと遅い)。この文書はサムネイルにも使い回す
+  const fails=[];   // 開けなかったファイルと、その理由(最後にまとめて、目立つ画面で知らせる)
+  const prep=[],prepOne=async it=>{const f=it.f||it,bytes=new Uint8Array(await f.arrayBuffer());let pre=null,n=0,err=null;
+    try{pre=await pdfjsLib.getDocument({data:bytes.slice(0),...PDFJS_OPT}).promise;n=pre.numPages;}catch(e){err=e;if(pre){try{pre.destroy();}catch{}}pre=null;}
+    return{bytes,pre,n,err};};
+  const BIG=30*1048576,AHEAD_N=i=>list.slice(i,i+4).some(x=>((x.f||x).size||0)>BIG)?1:4;   // 大きいファイルがあるときは、先回りをやめて1つずつ(メモリを使いすぎて、まとめて失敗するのを避ける)
+  const kick=i=>{for(let k=i;k<Math.min(list.length,i+AHEAD_N(i));k++)if(!prep[k])prep[k]=prepOne(list[k]).catch(e=>({fail:e}));};
+  for(let i=0;i<list.length;i++){
+    const it=list[i],f=it.f||it,fh=it.h||null;
+    kick(i);const r0=await prep[i];prep[i]=null;
+    if(!r0||r0.fail){fails.push({name:f.name,why:failWhy(r0&&r0.fail,f)});continue;}
+    let bytes=r0.bytes;
+    try{
+      let n=r0.n,note="",pre=r0.pre;
+      try{
+        if(!pre||hasEncrypt(bytes))n=(await PDFDocument.load(bytes,{ignoreEncryption:false})).getPageCount();   // pdf.jsで開けないとき・鍵(暗号化)の印があるときだけ、pdf-libで確かめる(鍵付きは、編集用に開けない)
+      }
+      catch(e){   // 鍵(暗号化)などで、そのままでは編集用に開けないPDF
+        const locked=(r0.err&&r0.err.name==="PasswordException")||/encrypt|password/i.test((e&&e.message)||"");
+        if(!locked){fails.push({name:f.name,why:failWhy(e,f)});continue;}   // 鍵ではない(こわれている・重すぎる)ときは、鍵の質問ではなく、理由を知らせる
+        const ch=await askLocked(f.name);
+        if(ch==="cancel")throw new Error("取り込みをやめました");
+        let ok=false;
+        if(ch==="edit"){
+          try{status(`「${f.name}」の鍵を外しています…`);const d=await decryptWithPrompt(bytes,f.name);
+            if(d){n=(await PDFDocument.load(d)).getPageCount();bytes=d;ok=true;note="(鍵を外した状態で読み込みました。文字・フォントは元のままです。保存したファイルには鍵が掛かりません)";}}
+          catch(e2){if(e2&&e2.message==="取り込みをやめました")throw e2;console.warn("鍵を外せませんでした",e2);}
+        }
+        if(!ok){   // 画像として取り込む(鍵を外せなかったときも)。「編集できるように」を選んだときは、文字データを見えない文字として残す
+          status(`「${f.name}」を画像にして読み込みます…`);
+          const r=await rasterize(bytes,f.name,ch==="edit");bytes=r.bytes;n=r.n;
+          note=ch==="edit"?(r.nText?`(鍵を外せなかったため、各ページを画像にして読み込みました。PDFの文字データ${r.nText}個は、見えない文字として残してあります)`:"(鍵を外せなかったため、各ページを画像にして読み込みました。文字は画像になっています)"):"(画像として取り込みました。元の文章は変わりません)";
+        }
+      }
+      if(!added)snap();const nb0=mk(f.name,bytes,n,0,null,note?null:fh,!!note);if(pre&&!note)nb0.doc=pre;else if(pre){try{pre.destroy();}catch{}}bundles.push(nb0);added++;if(note){status(`「${f.name}」${note}`);lastNote=note;}
+    }catch(e){if(e&&e.message==="取り込みをやめました")status(`「${f.name}」の取り込みをやめました。`);else fails.push({name:f.name,why:failWhy(e,f)});}
+  }
+  if(added){defaultSel();render();persist();if(!lastNote)status(`${added}個のPDFを開きました。`);}
+  if(fails.length)showLoadFails(fails,added);
+}
+// iPhone・iPad の印刷: 「共有して印刷する」(共有メニューの「プリント」)か、「PDFを開く」(開いた画面の共有ボタンから「プリント」)
+function showIosPrint(bytes,name,url){
+  const o=document.createElement("div");o.id="iosPrint";o.style.cssText="position:fixed;inset:0;z-index:3500;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;";
+  const box=document.createElement("div");box.style.cssText="background:var(--panel-bg,#fff);color:var(--text,#000);border-radius:12px;padding:18px;max-width:440px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4);line-height:1.7";
+  box.innerHTML=`<p style="margin:0 0 8px;font-weight:600">印刷用のPDFを作りました</p><p style="margin:0 0 12px;font-size:.9rem">iPhone・iPad では、このアプリからプリンターの画面を直接開けません。次のどちらかで印刷します。</p>
+  <p style="margin:0 0 4px;font-size:.9rem"><b>① 共有して印刷する(おすすめ)</b><br>下のボタンを押し、出てくるメニューで「プリント」を選びます。</p>
+  <p style="margin:0 0 12px;font-size:.9rem"><b>② PDFを開く</b><br>開いた画面の下の共有ボタン(□から上向きの矢印)を押し、「プリント」を選びます。</p><div id="iosBtns" style="display:flex;flex-direction:column;gap:8px"></div>`;
+  const bt=(t,fn,cls)=>{const b=document.createElement("button");b.textContent=t;b.style.minHeight="46px";if(cls)b.className=cls;b.onclick=fn;box.querySelector("#iosBtns").appendChild(b);return b;};
+  const file=()=>new File([bytes],/\.pdf$/i.test(name)?name:name+".pdf",{type:"application/pdf"});
+  bt("共有して印刷する",async()=>{
+    try{const f=file();if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});}
+      else{window.open(url,"_blank");}}   // 共有に対応していないときは、PDFを開く
+    catch(e){if(e&&e.name==="AbortError")return;window.open(url,"_blank");}});
+  bt("PDFを開く",()=>{window.open(url,"_blank");},"sub-btn");
+  bt("閉じる",()=>{o.remove();setTimeout(()=>{try{URL.revokeObjectURL(url);}catch{}},60000);},"sub-btn");
+  o.appendChild(box);document.body.appendChild(o);
+}
+function hasEncrypt(b){   // 「/Encrypt」の印があるか(鍵付きPDFは、辞書にこの名前が入る)。全体を読み込まずに、バイト列を走査するだけ
+  const t=[47,69,110,99,114,121,112,116],n=b.length-t.length;   // "/Encrypt"
+  for(let i=0;i<=n;i++){if(b[i]===47&&b[i+1]===69){let k=2;while(k<8&&b[i+k]===t[k])k++;if(k===8)return true;}}return false;}
+function failWhy(e,f){   // 開けなかった理由を、わかりやすい言葉にする
+  const m=String((e&&e.message)||e||""),mb=Math.round(((f&&f.size)||0)/1048576);
+  if(e&&(e.name==="RangeError"||/memory|allocation|array buffer|quota/i.test(m)))return`ブラウザのメモリが足りず、読み込めませんでした${mb?`(${mb}MB)`:""}。`;
+  if(/invalid pdf|missing pdf|not a pdf|no pdf header|format error|failed to parse|unexpected/i.test(m))return"PDFとして読めませんでした(ファイルがこわれているか、PDFではありません)。";
+  if(/NotReadable|NotFound|permission/i.test(m)||(e&&/NotReadable|NotFound/.test(e.name||"")))return"ファイルを読み取れませんでした(別のアプリで開いている・移動された・権限がない、など)。";
+  return`読み込みに失敗しました${mb?`(${mb}MB)`:""}${m?`: ${m.slice(0,80)}`:""}`;
+}
+function showLoadFails(fails,added){   // 開けなかったファイルを、目立つ画面で知らせる(下のひとこと欄だけだと見落とすため)
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;";
+  const box=document.createElement("div");box.style.cssText="background:var(--panel-bg,#fff);color:var(--text,#000);border-radius:12px;padding:18px;max-width:480px;width:100%;max-height:80vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+  const h=document.createElement("p");h.style.cssText="margin:0 0 10px;font-weight:600";h.textContent=`${fails.length}個のファイルを開けませんでした${added?`(${added}個は開けました)`:""}`;box.appendChild(h);
+  const ul=document.createElement("ul");ul.style.cssText="margin:0 0 12px;padding-left:1.2em;font-size:.9rem;line-height:1.6";
+  fails.forEach(x=>{const li=document.createElement("li");const b=document.createElement("b");b.textContent=`「${x.name}」`;li.appendChild(b);li.appendChild(document.createTextNode(" "+x.why));ul.appendChild(li);});box.appendChild(ul);
+  const tip=document.createElement("p");tip.style.cssText="margin:0 0 14px;font-size:.85rem;opacity:.85;line-height:1.6";
+  tip.textContent="対処: ①一度に開くファイルを減らして、数個ずつ開く ②ほかのタブやアプリを閉じてから、もう一度開く ③とても大きいファイルは、別のソフトでページを分けてから開く(元のファイルは何も変わっていません)。";box.appendChild(tip);
+  const ok=document.createElement("button");ok.textContent="閉じる";ok.style.minHeight="44px";ok.onclick=()=>o.remove();box.appendChild(ok);
+  o.appendChild(box);document.body.appendChild(o);status(`${fails.length}個のファイルを開けませんでした。`);
+}
+$("bNew").onclick=async()=>{   // 白紙のPDF(A4・1ページ)を、「新規作成ファイル」という名前の束として作る
+  const d=await PDFDocument.create();d.addPage([595.28,841.89]);const bytes=new Uint8Array(await d.save());
+  let name="新規作成ファイル.pdf",k=2;while(bundles.some(b=>b.name===name))name=`新規作成ファイル(${k++}).pdf`;
+  snap();bundles.forEach(b=>{b.sel=false;});bundles.push(mk(name,bytes,1,0,null,null,true));bundles[bundles.length-1].sel=true;render();persist();status(`「${name}」を作りました。`);};
+$("bAdd").onclick=async()=>{
+  if(window.showOpenFilePicker){   // 元のファイルを覚えて、あとで上書き保存できるようにする
+    try{const hs=await showOpenFilePicker({multiple:true,types:[{description:"PDFファイル",accept:{"application/pdf":[".pdf"]}}]});await addFiles(await Promise.all(hs.map(async h=>({f:await h.getFile(),h}))));}
+    catch(e){if(!e||e.name!=="AbortError")$("fAdd").click();}
+    return;}
+  $("fAdd").click();};
+$("fAdd").onchange=async e=>{await addFiles([...e.target.files]);e.target.value="";};
+// PDFのドラッグ&ドロップ: 画面のどこに落としても、束として開く(落とした所が見出しや余白でも、ブラウザがPDFを開いて、この画面が置き換わらないように)。ドラッグ中は、「ここにドロップ」の表示を出す
+{const hasFiles=e=>!!(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files")),hint=$("dropHint");let depth=0;
+ const show=on=>hint.classList.toggle("hidden",!on);
+ document.addEventListener("dragenter",e=>{if(!hasFiles(e))return;e.preventDefault();depth++;if(!formOpen())show(true);});
+ document.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect=formOpen()?"none":"copy";});
+ document.addEventListener("dragleave",e=>{if(!hasFiles(e))return;depth=Math.max(0,depth-1);if(!depth||!e.relatedTarget)show(false);});
+ document.addEventListener("drop",async e=>{
+   if(!hasFiles(e))return;e.preventDefault();depth=0;show(false);
+   if(formOpen()){status("編集の画面を閉じてから、PDFをドロップしてください。");return;}
+   // 落とした内容(files・items)は、イベントの処理が終わる(最初の await)と、空になる。先に全部、同期で取り出しておく
+   const fs=[...e.dataTransfer.files],its=[...e.dataTransfer.items||[]].filter(i=>i.kind==="file"),hp=its.map(i=>i.getAsFileSystemHandle?i.getAsFileSystemHandle().catch(()=>null):Promise.resolve(null));
+   const hs=await Promise.all(hp),   // 元のファイルを覚えて、あとで上書き保存できるようにする
+     pdfs=fs.map((f,k)=>({f,h:hs[k]&&hs[k].kind==="file"&&hs[k].name===f.name?hs[k]:null})).filter(x=>/\.pdf$/i.test(x.f.name)||x.f.type==="application/pdf");
+   if(!pdfs.length){status("PDFファイルをドロップしてください。");return;}
+   addFiles(pdfs);
+ });}
+
+// ===== サムネイル =====
+let tw=170;
+try{tw=Math.max(40,Math.min(800,+localStorage.getItem("pdfStudioTw")||170));}catch{}
+function applySize(){document.documentElement.style.setProperty("--tw",tw+"px");$("rSize").value=tw;}
+function setTw(v){tw=Math.max(40,Math.min(800,Math.round(v)));applySize();try{localStorage.setItem("pdfStudioTw",tw);}catch{}clearTimeout(applySize.t);applySize.t=setTimeout(()=>bundles.forEach(b=>thumb(b)),180);}
+$("rSize").oninput=()=>setTw(+$("rSize").value);
+// 束の一覧だけの拡大・縮小(ブラウザの拡大にしない): Ctrl+ホイール(トラックパッドのピンチも)/ 2本指のピンチ。サムネイルの大きさ(見出しの「大きさ」)が変わる
+{const w=$("deskWrap");w.style.touchAction="pan-x pan-y";   // この一覧の上では、ブラウザの拡大は止めて、下の処理で束の大きさを変える
+ w.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();setTw(tw*Math.exp(-e.deltaY*0.0015));},{passive:false});
+ let p0=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ w.addEventListener("touchstart",e=>{p0=e.touches.length===2?{d:dist(e.touches)||1,z:tw}:null;},{passive:true});
+ w.addEventListener("touchmove",e=>{if(!p0||e.touches.length!==2)return;e.preventDefault();setTw(p0.z*dist(e.touches)/p0.d);},{passive:false});
+ w.addEventListener("touchend",e=>{if(e.touches.length<2)p0=null;},{passive:true});}
+applySize();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const b=bundles.find(x=>x.card===e.target);if(b)thumb(b);}}),{root:null,rootMargin:"300px"});
+let rq=Promise.resolve();
+function nearView(el){const r=el.getBoundingClientRect(),h=window.innerHeight||800;return r.bottom>-300&&r.top<h+300;}   // 画面の近くにあるカードだけ描く
+function thumb(b){
+  if(!b.card)return;const key=b.cur+"|"+tw+"|"+(b.ver||0);if(b.key===key)return;
+  rq=rq.then(async()=>{
+    if(!b.card||b.key===key||!nearView(b.card))return;   // 遠いカードは、近づいたとき(IntersectionObserver)に描く
+    try{
+      if(!b.doc)b.doc=await pdfjsLib.getDocument({data:b.bytes.slice(0),...PDFJS_OPT}).promise;
+      const pg=await b.doc.getPage(b.cur+1),dpr=Math.min(2,window.devicePixelRatio||1),v0=pg.getViewport({scale:1}),sc=tw*dpr/v0.width,vp=pg.getViewport({scale:sc});
+      const cv=b.card.querySelector("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+      const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:cx,viewport:vp}).promise;b.key=key;
+    }catch(e){console.warn(e);}
+  });
+}
+
+// ===== 画面の描画 =====
+function selCount(){return bundles.filter(b=>b.sel).length;}
+function refreshBar(){const c=selCount();bundles.forEach(b=>{if(b.card)b.card.classList.toggle("mv",b.sel&&c===1);});$("bMerge").disabled=c<2;$("bRotAll").disabled=$("bRotCur").disabled=$("bSave").disabled=$("bSaveAs").disabled=!bundles.length;$("bSaveTop").classList.toggle("hot",bundles.some(b=>b.dirty));try{document.title=(bundles.some(b=>b.dirty)?"● ":"")+"PDFスタジオ";}catch{}$("bClose").disabled=!bundles.length;$("bPrint").disabled=$("bPrintPg").disabled=$("bPgPrev").disabled=$("bPgNext").disabled=c<1;$("bPgOut").disabled=$("bBurst").disabled=!bundles.some(b=>b.sel&&b.n>1);$("bSplit").disabled=!(c===1&&bundles.some(b=>b.sel&&b.n>1&&b.cur>=1));$("empty").classList.toggle("hidden",bundles.length>0);}
+function buildCard(b){
+  const el=document.createElement("div");el.className="card";el.dataset.id=b.id;
+  el.innerHTML=`<label class="chk" title="選択"><input type="checkbox"></label><button class="sub mnb" aria-label="機能メニュー" title="機能メニュー">⋮</button><div class="stackwrap"><div class="stack"><canvas width="10" height="14"></canvas></div></div><div class="nav"><button class="sub prev" aria-label="前ページ">＜</button><span class="pg"></span><button class="sub next" aria-label="次ページ">＞</button></div><div class="nm"></div>`;
+  el.querySelector("input").addEventListener("change",e=>{b.sel=e.target.checked;el.classList.toggle("sel",b.sel);refreshBar();});
+  el.querySelector(".prev").addEventListener("click",e=>{e.stopPropagation();flip(b,-1);});
+  el.querySelector(".next").addEventListener("click",e=>{e.stopPropagation();flip(b,1);});
+  el.querySelector(".mnb").addEventListener("click",e=>{e.stopPropagation();openMenu(b);});
+  attachDrag(el,b);
+  b.card=el;io.observe(el);return el;
+}
+function paintCard(b){
+  const el=b.card,n=b.n;
+  el.classList.toggle("sel",b.sel);el.querySelector("input").checked=b.sel;
+  el.querySelector(".nm").textContent=(b.dirty?"● ":"")+b.name;el.querySelector(".nm").title=b.name+(b.dirty?"(変更あり・未保存)":"");
+  const st=el.querySelector(".stack");st.querySelectorAll(".layer").forEach(x=>x.remove());
+  const nav=el.querySelector(".nav");nav.classList.toggle("hidden",n<=1);
+  if(n>1){
+    const L=Math.min(MAXL,n-1-b.cur),R=Math.min(MAXL,b.cur),cv=st.querySelector("canvas");
+    for(let k=L;k>=1;k--){const d=document.createElement("div");d.className="layer";d.style.transform=`translateX(${-k*4}px)`;d.style.zIndex=String(5-k);st.insertBefore(d,cv);}
+    for(let k=R;k>=1;k--){const d=document.createElement("div");d.className="layer";d.style.transform=`translateX(${k*4}px)`;d.style.zIndex=String(5-k);st.insertBefore(d,cv);}
+    el.querySelector(".pg").textContent=`${b.cur+1} / ${n}`;
+    el.querySelector(".prev").disabled=b.cur<=0;el.querySelector(".next").disabled=b.cur>=n-1;
+  }
+  try{$("bSaveTop").classList.toggle("hot",bundles.some(x=>x.dirty));document.title=(bundles.some(x=>x.dirty)?"● ":"")+"PDFスタジオ";}catch{}   // 保存・変更のたびに、ツールバーの保存(青い表示)とタイトルの●も合わせる
+}
+function render(){
+  const desk=$("desk");
+  const keep=new Set(bundles.map(b=>b.id));
+  [...desk.children].forEach(c=>{if(!keep.has(+c.dataset.id)){io.unobserve(c);c.remove();}});
+  bundles.forEach((b,i)=>{
+    if(!b.card||!b.card.isConnected)buildCard(b);
+    paintCard(b);
+    const at=desk.children[i];if(at!==b.card)desk.insertBefore(b.card,at||null);
+    thumb(b);
+  });
+  refreshBar();
+}
+function flip(b,d){const c=Math.max(0,Math.min(b.n-1,b.cur+d));if(c===b.cur)return;b.cur=c;paintCard(b);thumb(b);refreshBar();persist();}
+
+// ===== 選択 =====
+$("bAll").onclick=()=>{bundles.forEach(b=>b.sel=true);render();};
+$("bNone").onclick=()=>{bundles.forEach(b=>b.sel=false);render();};
+
+// ===== ドラッグで並び替え(マウス: どの束でも / 指: ちょうど1つ選んでいる束の本体をつかむ) =====
+let drag=null,lastType="mouse";
+function attachDrag(el,b){
+  let st=null;
+  el.addEventListener("pointerdown",e=>{
+    lastType=e.pointerType;
+    if(e.button>0||e.target.closest(".chk,.nav,.mnb"))return;
+    // 指・ペン: ちょうど1つだけ選んでいる束だけ、本体をつかんで動かせる。マウス: どの束でも動かせる(近道)
+    if(e.pointerType!=="mouse"&&!(b.sel&&selCount()===1))return;
+    st={x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  el.addEventListener("pointermove",e=>{
+    if(!st||e.pointerId!==st.id)return;
+    const dx=e.clientX-st.x,dy=e.clientY-st.y,mv=Math.hypot(dx,dy);
+    if(!drag&&mv>6)startDrag(el,b,e);
+    if(drag&&drag.b===b)moveDrag(e);
+  });
+  const end=e=>{
+    if(!st||(e.pointerId!==undefined&&e.pointerId!==st.id))return;
+    const wasDrag=drag&&drag.b===b,moved=Math.hypot(e.clientX-st.x,e.clientY-st.y);
+    st=null;
+    if(wasDrag){finishDrag(e.type==="pointerup");return;}
+  };
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+  el.addEventListener("dblclick",e=>{if(lastType!=="mouse"||e.target.closest(".chk,.nav,.mnb"))return;openForm("edit",b);});   // ダブルクリックはマウスだけの近道。選んでいなくても、ほかの束を選んでいても、そのページのページ編集が開く(指は ⋮ ボタン)
+  el.addEventListener("contextmenu",e=>{if(e.pointerType==="touch")e.preventDefault();});
+}
+function startDrag(el,b,e){
+  const r=el.getBoundingClientRect(),cv=el.querySelector("canvas"),g=document.createElement("div");g.className="ghost";
+  const c2=document.createElement("canvas");c2.width=cv.width;c2.height=cv.height;c2.getContext("2d").drawImage(cv,0,0);c2.style.cssText=`display:block;width:${Math.min(r.width,tw)}px;height:auto`;g.appendChild(c2);document.body.appendChild(g);
+  drag={b,el,g,ox:Math.min(r.width,tw)/2,oy:20,target:null,after:false};el.classList.add("dragging");
+  try{el.setPointerCapture(e.pointerId);}catch{}
+}
+function moveDrag(e){
+  const d=drag;d.g.style.left=(e.clientX-d.ox)+"px";d.g.style.top=(e.clientY-d.oy)+"px";
+  // 挿入位置: ポインタに最も近い束の、左半分=その前、右半分=その後ろ
+  let best=null,bd=1e9;
+  for(const c of $("desk").children){if(c===d.el)continue;const r=c.getBoundingClientRect(),cx=Math.max(r.left,Math.min(e.clientX,r.right)),cy=Math.max(r.top,Math.min(e.clientY,r.bottom)),dd=Math.hypot(e.clientX-cx,e.clientY-cy);
+    if(dd<bd){bd=dd;best={c,after:e.clientX>(r.left+r.right)/2};}}
+  $("desk").querySelectorAll(".drop-before,.drop-after").forEach(x=>x.classList.remove("drop-before","drop-after"));
+  d.target=best;if(best)best.c.classList.add(best.after?"drop-after":"drop-before");
+  const w=$("deskWrap").getBoundingClientRect();   // 端に近づいたら自動でスクロール
+  if(e.clientY<w.top+50)$("deskWrap").scrollTop-=14;else if(e.clientY>w.bottom-50)$("deskWrap").scrollTop+=14;
+}
+function finishDrag(drop){
+  const d=drag;drag=null;d.g.remove();d.el.classList.remove("dragging");
+  $("desk").querySelectorAll(".drop-before,.drop-after").forEach(x=>x.classList.remove("drop-before","drop-after"));
+  if(!drop||!d.target)return;
+  const tb=bundles.find(x=>x.card===d.target.c);if(!tb||tb===d.b)return;
+  snap();bundles=bundles.filter(x=>x!==d.b);let i=bundles.indexOf(tb);if(d.target.after)i++;bundles.splice(i,0,d.b);render();persist();status("束を移動しました。");
+}
+document.addEventListener("touchmove",e=>{if(drag)e.preventDefault();},{passive:false});   // タッチでドラッグ中は、画面をスクロールさせない
+
+// ===== 束の操作 =====
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;};
+async function burst(b){   // 全ページをばらす → 1ページずつのPDF
+  if(b.n<2)return;
+  const src=await PDFDocument.load(b.bytes),out=[];
+  for(let i=0;i<b.n;i++){const d=await PDFDocument.create();(await d.copyPages(src,[i])).forEach(p=>d.addPage(p));out.push(mk(`${baseName(b.name)}_p${String(i+1).padStart(2,"0")}.pdf`,new Uint8Array(await d.save()),1,0,null,null,true));}
+  snap();const i=bundles.indexOf(b);if(b.doc){try{b.doc.destroy();}catch{}}bundles.splice(i,1,...out);render();persist();status(`${out.length}枚のPDFにばらしました。「元に戻す」で戻せます。`);
+}
+async function splitAt(b){   // 表示中のページから後ろを、別の束に(表示中のページは後ろの束に入る)
+  if(b.n<2||b.cur<1)return;
+  const src=await PDFDocument.load(b.bytes),mkpart=async(idx,name)=>{const d=await PDFDocument.create();(await d.copyPages(src,idx)).forEach(p=>d.addPage(p));return mk(name,new Uint8Array(await d.save()),idx.length,0,null,null,true);};
+  const a=[...Array(b.cur).keys()],z=[...Array(b.n-b.cur).keys()].map(i=>i+b.cur);
+  const A=await mkpart(a,`${baseName(b.name)}_前.pdf`),B=await mkpart(z,`${baseName(b.name)}_後.pdf`);
+  snap();const i=bundles.indexOf(b);if(b.doc){try{b.doc.destroy();}catch{}}bundles.splice(i,1,A,B);render();persist();status(`${b.cur}ページ目の前で、2つの束に分けました。「元に戻す」で戻せます。`);
+}
+async function mergeSelected(){   // 選択した束を、表示の並び順(左上から右へ、次の段の左から)に、1つの束に
+  const sel=bundles.filter(b=>b.sel);if(sel.length<2)return;
+  status("結合中…");
+  const out=await PDFDocument.create();
+  for(const b of sel){const s=await PDFDocument.load(b.bytes);(await out.copyPages(s,s.getPageIndices())).forEach(p=>out.addPage(p));}
+  const nb=mk(`結合_${stamp()}.pdf`,new Uint8Array(await out.save()),out.getPageCount(),0,null,null,true);
+  snap();const first=bundles.indexOf(sel[0]);sel.forEach(b=>{if(b.doc){try{b.doc.destroy();}catch{}}});
+  bundles=bundles.filter(b=>!b.sel);bundles.splice(Math.min(first,bundles.length),0,nb);render();persist();status(`${sel.length}個の束を結合しました(${nb.n}ページ)。「元に戻す」で戻せます。`);
+}
+$("bMerge").onclick=()=>mergeSelected().catch(e=>status("結合できませんでした: "+(e.message||e)));
+$("bUndo").onclick=undo;
+// 書き込みの失敗を、わかりやすい言葉にする(ファイルが、ほかのアプリで開かれているときの失敗が多い)
+function saveWhy(e){const n=(e&&e.name)||"",m=String((e&&e.message)||e||"");
+  if(/NoModificationAllowed|InvalidState|NotReadable|Busy/i.test(n)||/in use|locked|being used|使用中|別のプロセス/i.test(m))return"そのファイルが、ほかのアプリ(PDFビューア・ブラウザのタブなど)で開かれているため、書き込めませんでした。";
+  if(/NotAllowed|Security/i.test(n))return"書き込みの許可が得られませんでした。";
+  if(/QuotaExceeded/i.test(n))return"保存先の空きが足りません。";
+  return`書き込めませんでした(${m||n})。`;}
+async function writeTo(h,b){try{if(h.queryPermission&&await h.queryPermission({mode:"readwrite"})!=="granted"&&h.requestPermission)await h.requestPermission({mode:"readwrite"});}catch{}   // 上書きの許可を、先に求める
+  const w=await h.createWritable();await w.write(new Blob([b.bytes],{type:"application/pdf"}));await w.close();
+  try{const f=await h.getFile();if(f&&f.size!==b.bytes.length)throw new Error(`書き込んだ大きさが合いません(${f.size}/${b.bytes.length})`);}catch(e){if(e&&/大きさが合いません/.test(e.message))throw e;}}   // 書き込んだあと、ファイルの大きさを確かめる
+async function saveBundle(b){   // 名前を付けて保存。保存できたらtrue
+  const name=b.name.endsWith(".pdf")?b.name:b.name+".pdf";
+  if(window.showSaveFilePicker){
+    let h=null;
+    try{h=await showSaveFilePicker({suggestedName:name,types:[{description:"PDFファイル",accept:{"application/pdf":[".pdf"]}}]});await writeTo(h,b);b.handle=h;b.dirty=false;paintCard(b);status(`「${h.name}」として保存しました。`);return true;}
+    catch(e){if(e&&e.name==="AbortError"){status("保存をやめました。");return false;}
+      if(h){downloadBundle(b,name);status(`「${h.name}」には保存できませんでした。${saveWhy(e)}代わりに、ダウンロードとして保存しました。元のファイルを閉じてから、もう一度保存してください。`);return false;}   // 閉じる前の保存では、閉じずに残す   // 保存先は選べたのに、書き込めなかった: 保存できたと誤解しないよう、理由を出し、ダウンロードで残す
+      if(e&&e.name==="SecurityError"||e&&e.name==="NotAllowedError"){return downloadBundle(b,name);}   // 保存先を選ぶ画面を開く許可が切れたとき(操作から時間が経った)は、ダウンロードで保存する
+      throw e;}
+  }else if(isIOS()){return await saveIos(b,name);}   // iPhone・iPad: ダウンロードは、保存されたかが分かりにくい。共有メニューの「"ファイル"に保存」へ案内する
+  else{return downloadBundle(b,name);}
+}
+function downloadBundle(b,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([b.bytes],{type:"application/pdf"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},60000);b.dirty=false;paintCard(b);status("ダウンロードして保存しました。ブラウザのダウンロード(保存先の設定)を確かめてください。");return true;}   // 取り消し(revoke)が早いと、大きいファイルのダウンロードが途中で切れる
+// iPhone・iPad の保存: 「共有して保存する」(共有メニューの「"ファイル"に保存」)。保存できたと確認できたら、変更ありの印を外す
+function saveIos(b,name){return new Promise(res=>{
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:3500;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;";
+  const box=document.createElement("div");box.style.cssText="background:var(--panel-bg,#fff);color:var(--text,#000);border-radius:12px;padding:18px;max-width:440px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4);line-height:1.7";
+  box.innerHTML=`<p style="margin:0 0 8px;font-weight:600">「${esc0(name)}」を保存します</p><p style="margin:0 0 12px;font-size:.9rem">iPhone・iPad では、保存先を選んで保存します。「共有して保存する」を押し、出てきたメニューで「"ファイル"に保存」を選んでください。</p><div id="iosSave" style="display:flex;flex-direction:column;gap:8px"></div>`;
+  const done=v=>{o.remove();res(v);};
+  const bt=(t,fn,cls)=>{const x=document.createElement("button");x.textContent=t;x.style.minHeight="46px";if(cls)x.className=cls;x.onclick=fn;box.querySelector("#iosSave").appendChild(x);};
+  bt("共有して保存する",async()=>{try{const f=new File([b.bytes],name,{type:"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});b.dirty=false;paintCard(b);status("共有メニューから保存しました。");done(true);}
+      else{downloadBundle(b,name);done(true);}}
+    catch(e){if(e&&e.name==="AbortError"){status("保存をやめました。");return;}downloadBundle(b,name);done(true);}});   // 共有できないときは、ダウンロード
+  bt("やめる",()=>{status("保存をやめました。");done(false);},"sub-btn");
+  o.appendChild(box);document.body.appendChild(o);});}
+const esc0=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// 保存先の説明(閉じるときの確認に出す)
+function saveDestText(b,asNew){
+  if(b.handle&&!asNew)return`読み込んだ元のファイル「${b.handle.name}」に上書きします。元のファイルは、この内容に書き換わります(元に戻せません)。`;
+  if(window.showSaveFilePicker)return"次の画面で、保存先のフォルダとファイル名を選びます。";
+  if(isIOS())return"共有メニューの「\"ファイル\"に保存」で、保存先(ファイルアプリ内の場所)を選びます。";
+  return"このブラウザのダウンロードフォルダに保存されます(保存先は、ブラウザの設定で変わります)。";
+}
+async function overwriteBundle(b){   // 読み込んだ元のファイルに上書き。保存できたらtrue
+  if(!b.handle)return saveBundle(b);
+  try{await writeTo(b.handle,b);b.dirty=false;paintCard(b);status(`「${b.handle.name}」に上書き保存しました。`);return true;}
+  catch(e){status(`「${b.handle.name}」に上書きできませんでした。${saveWhy(e)}別の名前で保存します。`);return saveBundle(b);}
+}
+// 変更のある束を閉じるとき: 上書き保存/名前を付けて保存/保存しない/やめる
+function askSave(b){return new Promise(res=>{
+  const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;";
+  o.innerHTML=`<div style="background:var(--panel-bg,#fff);color:var(--text,#000);border-radius:12px;padding:18px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4)"><p style="margin:0 0 12px;font-weight:600"></p><p style="margin:0 0 6px;font-size:.9rem;opacity:.8">変更されています。保存しますか?</p><p id="askDest" style="margin:0 0 14px;font-size:.85rem;opacity:.8"></p><div style="display:flex;flex-direction:column;gap:8px"></div></div>`;
+  o.querySelector("p").textContent="「"+b.name+"」";o.querySelector("#askDest").textContent="保存先: "+saveDestText(b,false);
+  const box=o.querySelector("div div"),done=v=>{o.remove();res(v);};
+  [[b.handle?"上書き保存(元のファイル)":null,"over"],["名前を付けて保存","as"],["保存しない","no"],["やめる(閉じない)","cancel"]].forEach(([t,v])=>{if(!t)return;const x=document.createElement("button");x.textContent=t;x.style.minHeight="44px";if(v==="no")x.className="sub-btn";x.onclick=()=>done(v);box.appendChild(x);});
+  document.body.appendChild(o);addFit(o);});}
+async function removeBundle(b){
+  if(b.dirty){const a=await askSave(b);if(a==="cancel")return false;
+    if(a==="over"||a==="as"){let ok=false;
+      try{ok=a==="over"?await overwriteBundle(b):await saveBundle(b);}
+      catch(e){status(`「${b.name}」を保存できませんでした(${e&&e.message?e.message:e})。閉じていません。`);return false;}   // 保存できなかったときは、閉じない。理由を見せる(以前は、何も出ずに止まっていた)
+      if(!ok)return false;}}
+  snap();if(b.doc){try{b.doc.destroy();}catch{}}bundles=bundles.filter(x=>x!==b);render();status(`「${b.name}」を閉じました。`);return true;}
+
+// ===== 回転(右に90度ずつ): 束ぜんぶ / いま表示しているページだけ =====
+async function rotateBundles(onlyCur){
+  const sel=bundles.filter(b=>b.sel);if(!sel.length)return;
+  snap();
+  for(const b of sel){
+    const d=await PDFDocument.load(b.bytes),pages=d.getPages();
+    (onlyCur?[pages[b.cur]]:pages).forEach(p=>p.setRotation(PDFLib.degrees((p.getRotation().angle+90)%360)));
+    b.bytes=new Uint8Array(await d.save());b.ver=(b.ver||0)+1;b.dirty=true;if(b.doc){try{b.doc.destroy();}catch{}b.doc=null;}
+  }
+  render();sel.forEach(thumb);persist();
+  status(onlyCur?`${sel.length}個の束の、表示しているページを、右に90度回しました。「元に戻す」で戻せます。`:`${sel.length}個の束の全ページを、右に90度回しました。「元に戻す」で戻せます。`);
+}
+$("bRotAll").onclick=()=>rotateBundles(false).catch(e=>status("失敗: "+e.message));
+$("bRotCur").onclick=()=>rotateBundles(true).catch(e=>status("失敗: "+e.message));
+// ===== 束の中のページ: 前後に動かす / 外に出す(別の束にする) =====
+async function movePage(dir){
+  const sel=bundles.filter(b=>b.sel&&b.cur+dir>=0&&b.cur+dir<b.n);
+  if(!sel.length){status(dir<0?"先頭のページです。":"最後のページです。");return;}
+  snap();
+  for(const b of sel){
+    const d=await PDFDocument.load(b.bytes),pg=d.getPage(b.cur);d.removePage(b.cur);d.insertPage(b.cur+dir,pg);
+    b.bytes=new Uint8Array(await d.save());b.cur+=dir;b.ver=(b.ver||0)+1;b.dirty=true;if(b.doc){try{b.doc.destroy();}catch{}b.doc=null;}
+  }
+  render();sel.forEach(thumb);persist();status(`ページを${dir<0?"前":"後ろ"}へ動かしました。「元に戻す」で戻せます。`);
+}
+async function pageOut(){
+  const sel=bundles.filter(b=>b.sel&&b.n>1);if(!sel.length){status("2ページ以上の束を選んでください。");return;}
+  snap();let cnt=0;
+  for(const b of sel){
+    const src=await PDFDocument.load(b.bytes),one=await PDFDocument.create();(await one.copyPages(src,[b.cur])).forEach(p=>one.addPage(p));
+    const out=mk(`${baseName(b.name)}_p${b.cur+1}.pdf`,new Uint8Array(await one.save()),1,0,null,null,true);
+    src.removePage(b.cur);b.bytes=new Uint8Array(await src.save());b.n--;b.cur=Math.min(b.cur,b.n-1);b.ver=(b.ver||0)+1;b.dirty=true;if(b.doc){try{b.doc.destroy();}catch{}b.doc=null;}
+    bundles.splice(bundles.indexOf(b)+1,0,out);cnt++;
+  }
+  render();bundles.forEach(thumb);persist();status(`${cnt}ページを、別の束として外に出しました。「元に戻す」で戻せます。`);
+}
+$("bPgPrev").onclick=()=>movePage(-1).catch(e=>status("失敗: "+e.message));
+$("bPgNext").onclick=()=>movePage(1).catch(e=>status("失敗: "+e.message));
+$("bPgOut").onclick=()=>pageOut().catch(e=>status("失敗: "+e.message));
+$("bBurst").onclick=async()=>{for(const b of bundles.filter(x=>x.sel&&x.n>1))await burst(b).catch(e=>status("失敗: "+e.message));};
+$("bSplit").onclick=()=>{const b=bundles.find(x=>x.sel);if(b)splitAt(b).catch(e=>status("失敗: "+e.message));};
+// ===== 上のメニュー(ファイル・編集・ヘルプ) =====
+{const drops=[...document.querySelectorAll(".mdrop")],tops=[...document.querySelectorAll(".mtop[data-d]")];
+  const closeAll=()=>{drops.forEach(d=>d.classList.add("hidden"));tops.forEach(t=>t.classList.remove("on"));};
+  tops.forEach(t=>t.addEventListener("click",e=>{e.stopPropagation();const d=$(t.dataset.d),was=!d.classList.contains("hidden");closeAll();if(!was){d.classList.remove("hidden");t.classList.add("on");}}));
+  drops.forEach(d=>d.addEventListener("click",e=>{if(e.target.closest("button:not(:disabled)"))setTimeout(closeAll,0);}));   // 項目を押したら、メニューを閉じる
+  document.addEventListener("pointerdown",e=>{if(!e.target.closest(".mg"))closeAll();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();});
+  $("bHelp").onclick=()=>{closeAll();$("deskHelp").classList.remove("hidden");};$("deskHelpClose").onclick=()=>$("deskHelp").classList.add("hidden");$("deskHelp").addEventListener("pointerdown",e=>{if(e.target===$("deskHelp"))$("deskHelp").classList.add("hidden");});
+}
+$("bClose").onclick=async()=>{for(const b of (selCount()?bundles.filter(x=>x.sel):bundles.length===1?bundles.slice():[])){if(await removeBundle(b)===false)break;}};   // 選んでいる束を閉じる(変更があれば、保存の確認が出る)
+// 保存の対象: 選んでいる束。何も選んでいなければ、変更のある束(束が1つだけなら、その束)。普通のアプリと同じく、選ばなくても保存できる
+const saveTargets=()=>{const sel=bundles.filter(x=>x.sel);if(sel.length)return sel;const d=bundles.filter(x=>x.dirty);if(d.length)return d;return bundles.length===1?bundles.slice():[];};
+async function saveNow(b,asNew){   // 保存: 元のファイルがあれば、確認なしで上書き(変更がなければ、何もしない)。なければ、保存先を選ぶ。名前を付けて保存: 必ず保存先を選ぶ
+  if(!asNew&&b.handle&&!b.dirty){status(`「${b.handle.name}」は、保存済みです(変更はありません)。`);return true;}
+  return(!asNew&&b.handle)?overwriteBundle(b):saveBundle(b);
+}
+async function runSave(asNew){const ts=saveTargets();if(!ts.length){status("保存するPDFがありません。");return;}for(const b of ts){try{await saveNow(b,asNew);}catch(e){status("保存できませんでした: "+(e&&e.message?e.message:e));}}}
+$("bSaveTop").onclick=()=>runSave(false);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="s"||e.key==="S")){e.preventDefault();if(!$("formHost").classList.contains("hidden"))return;runSave(e.shiftKey);}});   // Ctrl+S=保存 / Ctrl+Shift+S=名前を付けて保存(編集の画面が開いているときは、その画面の操作)
+$("bSave").onclick=async()=>{for(const b of saveTargets()){try{await saveNow(b,false);}catch(e){status("保存できませんでした: "+(e&&e.message?e.message:e));}}};   // 元のファイル(読み込んだときに覚えた)があれば上書き。なければ、保存先を選ぶ
+$("bSaveAs").onclick=async()=>{for(const b of saveTargets()){try{await saveNow(b,true);}catch(e){status("保存できませんでした: "+(e&&e.message?e.message:e));}}};   // 選んでいる束を、PDFとして保存
+// ===== 機能メニュー(⋮ ボタン。マウスはダブルクリックでも) =====
+let menuB=null;
+function openMenu(b){
+  menuB=b;$("menuInfo").textContent=`${b.name}(${b.n}ページ${b.n>1?`・いま ${b.cur+1} ページ目を表示`:""})`;
+  const bx=$("menuBtns");bx.innerHTML="";
+  const add=(label,sub,fn,dis,cls)=>{const x=document.createElement("button");if(cls)x.className=cls;x.disabled=!!dis;x.innerHTML=`<span>${label}${sub?`<small>${sub}</small>`:""}</span>`;x.onclick=()=>{closeMenu();fn();};bx.appendChild(x);};
+  const pn=b.n>1?`${b.cur+1}ページ目`:"このページ";
+  add("✏️ ページ編集",`${pn}の文字・画像・OCRなどを編集`,()=>openForm("edit",b));
+  add("📐 整形",`${pn}の歪み補正・傾き補正・切り抜き・回転・反転`,()=>openForm("shape",b));
+  add("📏 罫線編集",`${pn}の罫線(線・表の枠)を選んで消す`,()=>openForm("rule",b));
+  $("menu").classList.remove("hidden");
+}
+function closeMenu(){$("menu").classList.add("hidden");}
+$("menuClose").onclick=closeMenu;$("menuBack").onclick=closeMenu;   // 戻る(上と下の両方。束デスクに戻る)
+$("menu").addEventListener("pointerdown",e=>{if(e.target===$("menu"))closeMenu();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeMenu();}});
+
+// ===== 別の画面(フォーム): ページ編集・歪み補正 =====
+let formB=null,panPos=null;
+function openForm(kind,b){
+  const F=FORMS[kind];formB=b;
+  $("formName").textContent=F.name;$("formVer").textContent=F.ver;
+  const fr=$("formFrame");/* 版を付けて、古い画面(キャッシュ)を使い続けないようにする */fr.src=F.src+"&embed=1&v="+encodeURIComponent(FORMS.edit.ver+"-"+FORMS.shape.ver+"-"+FORMS.rule.ver)+"&nm="+encodeURIComponent(F.name+" "+F.ver);$("formHost").classList.remove("hidden");fr._kind=kind;
+}
+function closeForm(){$("formHost").classList.add("hidden");$("formFrame").src="about:blank";formB=null;}
+$("formClose").onclick=closeForm;
+// 画面の拡大率(ピンチ)を、フォームに伝える(フォームの印・ボタンの見た目の大きさを一定にするため)
+// 画面を拡大(ピンチ)しているとき、確認・メニューの窓が巨大にならないよう、見えている範囲に、ふだんの大きさで出す
+const fitted=new Set();
+// ===== 画面の領域の管理(領域ごとに、名前を分けて持つ。座標の基準は、すべて「束デスク(親)のページの座標」) =====
+//   APP    … アプリ全体の表示領域(束デスクのページ。拡大前の大きさ)
+//   SCREEN … いま画面に見えている範囲(ピンチ拡大・キーボード・スクロールを反映。visualViewport)と、その拡大率
+//   FORM   … 編集フォーム(iframe)の領域
+// 確認の窓・メニューは SCREEN に、フォームの中の窓・表示は(SCREEN と FORM を渡されて)重なる範囲に、ふだんの大きさで出す
+function geoApp(){return{w:window.innerWidth,h:window.innerHeight};}
+function geoScreen(){const v=window.visualViewport;return v?{x:v.offsetLeft,y:v.offsetTop,w:v.width,h:v.height,scale:v.scale||1}:{x:0,y:0,w:window.innerWidth,h:window.innerHeight,scale:1};}
+function geoForm(){const r=$("formFrame").getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height};}
+function fitModal(o){
+  const S=geoScreen();
+  if(S.scale<=1.02){o.style.inset="0";o.style.width=o.style.height=o.style.transform=o.style.transformOrigin="";return;}
+  const s=S.scale;o.style.inset="auto";o.style.left=S.x+"px";o.style.top=S.y+"px";o.style.width=(S.w*s)+"px";o.style.height=(S.h*s)+"px";o.style.transformOrigin="0 0";o.style.transform=`scale(${1/s})`;
+}
+// 窓・メニューは、動いている間は隠し、「手を離したとき」または「動きが0.3秒止まったとき」の、早いほうで、1回だけ置き直して表示する(イベントごとに動かさない=チラつかない)
+const SETTLE_MS=300,LIFT_MS=300;   // 動きが止まってから待つ時間 / 手を離してから待つ時間(どちらも0.3秒)
+function geoSig(){const S=geoScreen();return[S.scale.toFixed(2),(S.x/6)|0,(S.y/6)|0,(S.w/6)|0,(S.h/6)|0].join(",");}
+function fitAll(){fitted.forEach(o=>{
+  if(!o.isConnected){fitted.delete(o);return;}
+  const sg=geoSig();if(o._sig===sg)return;   // 見えている範囲が変わっていなければ、何もしない
+  if(o._again&&o._pend===sg)return;o._pend=sg;   // 同じ内容の知らせが続いても、待ち時間を延ばさない
+  if(o.classList.contains("hidden")){o._sig=sg;fitModal(o);return;}   // 出ていないものは、すぐ整える
+  o.style.visibility="hidden";clearTimeout(o._tm);
+  o._again=()=>{o._again=null;if(!o.isConnected)return;o._sig=geoSig();fitModal(o);o.style.visibility="";};
+  o._tm=setTimeout(o._again,SETTLE_MS);});}   // 動きが続くあいだは、イベントのたびに、ここから数え直す
+function liftFit(){fitted.forEach(o=>{if(o._again){clearTimeout(o._tm);o._tm=setTimeout(o._again,LIFT_MS);}});}   // 手を離したら、すぐ(少しだけ待って)表示
+function addFit(o){fitted.add(o);o._sig=geoSig();fitModal(o);}
+addFit($("menu"));addFit($("deskHelp"));
+function sendZoom(){fitAll();try{const w=$("formFrame").contentWindow;if(!w)return;
+  const geo={app:geoApp(),screen:geoScreen(),form:geoForm()};   // 3つの領域を、名前を分けて、そのまま渡す(フォーム側で、自分の座標に直す)
+  w.postMessage({type:"zoom",geo,scale:geo.screen.scale},"*");}catch{}}
+// iPhone: 入力・キーボードなどで、画面の拡大や位置が勝手に変わったら(指の操作中・直後ではないとき)、元に戻そうとする。拡大率の戻しは、iPhoneの仕様で効かないこともある
+let vvKeep=null,vvTouching=0,vvLastEnd=0,vvTimer=null;
+const vvNow=()=>({s:geoScreen().scale,l:visualViewport.pageLeft,t:visualViewport.pageTop});   // 拡大率は、SCREEN(geoScreen)の値を使う
+const formOpen=()=>!$("formHost").classList.contains("hidden");
+function vvTryZoom(sc){const m=document.querySelector('meta[name=viewport]');if(!m)return;const orig=m.content;m.content=`width=device-width, initial-scale=${sc}, minimum-scale=${Math.min(sc,1)}, maximum-scale=${sc}`;setTimeout(()=>{m.content=orig;},300);}
+function vvRestore(){clearTimeout(vvTimer);vvTimer=setTimeout(()=>{if(!vvKeep||vvTouching>0)return;try{window.scrollTo(vvKeep.l,vvKeep.t);}catch{}if(Math.abs(geoScreen().scale-vvKeep.s)>0.02)vvTryZoom(vvKeep.s);status("画面の拡大・位置が勝手に変わったため、元に戻しました。");},150);}
+function vvChange(){
+  sendZoom();if(!formOpen()||!("ontouchstart" in window))return;
+  const cur=vvNow();
+  if(vvTouching>0||Date.now()-vvLastEnd<900||!vvKeep){vvKeep=cur;return;}   // 指の操作中・直後は、自分で拡大・移動したものとして覚える
+  if(Math.abs(cur.s-vvKeep.s)>0.02||Math.abs(cur.l-vvKeep.l)>6||Math.abs(cur.t-vvKeep.t)>6)vvRestore();
+}
+if(window.visualViewport)["resize","scroll"].forEach(n=>visualViewport.addEventListener(n,vvChange));
+window.addEventListener("beforeunload",e=>{if(bundles.some(b=>b.dirty)){e.preventDefault();e.returnValue="";}});   // 保存していない変更があるまま閉じようとしたら、ブラウザが確認する
+window.addEventListener("message",async e=>{
+  const m=e.data;if(!m||typeof m!=="object"||e.source!==$("formFrame").contentWindow)return;
+  if(m.type==="ready"&&formB){   // 表示中の1ページだけを、1ページのPDFにして渡す
+    const src=await PDFDocument.load(formB.bytes),d=await PDFDocument.create();(await d.copyPages(src,[formB.cur])).forEach(p=>d.addPage(p));
+    const bytes=new Uint8Array(await d.save());e.source.postMessage({type:"load",bytes,name:`${baseName(formB.name)}_p${formB.cur+1}.pdf`},"*",[bytes.buffer]);sendZoom();
+  }else if(m.type==="result"&&formB){   // 編集した1ページを、束の同じ位置に戻す
+    const b=formB,src=await PDFDocument.load(b.bytes),ed=await PDFDocument.load(m.bytes),out=await PDFDocument.create();
+    const before=[...Array(b.cur).keys()],after=[...Array(b.n-b.cur-1).keys()].map(i=>i+b.cur+1);
+    (await out.copyPages(src,before)).forEach(p=>out.addPage(p));(await out.copyPages(ed,[0])).forEach(p=>out.addPage(p));(await out.copyPages(src,after)).forEach(p=>out.addPage(p));
+    snap();b.bytes=new Uint8Array(await out.save());b.ver=(b.ver||0)+1;b.dirty=true;if(b.doc){try{b.doc.destroy();}catch{}b.doc=null;}
+    closeForm();render();thumb(b);persist();status("編集したページを、束に戻しました(まだファイルには保存されていません。「保存」を押すと、ファイルに書き込みます)。「元に戻す」で戻せます。");
+  }else if(m.type==="pan"){const v=window.visualViewport,b0=v?{l:v.pageLeft,t:v.pageTop,ol:v.offsetLeft,ot:v.offsetTop}:null,sx0=scrollX,sy0=scrollY,src=e.source;
+    const now=Date.now();if(!panPos||now-panPos.t>600)panPos={x:scrollX,y:scrollY,t:now};   // 小数の位置を覚えて、端数が切り捨てられないようにする
+    panPos.x+=+m.dx||0;panPos.y+=+m.dy||0;panPos.t=now;
+    try{window.scrollTo(panPos.x,panPos.y);}catch{}
+    setTimeout(()=>{sendZoom();try{src.postMessage({type:"panres",t:`親の画面を動かす依頼: ${(+m.dx).toFixed(1)},${(+m.dy).toFixed(1)}\n親のスクロール位置 ${sx0.toFixed(0)},${sy0.toFixed(0)} → ${scrollX.toFixed(0)},${scrollY.toFixed(0)}\n見える左上 ${b0?`${b0.l.toFixed(0)},${b0.t.toFixed(0)} → ${v.pageLeft.toFixed(0)},${v.pageTop.toFixed(0)}`:"不明"}\n${document.scrollingElement.scrollWidth}x${document.scrollingElement.scrollHeight} (内容の大きさ)`},"*");}catch{}},60);   // 拡大中のドラッグが画面の端に来たとき、ゆっくり画面を動かす
+  }else if(m.type==="print"&&formB){printBytesOut(async()=>({bytes:new Uint8Array(m.bytes),name:`${baseName(formB.name)}_p${formB.cur+1}.pdf`}));   // ページ編集の画面の、いまの1ページを印刷
+  }else if(m.type==="needzoom"){sendZoom();
+  }else if(m.type==="touch"){vvTouching=m.n||0;if(!vvTouching){vvLastEnd=Date.now();liftFit();setTimeout(sendZoom,60);setTimeout(sendZoom,350);}else if(window.visualViewport)vvKeep=vvNow();   // 指を離したあと(ピンチの終わり)に、拡大率を伝え直す
+     // フォームの中の指の数(親は、フォームの中の指の操作を直接見られない)
+  }else if(m.type==="close")closeForm();
+});
+
+// ===== 起動 =====
+render();
+// ===== 印刷 =====
+// 選んでいる束(複数なら、並んでいる順に1つにつなげて)を、ブラウザの印刷の画面で印刷する。「このページを印刷」は、表示しているページだけ
+// パソコン: 見えない枠にPDFを読み込んで、印刷の画面を開く。iPhone・iPad: 印刷の画面を直接は開けないので、PDFを別の画面で開く(共有 → プリント)
+const isIOS=()=>window.__forceIOS||/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+async function printBundles(onlyCurrent){
+  const list=bundles.filter(b=>b.sel);if(!list.length)return;
+  await printBytesOut(async()=>{
+    if(list.length===1&&!onlyCurrent)return{bytes:list[0].bytes,name:list[0].name};
+    const out=await PDFDocument.create();
+    for(const b of list){const src=await PDFDocument.load(b.bytes,{ignoreEncryption:true});
+      (await out.copyPages(src,onlyCurrent?[b.cur]:src.getPageIndices())).forEach(p=>out.addPage(p));}
+    return{bytes:new Uint8Array(await out.save()),name:onlyCurrent?`${baseName(list[0].name)}_p${list[0].cur+1}.pdf`:"印刷.pdf"};
+  });
+}
+async function printBytesOut(make){   // make() が {bytes,name} を返す。印刷の画面を開く(束の印刷と、ページ編集の印刷で共用)
+  const ios=isIOS()&&!window.__printHook,win=null;   // iPhone・iPad は、アプリからプリンターの画面を直接開けない。ボタンを押してもらって、共有メニューの「プリント」へ案内する(ここで先に別画面を開くと、ページ編集の中からの印刷では、開けずに何も起きない)
+  try{
+    status("印刷の準備をしています…");
+    const {bytes,name}=await make();
+    if(window.__printHook){window.__printHook(bytes,name);status("印刷の画面を開きました。");return;}   // 動作確認用
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
+    if(ios){showIosPrint(bytes,name,url);status("印刷用のPDFを作りました。画面の案内に従って、「プリント」を選んでください。");return;}
+    const fr=document.createElement("iframe");fr.style.cssText="position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+    const clean=()=>setTimeout(()=>{try{fr.remove();URL.revokeObjectURL(url);}catch{}},60000);
+    fr.onload=()=>{try{fr.contentWindow.focus();fr.contentWindow.print();status("印刷の画面を開きました。");clean();}
+      catch(e){window.open(url,"_blank");status("PDFを別の画面で開きました。そこから印刷してください。");clean();}};   // 枠から印刷できないブラウザは、別の画面で開く
+    fr.src=url;document.body.appendChild(fr);
+  }catch(e){if(win)win.close();status("印刷できませんでした: "+(e&&e.message?e.message:e));}
+}
+$("bPrint").onclick=()=>printBundles(false);$("bPrintPg").onclick=()=>printBundles(true);
+window.pdfStudioDebug={bytes:i=>Array.from(bundles[i].bytes),bundles:()=>bundles.map(b=>({id:b.id,name:b.name,n:b.n,cur:b.cur,sel:b.sel})),forms:FORMS};
+</script>
+</body>
+</html>

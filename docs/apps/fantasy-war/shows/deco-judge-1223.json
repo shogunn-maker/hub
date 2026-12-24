@@ -1,0 +1,194 @@
+{
+ "id": "deco-judge-1223",
+ "title": "残した装飾181種を目で確かめた(まだ何も外していない)",
+ "date": "12-23",
+ "node": "m-decoremove",
+ "items": [
+  {
+   "name": "まとめ",
+   "look": "部品そのものの候補は32種、家への付け方は72か所のうち45か所",
+   "panels": [
+    {
+     "kind": "facts",
+     "rows": [
+      {
+       "k": "目で見た装飾",
+       "after": 181,
+       "unit": "種",
+       "ok": "info"
+      },
+      {
+       "k": "絵を直さないと使えない候補",
+       "after": 21,
+       "unit": "種",
+       "ok": "ng",
+       "note": "白い地が残る5・戸の絵に壁まで入る16"
+      },
+      {
+       "k": "軽い候補",
+       "after": 11,
+       "unit": "種",
+       "ok": "info",
+       "note": "取っ手が合わない戸7・絵柄が気になる壁掛け4"
+      },
+      {
+       "k": "戸・掲示板・壁掛け・格子が、元の戸や窓に重なる所",
+       "after": 45,
+       "unit": "か所(72か所のうち)",
+       "ok": "ng",
+       "note": "戸だけだと28か所のうち23"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "白い地が残る5種",
+   "look": "看板の下と織物のふちに、絵の白い余白が出ていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_a.jpg",
+     "alt": "白い地が残る看板4と織物1"
+    }
+   ]
+  },
+  {
+   "name": "壁まで描かれた戸16種",
+   "look": "四角い板に、戸だけでなく周りの壁や石まで描かれている",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_b.jpg",
+     "alt": "壁まで描かれた戸16"
+    }
+   ]
+  },
+  {
+   "name": "取っ手が合わない戸7種",
+   "look": "描かれた取っ手や障子の上に、別の金の角い取っ手が付いている",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_c.jpg",
+     "alt": "取っ手が合わない戸7"
+    }
+   ]
+  },
+  {
+   "name": "絵柄が気になる壁掛け4種",
+   "look": "上2つは日本の浮世絵の波(右はインドネシア用)、下は富士山に似た山と、傾いた絵",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_e.jpg",
+     "alt": "絵柄が気になる壁掛け4"
+    }
+   ]
+  },
+  {
+   "name": "付け方の例: ギリシャの家",
+   "look": "元の青い戸の横に、壁ごと描いた戸が重なっている",
+   "view": {
+    "az": 0.2,
+    "el": 0.12
+   },
+   "panels": [
+    {
+     "kind": "house",
+     "label": "戸",
+     "sub": "赤い枠=装飾",
+     "recipe": "shows/data/wd_door_gr.json",
+     "mark": [
+      "dc_door_gr_blue"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "付け方の例: アルプスの家",
+   "look": "壁掛けが、花箱の窓をふさいでいる",
+   "view": {
+    "az": 0.2,
+    "el": 0.12
+   },
+   "panels": [
+    {
+     "kind": "house",
+     "label": "壁掛け",
+     "sub": "赤い枠=装飾",
+     "recipe": "shows/data/shop_alp_edelweiss.json",
+     "mark": [
+      "dc_tapestry_alp_edelweiss"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "全181種 1/6",
+   "look": "赤い枠が候補。枠の無い物にも、おかしい物が残っていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_p1.jpg",
+     "alt": "装飾の一覧"
+    }
+   ]
+  },
+  {
+   "name": "全181種 2/6",
+   "look": "赤い枠が候補。枠の無い物にも、おかしい物が残っていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_p2.jpg",
+     "alt": "装飾の一覧"
+    }
+   ]
+  },
+  {
+   "name": "全181種 3/6",
+   "look": "赤い枠が候補。枠の無い物にも、おかしい物が残っていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_p3.jpg",
+     "alt": "装飾の一覧"
+    }
+   ]
+  },
+  {
+   "name": "全181種 4/6",
+   "look": "赤い枠が候補。枠の無い物にも、おかしい物が残っていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_p4.jpg",
+     "alt": "装飾の一覧"
+    }
+   ]
+  },
+  {
+   "name": "全181種 5/6",
+   "look": "赤い枠が候補。枠の無い物にも、おかしい物が残っていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_p5.jpg",
+     "alt": "装飾の一覧"
+    }
+   ]
+  },
+  {
+   "name": "全181種 6/6",
+   "look": "赤い枠が候補。枠の無い物にも、おかしい物が残っていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "src": "shows/data/deco_judge_p6.jpg",
+     "alt": "装飾の一覧"
+    }
+   ]
+  }
+ ]
+}

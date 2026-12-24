@@ -1,0 +1,50 @@
+{
+ "id": "flag_me_1",
+ "name": "中東・イスラームの旗 #1",
+ "culture": "me",
+ "from": "旗のクラス flag_parts.js(文化の意匠の文法+種)",
+ "model": {
+  "arch": "汎アラブ色と三日月・星、ズルフィカール、マムルークの杯の紋、ペルシアの太陽と獅子・糸杉、アラムとトゥグ。聖句は書かない",
+  "photos": [
+   "旗の意匠の伝統: 汎アラブ色と三日月・星、ズルフィカール、マムルークの杯の紋、ペルシアの太陽と獅子・糸杉、アラムとトゥグ。聖句は書かない(実在の国旗の写しではない)"
+  ],
+  "checked": "12-17 対比の規則・大きい紋章と縁取り・副要素を入れて描画で確認。竿4.2m・布2.4×1.6mは世界層の記号としての目安"
+ },
+ "mats": {},
+ "parts": [
+  {
+   "p": "fg_pole_spear",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "p": "fg_cloth_triangle",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "mat": {
+    "cloth_a": "flag_black",
+    "cloth_b": "flag_white",
+    "cloth_c": "flag_green"
+   }
+  },
+  {
+   "p": "fg_charge_moon_hero",
+   "at": [
+    1.25,
+    3.08,
+    0.06742454796949594
+   ],
+   "mat": {
+    "cloth_charge": "flag_gold",
+    "cloth_b": "flag_white",
+    "cloth_c": "flag_purple"
+   }
+  }
+ ]
+}

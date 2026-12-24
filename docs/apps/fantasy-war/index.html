@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="世界戦争の地図">
+<title>ファンタジー世界戦争 仕事の地図</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f8;--p:#fff;--bd:#dcdce0;--tx:#1c1c1f;--mu:#6b6b73;--ac:#2563eb;--wip:#d97706;--hand:#dc2626;--ok:#16a34a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:-apple-system,"Hiragino Sans",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+.w{max-width:680px;margin:0 auto;padding:14px}
+a{color:var(--ac);text-decoration:none}
+.back{display:inline-block;min-height:44px;line-height:44px;font-size:.9rem}
+h1{margin:0 0 8px;font-size:1.25rem}
+h2{font-size:.85rem;color:var(--mu);margin:20px 0 8px;font-weight:600}
+.tabs{display:flex;gap:8px;margin:8px 0 14px}
+.tabs a{flex:1;text-align:center;min-height:44px;line-height:44px;border:1px solid var(--bd);border-radius:12px;background:var(--p);color:var(--tx);font-weight:600;font-size:.9rem}
+.tabs a.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.box{background:var(--p);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.box b{display:block;font-size:.76rem;color:var(--mu);margin-bottom:4px}
+.anchor{border-left:5px solid var(--ac)}
+.crumb{font-size:.82rem;color:var(--mu);margin-bottom:6px}
+.crumb a{padding:6px 2px;display:inline-block}
+.node{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--p);margin:0 0 6px;color:var(--tx)}
+.node .t{flex:1;font-weight:600;font-size:.92rem}
+.node small{display:block;color:var(--mu);font-weight:400;font-size:.76rem}
+.st{font-size:.68rem;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.s-now{background:var(--wip)}.s-next{background:#7c3aed}.s-past{background:#888}
+.kids{margin-left:14px;border-left:2px solid var(--bd);padding-left:8px}
+.ph{font-size:.7rem;color:var(--mu)}
+ul{margin:4px 0;padding-left:1.2em}li{margin:3px 0;font-size:.9rem}
+.dec li{font-size:.86rem}
+.mut{color:var(--mu);font-size:.85rem}
+pre{white-space:pre-wrap;word-break:break-word;margin:0;font:inherit;font-size:.88rem}
+input[type=search]{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--p);color:var(--tx)}
+.warn{background:#fff7ed;border-color:#fdba74;color:#7c2d12}
+.tag{font-size:.7rem;padding:2px 8px;border-radius:99px;color:#fff}
+.t-hand{background:var(--hand)}.t-check{background:var(--wip)}.t-next{background:#7c3aed}
+@media(prefers-color-scheme:dark){:root{--bg:#17181c;--p:#1f2024;--bd:#303136;--tx:#eaeaec;--mu:#9a9aa2}.warn{background:#3a2a1a;color:#fdba74}}
+</style></head><body><div class="w" id="app">読み込み中…</div>
+<script>
+let D,BY={};
+const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const live=i=>i.st!=='past';
+const kids=i=>D.items.filter(x=>x.parent===i.id&&live(x));
+const chain=i=>{const a=[];let p=i;while(p){a.unshift(p);p=p.parent&&BY[p.parent]}return a};
+const stl=i=>i.st==='now'?['今','s-now']:i.st==='past'?['過去','s-past']:['これから','s-next'];
+const W=id=>(D.works.find(w=>w.id===id)||{t:id}).t;
+const tabs=on=>`<div class="tabs"><a href="#" class="${on==='m'?'on':''}">地図</a><a href="#w" class="${on==='w'?'on':''}">頼みごと</a><a href="#p" class="${on==='p'?'on':''}">過去の棚</a></div>`;
+const list=(a,cls)=>a&&a.length?`<ul class="${cls||''}">${a.map(x=>`<li><pre>${esc(x)}</pre></li>`).join('')}</ul>`:'';
+function nodeRow(i,depth){
+  const k=kids(i),[s,c]=stl(i);
+  return `<a class="node" href="#n/${i.id}"><span class="t">${esc(i.t)}${i.goal?`<small>${esc(i.goal.slice(0,60))}${i.goal.length>60?'…':''}</small>`:''}</span>${i.ph?`<span class="ph">工程${i.ph}</span>`:''}<span class="st ${c}">${s}</span></a>`+(k.length&&depth<4?`<div class="kids">${k.map(x=>nodeRow(x,depth+1)).join('')}</div>`:'');
+}
+function home(){
+  const root=BY[D.map.root];
+  const nows=D.items.filter(i=>live(i)&&i.st==='now'&&!kids(i).some(k=>k.st==='now'));
+  const cur=nows.filter(i=>i.next);
+  return `<a class="back" href="../../">← ハブに戻る</a><h1>${esc(root.t)} 仕事の地図</h1>${tabs('m')}
+  <div class="box anchor"><b>いまの位置(進行中で、いちばん先の枝)</b>${nows.map(i=>`<div><a href="#n/${i.id}"><b style="display:inline;color:inherit">${esc(chain(i).slice(1).map(x=>x.t).join(' › '))}</b></a>${i.next?`<div class="mut">次の一手: ${esc(i.next)}</div>`:''}</div>`).join('')||'(なし)'}</div>
+  <h2>木(目的の分解)</h2>${kids(root).map(x=>nodeRow(x,0)).join('')}
+  <p class="mut">決めたことの正は、この地図の各ノードの「決定」だけです。更新日 ${esc(D.map.since)} 〜</p>`;
+}
+function node(id){
+  const i=BY[id]; if(!i) return `<a class="back" href="#">← 地図</a><p>ノードが見つかりません</p>`;
+  const [s,c]=stl(i),k=kids(i),ch=chain(i);
+  const asks=(i.who?`<div class="box"><b>あなたに頼んでいること</b><span class="tag t-${i.who}">${esc(W(i.who))}</span></div>`:'');
+  return `<a class="back" href="#">← 地図</a>
+  <div class="crumb">${ch.slice(0,-1).map(x=>`<a href="#n/${x.id}">${esc(x.t)}</a>`).join(' › ')}</div>
+  <h1>${esc(i.t)} <span class="st ${c}">${s}</span></h1>
+  <div class="box"><b>目的</b>${esc(i.goal||'(未記入)')}</div>
+  <div class="box anchor"><b>いま${i.ph?`(工程${i.ph}: ${esc((D.phases[i.ph-1]||{}).t||'')})`:''}</b><pre>${esc(i.now||'')}</pre>${i.next?`<div style="margin-top:8px"><b>次の一手</b>${esc(i.next)}</div>`:''}</div>
+  ${i.btn&&i.btn.h.includes('#show/')?`<a class="node" href="${esc(i.btn.h)}"><span class="t">👁 ${esc(i.btn.l)}</span></a>`:''}
+  ${asks}
+  ${(i.open||[]).length?`<div class="box warn"><b>未決・要確認</b>${list(i.open)}</div>`:''}
+  ${(i.decided||[]).length?`<div class="box"><b>決定(ユーザーの決定・指示のみ・${i.decided.length}件)</b>${list(i.decided,'dec')}</div>`:''}
+  ${k.length?`<h2>下位</h2>${k.map(x=>nodeRow(x,3)).join('')}`:''}
+  ${(i.links||[]).length?`<h2>確認できる試作</h2>${i.links.map(l=>`<a class="node" href="${esc(l.h)}"><span class="t">${esc(l.l)}</span></a>`).join('')}`:''}
+  ${(i.ref||[]).length?`<h2>古い資料(過去の棚)</h2><div class="mut">${i.ref.map(esc).join('<br>')}</div>`:''}
+  ${(i.log||[]).length?`<h2>経過</h2><div class="box">${list(i.log)}</div>`:''}`;
+}
+function asks(){
+  const a=D.items.filter(i=>live(i)&&i.who&&['hand','check','next'].includes(i.who));
+  return `<a class="back" href="#">← 地図</a><h1>あなたに頼んでいること</h1>${tabs('w')}`+
+    (D.works.filter(w=>w.id!=='me').map(w=>{const r=a.filter(i=>i.who===w.id);return `<h2>${esc(w.t)}(${r.length})</h2>${r.map(i=>`<a class="node" href="#n/${i.id}"><span class="t">${esc(i.t)}</span></a>`).join('')||'<div class="mut">なし</div>'}`}).join(''));
+}
+function past(q){
+  const p=D.items.filter(i=>i.st==='past');
+  const f=p.filter(i=>!q||(i.t+(i.now||'')).includes(q));
+  return `<a class="back" href="#">← 地図</a><h1>過去の棚</h1>${tabs('p')}
+  <div class="box warn"><b>既定では読まない</b>ここは過去の記録。いまの決定は地図のノードにあります。経緯が要るときだけ開きます。</div>
+  <div class="box"><b>ファイル(動かしていません)</b><ul>
+  <li>sekai-hex/design/STATE.md(旧・現行状態カード)/ STATE_LOG.md / OVERVIEW.md</li>
+  <li>sekai-hex/design/rag/(ラグのカード34枚。決定は地図へ移行済み。Projects側のカードと試作は12-10に削除済み)</li>
+  <li>sekai-hex/design/cards_old/</li></ul></div>
+  <div class="box"><b>旧アプリ</b>${D.past.map(x=>`<a class="node" href="${esc(x.href)}"><span class="t">${x.icon||''} ${esc(x.t)}</span></a>`).join('')}</div>
+  <input type="search" id="q" placeholder="過去の項目を絞り込み" value="${esc(q||'')}" oninput="go(this.value)">
+  <h2>過去の項目(${f.length}/${p.length})</h2>${f.slice(0,80).map(i=>`<a class="node" href="#n/${i.id}"><span class="t">${esc(i.t)}</span></a>`).join('')}`;
+}
+function go(q){const a=document.getElementById('app');a.innerHTML=past(q);const e=document.getElementById('q');e.focus();e.setSelectionRange(q.length,q.length)}
+function render(){
+  const h=location.hash.slice(1);
+  document.getElementById('app').innerHTML=!h?home():h.startsWith('n/')?node(h.slice(2)):h==='w'?asks():h==='p'?past(''):home();
+  window.scrollTo(0,0);
+}
+fetch('items.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;d.items.forEach(i=>BY[i.id]=i);render();addEventListener('hashchange',render)}).catch(e=>{document.getElementById('app').textContent='読み込めませんでした: '+e});
+</script></body></html>

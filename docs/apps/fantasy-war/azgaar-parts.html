@@ -1,0 +1,73 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Azgaarの部品: 入力と出力の表</title>
+<style>:root{color-scheme:light dark}body{margin:0;font:15px/1.7 -apple-system,"Hiragino Sans",sans-serif;background:#f7f7f8;color:#1c1c1f}
+@media(prefers-color-scheme:dark){body{background:#17181c;color:#eaeaec}}
+main{max-width:720px;margin:0 auto;padding:12px 16px 56px}a{color:#2563eb}h1{font-size:1.2rem}h2{font-size:1.05rem;margin:1.5em 0 .3em;border-left:4px solid #2563eb;padding-left:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #8884;padding:6px 7px;vertical-align:top;text-align:left}th{white-space:nowrap}small{color:#888}</style></head><body><main>
+<a href="./">← 管理ページへ</a>
+<h1>Azgaarの借りる部品: 入力と出力の表(ソースを読んだ結果)</h1>
+<p><b>概要:</b> Azgaar(MIT)のソースと設計書(docs/architecture)を読み、借りる候補の川・道・国境が「何を受け取り、何を返すか」を表にした。<b>動かした実測ではなく、読んだ結果</b>。読んで分からない所だけを、あとで動かして確かめる。(2026-11-16)</p>
+<p><small>設計書は存在する: data-model.md(データの全項目)、generation-pipeline.md(生成の順序)、module-guide.md。以前「確認していない」と答えたのは誤りだった。</small></p>
+
+<h2>1. 生成の順序(設計書より)</h2>
+<p>…降水 → 区画の作り直し → <b>川</b> → 生物区 → … → 文化 → <b>街</b> → <b>国</b> → <b>道</b> → … → 経済 → 軍。<br>道は、街と国のあとに作られる。つまり<b>道は街の位置を入力にする</b>。</p>
+
+<h2>2. 部品ごとの入力と出力</h2>
+<table>
+<tr><th>部品</th><th>入力(読むデータ)</th><th>出力(作るデータ)</th><th>注意</th></tr>
+<tr><th>川<br>Rivers.generate<br>(約1000行)</th><td>マスの標高・位置・隣接、降水(grid.cells.prec)、地物(島・湖)</td><td>川の一覧(pack.rivers)、マスごとの川番号・水量・合流量(cells.r / fl / conf)</td><td>くぼ地の処理で、標高を一部書き換える。降水が先に要る(気温・降水の段も)。単独で14段まで動かすのは実測済み(約0.5秒)</td></tr>
+<tr><th>道<br>Routes.generate<br>(約1100行)</th><td>マスの標高・生物区・位置・隣接・街番号・入り江(haven)・距離場・川番号、生物区の住みやすさ、<b>街の一覧(マス・座標・首都か・港か・島番号)</b>、川(航行できるか・流路)、気温</td><td>道の一覧(pack.routes: 種類・通るマス・座標)、マスどうしのつながり(cells.routes)</td><td>街が入力なので、<b>街の配置は自作側から渡せる</b>。費用は「距離×住みやすさ×標高×(既存の道なら半分)×(街のマス以外は3倍)」。道に名前を付ける処理が同居(使わない)</td></tr>
+<tr><th>国境<br>States.expandStates + normalize<br>(約90行)</th><td>マスの隣接・文化・住みやすさ得点(cells.s)・標高・生物区・地物・川・距離場、国の中心・文化・型・拡張力、首都の街、文化の中心、成長率の設定</td><td>マスごとの国番号(cells.state)、街ごとの国番号</td><td>文化と「住みやすさ得点」が入力に要る。States モジュールは財政・外交・遠征まで含む約1760行で、国境の部分だけが約90行。借りるのはその部分だけ</td></tr>
+</table>
+
+<h2>3. 読んで分かったこと</h2>
+<ul>
+<li><b>道は街から、国境は文化と首都から</b>決まる。街・文化・首都を作る側(自作)が、先に要る。</li>
+<li>川は地形だけで決まるので、最も独立している。道と国境は、街・文化のデータを受け取る形にすれば借りられる見込み。</li>
+<li>Azgaarの内部は、<code>pack</code>(区画データ)を全部が共有する作りで、部品が<b>pack の決まった項目を読み書き</b>する。借りるなら、<b>同じ項目名・形のデータを用意して渡す</b>のが最短。(要検証)</li>
+</ul>
+
+<h2>4. 国境の部品が読む項目の全部(読んで確定。「暗黙」ではなく、コードに書いてある)</h2>
+<table>
+<tr><th>読む項目</th><th>その項目を作る段</th></tr>
+<tr><td>マスの隣接(c)・標高(h)・距離場(t)・地物番号(f)</td><td>格子・標高・地物の段(自作側の地形)</td></tr>
+<tr><td>川番号(r)・水量(fl)</td><td>川の段</td></tr>
+<tr><td>生物区(biome)、生物区ごとの移動費用(biomes[].cost)</td><td>生物区の段</td></tr>
+<tr><td>住みやすさ得点(cells.s)</td><td>PopulationModule.rankCells。生物区の住みやすさ・水量・合流量・標高・海岸・入り江・港・面積・資源(good)から計算する</td></tr>
+<tr><td>文化番号(cells.culture)、文化の中心(cultures[].center)、文化の型(type)</td><td>文化の段(CulturesModule)</td></tr>
+<tr><td>国の元になる首都の街(burg.i / capital / name / cell / culture)</td><td>街の段(自作側が渡す)</td></tr>
+<tr><td>設定: 成長率・大きさのばらつき(options.generation.states)</td><td>設定値</td></tr>
+<tr><td>乱数(Math.random を種つきに差し替えて使う)</td><td>生成の最初に種を設定</td></tr>
+</table>
+<p>国の「名前」と「紋章」(Names / Emblems)は国の作成時に呼ばれるが、国境の計算には関係しない。使わなければ外せる。</p>
+<p><b>結論:</b> 国境を借りるには、<b>文化と住みやすさ得点</b>をこちらで用意する必要がある。住みやすさ得点は計算式(約40行)で、生物区・川・標高・海岸から作れる。文化は「どの文化がどのマスか」を表す番号で、自作側の人口・民族のデータから作れる。</p>
+<h2>5. まだ確かめていない所</h2>
+<ol>
+<li>道の部品が、街の「入り江(haven)」「港」の項目を、自作の配置から得られない場合にどうなるか(コードでは、港のマスは入り江の水マスからしか海に出られない)。</li>
+<li>区画の作り(Voronoi)を、こちらのハニカム方式と合わせるか、区画のまま使って変換するか。</li>
+</ol>
+<h2>6. 自作の最小版を書いた(2026-11-16)</h2>
+<p><b>場所:</b> <code>sekai-hex/design/mapparts/mapparts.js</code>(約330行)と、確認用 <code>test_mapparts.js</code>。元のロジックを読んで、<b>自分のデータの形</b>(<code>g.nb[i]</code>=隣のマス、<code>g.h</code>=標高 など)で書き直した。Azgaarの <code>pack</code>/<code>grid</code> は使わない。ファイルの先頭にAzgaarの著作権表示とMITライセンス全文を付けた。</p>
+<table>
+<tr><th>部品</th><th>写したロジック</th><th>省いた物</th></tr>
+<tr><th>国境</th><td>首都から費用順に同時に広げる処理。費用=文化・人口の元・生物群系・標高・川・海岸の表(型ごとの例外も)。広がりの上限。飛び地やギザギザをならす処理</td><td>固定(lock)された国。湖の特例は、<code>g.lake</code> があれば使う形で残した</td></tr>
+<tr><th>道</th><td>Urquhart網(三角形分割から各三角形の最長辺を除く)。陸路の費用(距離の2乗×住みやすさ×標高×既存道は半額×街以外は3倍)。費用つき最短経路。既存の道に乗った所で区間を分ける。幹線=首都どうし、小道=全ての街</td><td>海路(港と入り江の持ち方を設計で決めてから)。川の蛇行の幾何。三角形分割はライブラリを使わず自作(Bowyer-Watson)</td></tr>
+<tr><th>川</th><td>標高のなめ。くぼ地埋め(元の反復式)。高い所から降水を流して流量を集める。流量30以上で川。合流は流量の多い方が本流。3マス未満は捨てる。合流点の流量</td><td>湖の出口・流入。下刻(川が標高を削る)。蛇行・幅・名前。くぼ地埋めの高速化(後で差し替え)</td></tr>
+</table>
+<h3>動作確認(小さな仮の六角地図 70×56=3,920マス、街40・国6)</h3>
+<p><b>目的:</b> 3部品が、六角格子の隣接でそのまま動き、数が合うかを見る。 <b>結果:</b> 検査14項目すべて合格。所要は川17ms・国境18ms・道44ms。</p>
+<ul>
+<li>川: すべて下る一方、海・縁・他の川のいずれかで終わる。水の上に引かれない。</li>
+<li>国境: 首都は自国。飛び地0。平地・丘で無所属0。高山(標高67以上)は費用が大きく国境の外に残る(元の規則でも同じ性質)。</li>
+<li>道: 同じ陸地の首都どうし、街どうしがすべてつながる。道は陸だけを通る。Urquhart網の辺数は 40点で44辺。</li>
+</ul>
+<p><img src="refs/mapparts_test.jpg" alt="自作版の確認図" style="max-width:100%;border:1px solid #888"><br><small>確認図: 色=国、太い茶線=幹線(赤丸=首都)、細い茶線=小道、青線=川。灰色の中央は国境の外に残った高山。</small></p>
+<h3>わかっていないこと(正直に)</h3>
+<ul>
+<li><b>Azgaar本体の出力との比較はしていない。</b>確かめたのは「性質」(下る・つながる・陸だけ…)だけで、同じ入力で同じ結果になるかは未確認。</li>
+<li>国境の広がりの上限は<b>マス数に比例</b>する。マス数が少ないと高山に届かない。本番のマス数に合わせた設定は設計で決める。</li>
+<li>テストの標高・降水・文化・街は、確認用の仮の作り(自作側の本番の作りではない)。</li>
+<li>残っていた2点のうち、「ハニカムとの対応」は、<b>隣接の配列だけで動く</b>ので問題にならない見込み(確認済み)。「港と入り江」は海路を作る時に決める。</li>
+</ul>
+<p><small>次: 街の配置の手順(街・城・砦・港・施設)を設計案にする。国境・道・川の自作版は、本番の地形で動かして見た目を確かめる。</small></p>
+</main></body></html>
