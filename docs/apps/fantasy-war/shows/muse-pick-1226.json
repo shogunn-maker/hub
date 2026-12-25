@@ -1,0 +1,18 @@
+{
+ "id": "muse-pick-1226",
+ "title": "MUSEの絵21点をハブに入れた",
+ "date": "2026-12-26",
+ "node": "m-collect",
+ "items": [
+  {
+   "name": "風景の背景12枚",
+   "look": "選んだ風景12枚が、欠けずに入っているか",
+   "panels": [{"kind": "image", "label": "風景の背景 12枚", "src": "shows/data/muse_pick_bg.jpg", "alt": "ハブに入れた風景の背景12枚"}]
+  },
+  {
+   "name": "家・巨大樹・氷の海岸・床タイル",
+   "look": "家3枚と巨大樹の背景が透明で、9枚とも欠けずに入っているか",
+   "panels": [{"kind": "image", "label": "そのほか 9枚", "src": "shows/data/muse_pick_other.jpg", "alt": "ハブに入れた家・木・海岸・床タイル9枚"}]
+  }
+ ]
+}
