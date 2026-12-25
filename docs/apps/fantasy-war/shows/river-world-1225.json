@@ -1,0 +1,41 @@
+{
+ "id": "river-world-1225",
+ "title": "川を世界の川に合わせる",
+ "date": "2026-12-25",
+ "node": "m-face28",
+ "items": [
+  {
+   "name": "世界の川の岸",
+   "look": "川の両側に土手と低い湿った所が続き、その外が段丘へ上がり、木や葦が地面に乗っているか",
+   "view": {"az": -0.15, "el": 0.5, "zoom": 1},
+   "panels": [{"kind": "river", "label": "世界の川の近く", "sub": "木と草の形は確認用の仮", "data": "shows/data/far_oka.json", "r": 458, "c": 576, "u": 23620, "size": 170, "step": 2, "parts": true}]
+  },
+  {
+   "name": "前と後(上から見た図)",
+   "look": "前は部品の川(橙)が世界の川(水色)と別の所を流れ、後は濃い青に重なっているか",
+   "panels": [
+    {"kind": "field", "label": "前: 自前の川", "data": "shows/data/river_world_before.json"},
+    {"kind": "field", "label": "後: 世界の川を読む", "data": "shows/data/river_world_after.json"}
+   ]
+  },
+  {
+   "name": "蛇行を足すか(返事がほしい所)",
+   "look": "上=世界の線のまま、下=細かい蛇行を足した案。川らしく見えるのはどちらか",
+   "view": {"az": 0.6, "el": 1.0, "zoom": 1},
+   "panels": [
+    {"kind": "river", "label": "今: 世界の線のまま", "data": "shows/data/far_oka.json", "r": 458, "c": 576, "u": 23500, "size": 700, "step": 5},
+    {"kind": "river", "label": "案: 蛇行を足す", "data": "shows/data/far_oka.json", "r": 458, "c": 576, "u": 23500, "size": 700, "step": 5, "meander": 1}
+   ]
+  },
+  {
+   "name": "検査の結果",
+   "look": "合格が並び、最後の「直していない事」が1つ残っている",
+   "panels": [{"kind": "facts", "rows": [
+     {"k": "世界の川の中を通る線(4か所)", "after": "406 / 406", "unit": "本", "ok": "ok", "note": "ずれは最大で川幅の41%。角を丸めた所だけ"},
+     {"k": "浮いている部品", "after": "0 / 19,498", "unit": "個", "ok": "ok", "note": "水の中や、役の合わない場所にある物も0"},
+     {"k": "面の平均の高さの変わり", "after": "0.09", "unit": "mまで", "ok": "ok", "note": "線は0.2m(案)"},
+     {"k": "直していない: 下流へ向かって谷底が上る線", "after": "279 / 406", "unit": "本", "ok": "ng", "note": "地面の側の問題。上りの真ん中の値は3m、山地で最大560m"}
+   ]}]
+  }
+ ]
+}

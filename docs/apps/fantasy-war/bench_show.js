@@ -12,6 +12,7 @@
 //  facts   数字だけの結果      {rows:[{k,before,after,unit,ok:'ok|ng|info',note}]}
 //  image   絵・画面の写し      {src,alt}
 //  far     風景の見え方(戦略層〜戦術層。face_far.js)  {data:'…face_slice json',c,r,az,km,now:今の見せ方で描く,free:自分で動かす(距離の切りかえと重さの表示)}
+//  river   世界の川の近く(river_reach.js) {data:'…face_slice json',r,c,u:上流の端からのm,size:一辺m,step:網m,parts:部品を置くか,meander:1=蛇行の案,exag:高さの強調}
 //  page    ほかの画面          {src}(地図の3D表示など。最初の画面に確かめる物が映る番地で渡す)
 import * as THREE from 'three';
 const U=p=>new URL(p,import.meta.url).href,D2=Math.PI/180;
@@ -97,6 +98,26 @@ async function surface(box,p){const o=await getJSON(p.data),n=o.n,v=scene(box,0x
  for(let i=0;i<n-1;i++)for(let j=0;j<n-1;j++){const c=new THREE.Color(o.cats[o.cat[i*(n-1)+j]][1]);for(const[a,b]of[[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){P.push(...vt(i+a,j+b));C.push(c.r,c.g,c.b)}}
  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();v.S.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
  g.computeBoundingBox();v.box=g.boundingBox.clone();legend(box,o.cats,o.cat,'一辺 '+Math.round((n-1)*o.step)+'m'+(ex!==1?'・高さは'+ex+'倍に強調':''))}
+// 世界の川の近く: 地面・水・岸の部品を、river_reach.js がその場で世界の川から組む(写しではない)。木と部品の形は確認用の仮の立体
+const RZ=[['川・水','#4f8fb5'],['寄洲','#d9c48f'],['攻撃斜面','#8a6a4a'],['岸','#a79a6b'],['自然堤防','#8fae55'],['後背の低地','#6f9a5e'],['段丘','#b3b66a'],['ほかの地面','#a9b87a']];
+async function river(box,p){const[a,b,c,s]=await Promise.all([import('./river_reach.js'),import('./face_class.js'),import('./face_ground.js'),getJSON(p.data)]),w=s['世界'],G=new c.FaceGround(new b.MapData(s['地面'],{seed:w['種'],W:w.W,H:w.H})),W=new a.WorldRiver(G,{meander:p.meander||0}),line=new a.WorldRiver(G),i=W.index.get(p.r+','+p.c),L=line.fine(i),o=line.at(L,p.u),[X0,Y0]=line.toWorld(L,o.x,o.z);
+ const S=p.size||400,st=p.step||2.5,n=Math.round(S/st)+1,H=S/2,ex=p.exag||1,v=scene(box,0xdfe6ee,false),P=[],C=[],I=[],WP=[],WI=[],used=[],y0=W.waterLevel(W.fine(i),Math.min(p.u,W.fine(i).length)).level,col=RZ.map(z=>new THREE.Color(z[1])),ids=Object.fromEntries(RZ.map((z,k)=>[z[0]==='川・水'?'水':z[0],k])),wet=[];v.S.add(new THREE.AmbientLight(0xffffff,1.5));
+ for(let q=0;q<n;q++)for(let j=0;j<n;j++){const x=j*st-H,z=q*st-H,X=X0+x/L.kx,Y=Y0+z/L.kz,N=W.near(X,Y),h=W.heightAt(X,Y,N),k=ids[W.zone(X,Y,N)],m=N[0],lv=m?W.waterLevel(m.F,m.u).level:-1e9;used.push(k);const t=col[k===0?3:k];P.push(x,(h-y0)*ex,z);C.push(t.r,t.g,t.b);WP.push(x,(lv-y0)*ex,z);wet.push(m&&m.x<m.w*.35+st*2&&h<lv+1.5)}
+ for(let q=0;q<n-1;q++)for(let j=0;j<n-1;j++){const k=q*n+j,f=[k,k+n,k+1,k+1,k+n,k+n+1];I.push(...f);if(wet[k]&&wet[k+1]&&wet[k+n]&&wet[k+n+1])WI.push(...f)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();v.S.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})));
+ const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(WP,3));wg.setIndex(WI);wg.computeVertexNormals();v.S.add(new THREE.Mesh(wg,new THREE.MeshLambertMaterial({color:RZ[0][1],side:THREE.DoubleSide})));
+ let count=0;if(p.parts){const cyl=new THREE.CylinderGeometry(1,1,1,6),cone=new THREE.ConeGeometry(1,1,6),ball=new THREE.IcosahedronGeometry(1,1),T={leaf:0x4f7a35,reed:0x9aa552,bush:0x5f8a3e,sand:0xcdb98a,stone:0x8b8780,bark:0x6b5138},B=new Map(),q4=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
+  const put=(geo,c,pos,sc,ry,dir)=>{const id=geo.uuid+c;if(!B.has(id))B.set(id,{geo,c,m:[]});q4.setFromAxisAngle(up,ry||0);if(dir)q4.setFromUnitVectors(up,dir);B.get(id).m.push(new THREE.Matrix4().compose(pos,q4,sc))},V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+  for(const R of W.reachesNear(X0,Y0,S*.75))for(const c of R.children()){const x=(c.X-X0)*L.kx,z=(c.Y-Y0)*L.kz;if(Math.abs(x)>H-2||Math.abs(z)>H-2)continue;count++;const y=(c.lowY-y0)*ex-c.embed;
+   for(const e of c.part.placements()){const A=V3(x+e.at[0],y+e.at[1],z+e.at[2]);
+    if(e.kind==='trunk_seg'){const D=V3(x+e.to[0],y+e.to[1],z+e.to[2]).sub(A),l=D.length();put(cyl,T.bark,A.addScaledVector(D,.5),V3(e.r,l,e.r),0,D.normalize())}
+    else if(e.kind==='canopy_cone')put(cone,0x3f6a38,A,V3(...e.size),e.ry);else if(e.kind==='canopy_layer')put(ball,0x46703a,A,V3(...e.size),e.ry);else if(e.kind==='canopy_blob')put(ball,T.leaf,A,V3(...e.size),e.ry);
+    else if(e.kind==='droop')put(ball,0x7f9f4c,A.add(V3(0,-e.size[1]*.5,0)),V3(e.size[0],e.size[1]*.5,e.size[2]),e.ry);
+    else if(e.kind==='reed_piece')put(cone,T.reed,A.add(V3(0,e.size[1]/2,0)),V3(e.size[0]*.3,e.size[1],e.size[2]*.3),e.ry);
+    else if(e.kind==='root_wedge'||e.kind==='root_piece')put(ball,T.bark,A,V3(e.size[0]*.5,e.size[1]*.5,e.size[2]*.5),e.ry);
+    else put(ball,T[e.kind.replace('_piece','')]||T[e.mat],A.add(V3(0,e.size[1]*.35,0)),V3(e.size[0]*.6,e.size[1]*.5,e.size[2]*.6),e.ry)}}
+  for(const{geo,c,m}of B.values()){const im=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:c,flatShading:true}),m.length);m.forEach((x,k)=>im.setMatrixAt(k,x));im.frustumCulled=false;v.S.add(im)}}
+ g.computeBoundingBox();v.box=g.boundingBox.clone();box.dataset.parts=count;legend(box,RZ,used,'一辺 '+S+'m・川幅 約'+Math.round(W.fine(i).w)+'m'+(ex!==1?'・高さは'+ex+'倍に強調':''))}
 const legend=(box,cats,used,ex)=>{const u=new Set(used);box.appendChild(el('div','lg',cats.map((c,i)=>u.has(i)?'<span><i style="background:'+c[1]+'"></i>'+esc(c[0])+'</span>':'').join('')+(ex?'<span>'+esc(ex)+'</span>':'')))};
 async function field(box,p){const o=await getJSON(p.data),cv=el('canvas');box.appendChild(cv);
  const d=()=>{const w=cv.clientWidth,h=cv.clientHeight,pr=Math.min(2,devicePixelRatio||1);cv.width=w*pr;cv.height=h*pr;const g=cv.getContext('2d');g.scale(pr,pr);const top=40,bot=38,s=Math.min((w-16)/o.w,(h-top-bot)/o.h),x0=(w-s*o.w)/2,y0=top+(h-top-bot-s*o.h)/2;
@@ -142,7 +163,7 @@ function farFrame(v){v.on=0;if(!v.cv.isConnected)return v.wait.splice(0).forEach
  const w=v.cv.clientWidth,h=v.cv.clientHeight,pr=Math.min(2,devicePixelRatio||1),W=Math.round(w*pr),H=Math.round(h*pr),g=renderer(),F=v.F,c=v.cam;if(!W||!H)return;if(v.cv.width!==W||v.cv.height!==H){v.cv.width=W;v.cv.height=H}const s=g.getSize(new THREE.Vector2());if(s.x!==W||s.y!==H)g.setSize(W,H,false);
  const D=v.km*1000,e=Math.max(6,Math.min(85,elOf(v.km)+v.de))*D2,x=v.p.c*F.mx,z=v.p.r*F.mz,y=Math.max(0,v.y??=F.heightAt(x,z));c.aspect=W/H;c.near=Math.max(300,D*.05);c.position.set(x+D*Math.cos(e)*Math.sin(v.az),y+D*Math.sin(e),z+D*Math.cos(e)*Math.cos(v.az));c.lookAt(x,y,z);
  v.left=F.update(c,H,v.p.free?3:12);g.setRenderTarget(null);const gl=g.getContext(),px=new Uint8Array(4),end=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(!v.left)end();const t=performance.now();g.render(F.scene,c);if(!v.left){end();const q=performance.now()-t;v.ms=v.ms?v.ms*.8+q*.2:q}v.cv.getContext('2d').drawImage(g.domElement,0,0);v.info();if(v.left||v.to)kick(v);else v.wait.splice(0).forEach(f=>f())}
-const KINDS={far,house:place,part:place,surface,field,line,facts,image,page,bench};
+const KINDS={river,far,house:place,part:place,surface,field,line,facts,image,page,bench};
 
 // ---- 1画面を組む ----
 const fail=m=>window.__show.errors.push(m);window.__show={ready:false,errors:[],views:()=>views,fars:()=>FARS,pts:()=>PTS,drawNow};
