@@ -177,3 +177,7 @@ glass(窓のガラス)は絵を作っていない(透ける物は色と透明度
 作り方: 画像を作るAI **Z-Image-Turbo**(Tongyi-MAI/Z-Image-Turbo。モデルの権利は **Apache License 2.0**。Hugging Face の Space の道具から呼んだ)で1枚作り、縁の模様を外して真ん中の400×400を切り出し、上下左右に鏡写しで並べて 512×512 のつながる絵にした(2×2 に並べて継ぎ目が見えないことを目で確かめた)。材料キー tile_turq(ペルシャのモスクの丸屋根と門の縁)。
 依頼文(英語): "flat orthographic seamless texture of persian turquoise and cobalt blue glazed ceramic tile mosaic covering a mosque dome, small repeating geometric pattern, even lighting, no perspective, no shadows, photographic"
 権利の注意: 作った絵の使い方は、モデルの Apache-2.0 の権利と Space の使い方の決まりに拠る。写真の素材ではない。
+
+## MUSE で作った床タイル4枚(2026-12-26・項目 m-collect)
+castle_floor_tile_kr_dancheong.jpg(朝鮮)・oc_tapa(オセアニア)・an_step(アンデス)・af_mudcloth(アフリカ)。ユーザーが Meta の AI「MUSE」で作り、ハブに入れる物として選んだ。512×512 のまま。材料キーは未登録で、まだどの部品にも使っていない。
+権利の注意: AI が作った絵。詳しくは ../../../../sekai-hex/assets/CREDITS_muse.md。
