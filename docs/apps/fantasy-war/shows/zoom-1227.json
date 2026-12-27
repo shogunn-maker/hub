@@ -1,0 +1,100 @@
+{
+ "id": "zoom-1227",
+ "title": "世界地図から戦場まで切れ目なく近づく 第1版(種36の世界)",
+ "date": "12-27",
+ "node": "m-facezoom",
+ "items": [
+  {
+   "name": "近づく(雪の山と森)",
+   "look": "開くと自動で、世界地図から森の中まで近づきます。途中で切れたり、急に別の絵に変わったりしないか",
+   "panels": [
+    {
+     "kind": "zoom",
+     "label": "指で動かせます",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 12000,
+     "free": true,
+     "auto": true
+    }
+   ]
+  },
+  {
+   "name": "近づく(平野の森)",
+   "look": "同じ仕組みで、別の場所へ。世界地図の絵が本物らしい地表に変わる所と、森が立体の木に変わる所",
+   "panels": [
+    {
+     "kind": "zoom",
+     "label": "指で動かせます",
+     "data": "shows/data/zoom_oka.json",
+     "X": 579.7,
+     "Y": 465.5,
+     "km": 12000,
+     "free": true,
+     "auto": true
+    }
+   ]
+  },
+  {
+   "name": "段ごとの見え方(遠い側)",
+   "look": "世界地図の絵が、遠い景色へ変わっていくか",
+   "panels": [
+    {
+     "kind": "zoom",
+     "label": "世界地図・12000km",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 12000
+    },
+    {
+     "kind": "zoom",
+     "label": "変わる途中・4500km",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 4500
+    },
+    {
+     "kind": "zoom",
+     "label": "遠い景色・310km",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 310
+    }
+   ]
+  },
+  {
+   "name": "段ごとの見え方(近い側)",
+   "look": "絵の森が、近づくと立体の木に変わるか",
+   "panels": [
+    {
+     "kind": "zoom",
+     "label": "地方・16km",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 16
+    },
+    {
+     "kind": "zoom",
+     "label": "戦域・1.4km",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 1.4
+    },
+    {
+     "kind": "zoom",
+     "label": "戦場・127m",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 0.127
+    }
+   ]
+  }
+ ]
+}

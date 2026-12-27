@@ -55,10 +55,13 @@ export class FaceGround {
         const rr = hash3(Math.round(a[0] * 4096), Math.round(a[1] * 4096), it, seed) * 0.5; o.push([(a[0] + b[0]) / 2 - dy / l * rr * l * 0.35, (a[1] + b[1]) / 2 + dx / l * rr * l * 0.35], b); } pts = o; }
       L.push({pts, w: 3 * Math.sqrt(q), q, r, c});
     }
-    const grid = new Map(), key = (X, Y) => Math.floor(X * 20) + ',' + Math.floor(Y * 20);   // 入れ物は1/20マス(約1.4km)
+    const key = (X, Y) => Math.floor(X * 20) + ',' + Math.floor(Y * 20);   // 入れ物は1/20マス(約1.4km)
+    // 場所から川を引く表は、要る時(riverAt など)にだけ作る。線だけ要る見せ方では作らない(大きい切り出しで数秒かかるため)
+    let gr = null; const build = () => { const grid = new Map();
     L.forEach((ln, li) => { for (let m = 1; m < ln.pts.length; m++) { const a = ln.pts[m - 1], b = ln.pts[m]; for (let t = 0; t <= 1; t += 0.25) { const X = a[0] + (b[0] - a[0]) * t, Y = a[1] + (b[1] - a[1]) * t;
       for (let p = -1; p <= 1; p++) for (let s = -1; s <= 1; s++) { const kk = (Math.floor(X * 20) + p) + ',' + (Math.floor(Y * 20) + s); if (!grid.has(kk)) grid.set(kk, new Set()); grid.get(kk).add(li * 1000 + m); } } } });
-    return (this._rv = {lines: L, grid, key});
+    return grid; };
+    return (this._rv = {lines: L, get grid() { return gr || (gr = build()); }, key});
   }
   riverAt(X, Y) { const R = this.rivers(), set = R.grid.get(R.key(X, Y)); let best = 1e9, w = 0; if (!set) return [best, w]; const [mx, mz] = this.mPerPx(Y);
     for (const id of set) { const ln = R.lines[Math.floor(id / 1000)], m = id % 1000, a = ln.pts[m - 1], b = ln.pts[m], ax = (a[0] - X) * mx, ay = (a[1] - Y) * mz, bx = (b[0] - X) * mx, by = (b[1] - Y) * mz, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;

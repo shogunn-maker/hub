@@ -1,12 +1,13 @@
 # face_slice.py — 世界フォルダから、28.6km面の試験と見せ方に使う「地図データの切り出し」を書き出す(項目 m-face28cls・本線③)。2026-12-23。
 # 形は townsim.py の「地面」(ground_of)と同じ欄で、大きさ n×n を選べる。地図データの中身は読むだけで、何も作り直さない。
-# 使い方: python3 -I face_slice.py <世界フォルダ> <出力.json> [--town <街のid>] [--n 15]
+# 使い方: python3 -I face_slice.py <世界フォルダ> <出力.json> [--town <街のid>] [--n 15] [--at 行,列]
+#   --at を付けると、その行と列を左上にする(世界全体の絵を分けて焼く時。zoom_globe.mjs)
 #   --town を省くと、near_towns.json の街のうち段階が一番大きい街(同じなら人口の多い街)のマスを真ん中にする。
 # 出力: {世界:{種,W,H,辺km}, 地面:{行,列,n,辺km,欄…}, 街:[切り出しの中の市場町より上の街], 範囲:{街のid: near_towns.json の範囲}, 真ん中:{id,x,y}}
 import json, os, sys
 import numpy as np
 
-def main(d, out, town=None, n=15):
+def main(d, out, town=None, n=15, at=None):
     tz = np.load(os.path.join(d, 'terrain.npz')); el = tz['elev_m'].astype(np.float32); kmpx = float(tz['km_per_px']); H, W = el.shape
     kind = np.load(os.path.join(d, 'climate', 'map.npz'))['kind']
     kop = np.load(os.path.join(d, 'climate', 'koppen.npz'))['code']; kop = np.repeat(np.repeat(kop, 2, 0), 2, 1)
@@ -16,7 +17,7 @@ def main(d, out, town=None, n=15):
     near = json.load(open(os.path.join(d, 'town', 'near_towns.json')))['街']; towns = json.load(open(os.path.join(d, 'town', 'towns.json')))['街']
     seed = json.load(open(os.path.join(d, 'world.json'))).get('seed', 36)
     c0t = next(t for t in near + towns if t['id'] == town) if town is not None else max(near, key=lambda t: (t['段階'], t['人口']))
-    r0, c0 = int(c0t['y']) - n // 2, int(c0t['x']) - n // 2
+    r0, c0 = at or (int(c0t['y']) - n // 2, int(c0t['x']) - n // 2)
     rr = np.clip(np.arange(r0, r0 + n), 0, H - 1)[:, None]; cc = (np.arange(c0, c0 + n) % W)[None, :]
     R, C = np.broadcast_to(rr, (n, n)).ravel(), np.broadcast_to(cc, (n, n)).ravel()
     down = []
@@ -40,4 +41,5 @@ def main(d, out, town=None, n=15):
 
 if __name__ == '__main__':
     a = sys.argv[1:]; town = int(a[a.index('--town') + 1]) if '--town' in a else None; n = int(a[a.index('--n') + 1]) if '--n' in a else 15
-    main(a[0], a[1], town, n)
+    at = tuple(int(v) for v in a[a.index('--at') + 1].split(',')) if '--at' in a else None
+    main(a[0], a[1], town, n, at)

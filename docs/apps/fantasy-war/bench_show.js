@@ -12,6 +12,7 @@
 //  facts   数字だけの結果      {rows:[{k,before,after,unit,ok:'ok|ng|info',note}]}
 //  image   絵・画面の写し      {src,alt}
 //  far     風景の見え方(戦略層〜戦術層。face_far.js)  {data:'…face_slice json',c,r,az,km,now:今の見せ方で描く,free:自分で動かす(距離の切りかえと重さの表示)}
+//  zoom    世界地図から戦場まで1つのカメラで近づく(face_zoom.js) {data:'…zoom_data.mjs の json',X,Y:見る点(世界の画素),az,km,free:自分で動かす,auto:開いたら自動で近づく}
 //  river   世界の川の近く(river_reach.js) {data:'…face_slice json',r,c,u:上流の端からのm,size:一辺m,step:網m,parts:部品を置くか,meander:1=蛇行の案,exag:高さの強調}
 //  page    ほかの画面          {src}(地図の3D表示など。最初の画面に確かめる物が映る番地で渡す)
 import * as THREE from 'three';
@@ -38,7 +39,7 @@ body.show{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area
 .fa.nl{padding-top:8px}.fa div.r{border-top:1px solid var(--bd);padding:7px 0}.fa div.r:first-child{border-top:0}
 .fa .k{font-size:.84rem;color:var(--mu)}.fa .v{font-size:1.4rem;font-weight:700;line-height:1.35}.fa .v span{font-size:.86rem;font-weight:500;color:var(--mu)}
 .fa .n{font-size:.8rem;color:var(--mu)}.fa .lv{float:right;margin-top:4px;font-size:.78rem}
-.fb{position:absolute;left:6px;right:6px;bottom:6px;z-index:2;display:flex;gap:6px}.fb button{flex:1;min-height:48px;font-size:.8rem;line-height:1.25;padding:2px}
+.fb{position:absolute;left:6px;right:6px;bottom:6px;z-index:2;display:flex;gap:6px}.zp{position:absolute;right:8px;top:8px;z-index:3;min-height:48px;padding:4px 16px;font-size:1rem;font-weight:600}.fb button{flex:1;min-height:48px;font-size:.8rem;line-height:1.25;padding:2px}
 .sf{flex:none;display:flex;gap:8px;align-items:center;padding:6px 10px 8px;font-size:.84rem}.sf .m{flex:1;text-align:center;min-width:0;line-height:1.3}
 .sf button{min-height:44px;min-width:64px;font-size:.92rem}.sf button:disabled{opacity:.3}.sf a{color:var(--ac)}
 `));
@@ -163,7 +164,27 @@ function farFrame(v){v.on=0;if(!v.cv.isConnected)return v.wait.splice(0).forEach
  const w=v.cv.clientWidth,h=v.cv.clientHeight,pr=Math.min(2,devicePixelRatio||1),W=Math.round(w*pr),H=Math.round(h*pr),g=renderer(),F=v.F,c=v.cam;if(!W||!H)return;if(v.cv.width!==W||v.cv.height!==H){v.cv.width=W;v.cv.height=H}const s=g.getSize(new THREE.Vector2());if(s.x!==W||s.y!==H)g.setSize(W,H,false);
  const D=v.km*1000,e=Math.max(6,Math.min(85,elOf(v.km)+v.de))*D2,x=v.p.c*F.mx,z=v.p.r*F.mz,y=Math.max(0,v.y??=F.heightAt(x,z));c.aspect=W/H;c.near=Math.max(300,D*.05);c.position.set(x+D*Math.cos(e)*Math.sin(v.az),y+D*Math.sin(e),z+D*Math.cos(e)*Math.cos(v.az));c.lookAt(x,y,z);
  v.left=F.update(c,H,v.p.free?3:12);g.setRenderTarget(null);const gl=g.getContext(),px=new Uint8Array(4),end=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(!v.left)end();const t=performance.now();g.render(F.scene,c);if(!v.left){end();const q=performance.now()-t;v.ms=v.ms?v.ms*.8+q*.2:q}v.cv.getContext('2d').drawImage(g.domElement,0,0);v.info();if(v.left||v.to)kick(v);else v.wait.splice(0).forEach(f=>f())}
-const KINDS={river,far,house:place,part:place,surface,field,line,facts,image,page,bench};
+// 世界地図から戦場まで切れ目なく: 1本指=向きと角度、2本指=距離と場所。▶ で自動で近づく(絵が追いつかない時は、近づく速さをゆるめて待つ)
+const ZL=[[12000,'世界地図'],[310,'遠い景色'],[16,'地方'],[1.4,'戦域'],[.127,'戦場']],ZD=new Map(),kmT=k=>k<1?Math.round(k*1000)+'m':k<10?k.toFixed(1)+'km':Math.round(k)+'km';
+async function zoomKit(p){if(!ZD.has(p.data))ZD.set(p.data,(async()=>{const[a,s,...tx]=await Promise.all([import('./face_zoom.js'),getJSON(p.data),...['map','land'].map(async k=>{const r=await fetch(U('shows/data/globe36_'+k+'.webp'));if(!r.ok)throw new Error('世界の絵が読めない');const t=new THREE.Texture(await createImageBitmap(await r.blob(),{premultiplyAlpha:'none'}));t.flipY=false;t.wrapS=THREE.RepeatWrapping;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=8;t.needsUpdate=true;return t})]),{ground,towns}=a.openSlice(s);return new a.FaceZoom(THREE,renderer(),ground,towns,{map:tx[0],land:tx[1]})})());return ZD.get(p.data)}
+async function zoom(box,p){const cv=el('canvas','d3');box.appendChild(cv);const F=await zoomKit(p),v={cv,F,p,km:p.km||12000,X:p.X,Y:p.Y,az:p.az||0,de:0,cam:new THREE.PerspectiveCamera(38,1,1,1e6),left:1,ms:0,on:0,wait:[]};FARS.push(v);let play=null;
+ const go=(k,rate)=>{v.to=k;v.rate=rate;v.last=0;kickZ(v)},stop=()=>{v.to=0;if(play)play.textContent='▶ 近づく'};
+ if(p.free){const inf=el('div','lg');inf.style.bottom='60px';box.appendChild(inf);const bar=el('div','fb');ZL.forEach(([k,n])=>{const b=el('button','',n+'<br>'+kmT(k));b.onclick=()=>{stop();v.de=0;go(k,2.2)};bar.appendChild(b)});box.appendChild(bar);
+  play=el('button','zp','▶ 近づく');play.onclick=()=>{if(v.to){stop();return}if(v.km<.2)v.km=12000;v.de=0;play.textContent='■ 止める';go(.127,.5)};box.appendChild(play);v.done=()=>{play.textContent='▶ 近づく'};
+  v.info=()=>{const i=F.info();inf.innerHTML='<span>カメラまで '+kmT(v.km)+'</span><span>立体の木 '+i.trees.toLocaleString()+'本</span><span>絵のメモリ '+Math.round(i.mb)+'MB</span><span>1コマ '+v.ms.toFixed(0)+'ミリ秒</span>'}}else v.info=()=>{};
+ const P=new Map();let pd=0,pm=null;const mid=()=>{const a=[...P.values()];return[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2]},gap=()=>{const a=[...P.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])},near=k=>{v.km=Math.max(.1,Math.min(14000,v.km*k));kickZ(v)};
+ // 場所の移動は、切り出しの中だけ(端から少し内側まで)
+ const pan=(dx,dy)=>{const s=v.km*1000*2*Math.tan(19*D2)/cv.clientHeight,a=v.az*D2,M=F.map,e=-dx*s*Math.cos(a)-dy*s*Math.sin(a),n=dx*s*Math.sin(a)-dy*s*Math.cos(a),lim=(x,o)=>Math.max(o+M.n*.2,Math.min(o+M.n*.8,x));v.X=lim(v.X+e/(F.mz*Math.max(.2,Math.cos(F.lat))),M.c0);v.Y=lim(v.Y+n/F.mz,M.r0)};
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);pd=0;pm=null;stop()});
+ cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){v.az-=dx*.35;v.de=Math.max(-20,Math.min(50,v.de+dy*.15));kickZ(v)}else if(P.size===2){const g=gap(),m=mid();if(pm)pan(m[0]-pm[0],m[1]-pm[1]);if(pd)near(pd/g);pd=g;pm=m}});
+ const up=e=>{P.delete(e.pointerId);pd=0;pm=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('wheel',e=>{e.preventDefault();stop();near(1+e.deltaY*.001)},{passive:false});
+ await(FQ=FQ.then(()=>new Promise(f=>{v.wait.push(f);kickZ(v)})));if(p.auto&&play)setTimeout(()=>{if(cv.isConnected&&!v.to&&v.km===(p.km||12000))play.onclick()},2500)}
+function kickZ(v){if(!v.on){v.on=1;requestAnimationFrame(t=>{v.on=0;try{zoomFrame(v,t)}catch(e){fail(e.message);v.wait.splice(0).forEach(f=>f())}})}}
+function zoomFrame(v,now){if(!v.cv.isConnected)return v.wait.splice(0).forEach(f=>f());const dt=v.last?Math.min(.1,(now-v.last)/1000):0;v.ms=v.last?v.ms*.9+(now-v.last)*.1:v.ms;v.last=now;
+ if(v.to){const k=Math.log(v.to/v.km),s=v.rate*dt*(v.q>6?.12:1);if(Math.abs(k)<=s){v.km=v.to;v.to=0;v.done?.()}else v.km*=Math.exp(Math.sign(k)*s)}
+ const w=v.cv.clientWidth,h=v.cv.clientHeight,pr=Math.min(2,devicePixelRatio||1),W=Math.round(w*pr),H=Math.round(h*pr),g=renderer(),F=v.F,c=v.cam;if(!W||!H)return kickZ(v);if(v.cv.width!==W||v.cv.height!==H){v.cv.width=W;v.cv.height=H}const s=g.getSize(new THREE.Vector2());if(s.x!==W||s.y!==H)g.setSize(W,H,false);
+ c.aspect=W/H;F.aim(c,v.X,v.Y,v.km,v.az,v.de);v.q=F.update(c,H*.7,v.p.free?3:12);if(!v.q)v.left=0;g.setRenderTarget(null);g.render(F.scene,c);v.cv.getContext('2d').drawImage(g.domElement,0,0);v.info();if(v.q||v.to)kickZ(v);else{v.last=0;v.wait.splice(0).forEach(f=>f())}}
+const KINDS={river,far,zoom,house:place,part:place,surface,field,line,facts,image,page,bench};
 
 // ---- 1画面を組む ----
 const fail=m=>window.__show.errors.push(m);window.__show={ready:false,errors:[],views:()=>views,fars:()=>FARS,pts:()=>PTS,drawNow};
