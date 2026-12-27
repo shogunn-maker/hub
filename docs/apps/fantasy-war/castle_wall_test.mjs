@@ -54,7 +54,7 @@ for (const sk in SITES) for (const cu of cults) for (const s of seeds) {
   if (site.closed && W.style.towers !== false) ok(site.pts.every(p => W.members.tower.some(e => Math.hypot(e.at[0] - p[0], e.at[2] - p[1]) < 0.5)), '角の塔 ' + tag);
 }
 // 似合う文化: その文化の造りがある文化では、その造りがいちばん多く選ばれる
-for (const [cu, id] of [['ru', 'ws_ru'], ['jp', 'ws_jp'], ['me', 'ws_me'], ['cn', 'ws_cn'], ['eu', 'ws_west'], ['fant', 'ws_west']]) {
+for (const [cu, id] of [['ru', 'ws_ru'], ['id', 'ws_id'], ['jp', 'ws_jp'], ['me', 'ws_me'], ['cn', 'ws_cn'], ['eu', 'ws_west'], ['fant', 'ws_west']]) {
   let k = 0; for (let s = 1; s <= 40; s++) { const W = new cm.CastleWallLine(null, {site: {kind: 'line', ...SITES.open_l}, cons: {culture: cu}, reg: R}, s); W.fill(); if (W.style.id === id) k++; }
   ok(k >= 24, '似合う造り ' + cu + ' → ' + id + ' ' + k + '/40');
 }

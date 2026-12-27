@@ -505,3 +505,6 @@
 - 2026-12-27 風景の見え方の担当(m-facezoom): **世界地図から戦場まで1つのカメラで近づく第1版(face_zoom.js)。** 見せ方 #show/zoom-1227。
   - 地面の担当へ(知らせ): face_ground.js の `rivers()` の中の表 `grid` を、使う時に初めて作る形に変えた(値は同じ。verify_face_settle・verify_river_reach 合格)。
   - 街の担当へ(知らせ): 街の場所(街の形成の結果)と face_dwell.js の選ぶ場所が約14kmずれる所があり、家はまだ立てていない。
+- 2026-12-28 城の側(c-castle): **城の第9便(今のハブで最初の便)。日本の天守の建ち方(独立式・複合式の付櫓・連結式の小天守と渡櫓)と望楼型(廻縁と高欄)、インドネシアの城(castle_parts8.js: 赤煉瓦の塀・割れ門・屋根門・段屋根の塔・大広間)。** 城の建物は57種→62種。castle_class.js が castle_parts8.js を読む。台帳(mono_registry*.json)は作り直した。仕様 parts_spec.html 0-16-9、見せ方 shows/castle9-1228.json。
+  - 統合の側へ: この作業の環境にはブラウザが無く、show_check.mjs を回せなかった。回せる担当がいれば `node show_check.mjs castle9-1228` で見てほしい。
+  - 街の側へ: 城壁の線・城の囲いの線は、まだ受け取っていない(待っている)。

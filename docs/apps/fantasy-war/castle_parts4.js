@@ -293,10 +293,23 @@ for(const [id,k,nm] of[['ck_jp2_ishiotoshi','plaster','石落とし'],['ck_jp2_i
  slab(B,'kawara',[-1.05,2.1,.85],[1.05,2.1,.85],[1.05,2.55,-.02],[-1.05,2.55,-.02],[0,-6,.3],.12,'plaster|0.93')});
 // 輪の屋根(5重と3重の天守の重の間)と最上の入母屋
 const TEN5={W:[20,18,16,14,12],D:[16,14,12,10,8]},TEN3={W:[16,14,12],D:[12,10,8]};// すぼまりはどの重も片側1m(軒の高さがそろう)
-const nokiSet=new Set();for(const T of[TEN5,TEN3])for(let i=0;i+1<T.W.length;i++)nokiSet.add([T.W[i],T.D[i],T.W[i+1],T.D[i+1]].join(','));
+// 小天守(12-28 第9便・連結式の天守の脇): 3重 12×10・10×8・8×6m
+const TENS={W:[12,10,8],D:[10,8,6]};
+const nokiSet=new Set();for(const T of[TEN5,TEN3,TENS])for(let i=0;i+1<T.W.length;i++)nokiSet.add([T.W[i],T.D[i],T.W[i+1],T.D[i+1]].join(','));
 for(const k of nokiSet){const [W,D,Wu,Du]=k.split(',').map(Number);part(`ck_jp2_noki_${W}x${D}_${Wu}x${Du}`,`反りの腰屋根(${W}×${D}m→${Wu}×${Du}m)`,
  `${W}×${D}m の重の上の輪の屋根。軒は${OV2}m 出て壁の上の端より下がり、上の重(${Wu}×${Du}m)の壁へ、はじめゆるく上ほど立つ反りで上がる。四隅の軒は0.45m 持ち上がり、隅棟と小さな鬼瓦。軒裏は白い漆喰、軒先に白い帯`,MQ,B=>noki(B,W/2,D/2,Wu/2,Du/2))}
 part('ck_jp2_irimoya_12x8','入母屋の反り屋根(12×8m・天守の最上重)','12×8m の最上重の入母屋の屋根。前から見た線は軒から棟まで一続きの反り、四隅の軒が持ち上がる。妻は白壁・白い破風板・金の懸魚、大棟の両端に金の鯱',MQ,B=>irimoya2(B,6,4));
+part('ck_jp2_irimoya_8x6','入母屋の反り屋根(8×6m・小天守の最上重)','8×6m の小天守の最上重の入母屋の屋根。反り・四隅の持ち上がり・白い妻と破風板・金の懸魚・小さな金の鯱',MQ,B=>irimoya2(B,4,3,{shachiSc:.8}));
+// 廻縁と高欄(12-28 第9便・望楼型の天守の最上重): 最上重の壁のまわりに出る縁(幅1m)と黒い高欄。原点は最上重の床の真ん中から 1.15m 上(下の腰屋根が壁に当たる高さより上)
+function mawari(B,hx,hz){const w=1.0,ox=hx+w,oz=hz+w,t=.14,K='plank_siding|0.32',R='plank_siding|0.22';
+ const top=[[[-hx,0,hz],[hx,0,hz],[ox,0,oz],[-ox,0,oz]],[[hx,0,hz],[hx,0,-hz],[ox,0,-oz],[ox,0,oz]],[[hx,0,-hz],[-hx,0,-hz],[-ox,0,-oz],[ox,0,-oz]],[[-hx,0,-hz],[-hx,0,hz],[-ox,0,oz],[-ox,0,-oz]]];
+ for(const q of top){quad(B,K,...q,[0,-5,0]);quad(B,K,...q.map(p=>[p[0],-t,p[2]]),[0,5,0])}
+ for(const [a,b] of[[[-ox,0,oz],[ox,0,oz]],[[ox,0,oz],[ox,0,-oz]],[[ox,0,-oz],[-ox,0,-oz]],[[-ox,0,-oz],[-ox,0,oz]]]){quad(B,K,a,b,[b[0],-t,b[2]],[a[0],-t,a[2]],[0,-t/2,0]);
+  const L=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(2,Math.round(L/1.5)),hh=.85,ux=(b[0]-a[0])/L,uz=(b[2]-a[2])/L,ix=-Math.sign(a[0]+b[0])*.12*(Math.abs(ux)<.5?1:0),iz=-Math.sign(a[2]+b[2])*.12*(Math.abs(uz)<.5?1:0);
+  for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n+ix,z=a[2]+(b[2]-a[2])*j/n+iz;box(B,R,.1,hh,.1,x,0,z,0,'b');
+   if(j<n){const x2=a[0]+(b[0]-a[0])*(j+.5)/n+ix,z2=a[2]+(b[2]-a[2])*(j+.5)/n+iz,ry=Math.atan2(ux,uz)+PI/2;box(B,R,L/n+.04,.08,.1,x2,hh-.08,z2,ry,'');box(B,R,L/n+.04,.05,.06,x2,hh*.45,z2,ry,'')}}}
+ for(const [x,z] of[[ox-.3,oz-.3],[-ox+.3,oz-.3],[ox-.3,-oz+.3],[-ox+.3,-oz+.3]])box(B,K,.25,.55,.25,x,-t-.55,z,0,'')}// 縁を支える腕木(角)
+for(const [W,D] of[[12,8],[8,6]])part(`ck_jp2_mawari_${W}x${D}`,`廻縁と高欄(${W}×${D}m の最上重)`,`望楼型の天守の最上重(${W}×${D}m)のまわりに出る縁(幅1m)と黒い高欄(高さ0.85m)。下の腰屋根より上の高さに付く`,MQ,B=>mawari(B,W/2,D/2));
 
 // ==================== 組む建物 ====================
 // 石垣の四角い台(幅 W・奥行き D は4の倍数)。gap=[u0,u1] は表(+Z)の辺の切れ目(門の通り道)
@@ -315,7 +328,7 @@ function yagura(L,r,{x=0,z=0,y=0,black=false,chidori=true,a=0}){const T=[];story
 // 壁の窓は真ん中から左右対称に並べ(真ん中の2つと、そこから1つおき)、窓の無い一間の一番角に近い所に石落とし(1重目)。
 // 重の間は反りの腰屋根。破風の組み合わせは2つの型からサイコロで選ぶ(唐破風は表に1つだけ)。最上は入母屋の反り屋根と鯱
 const TEN_DECO={5:[[['cx'],['kf','cb'],['csf','csb'],[]],[['cf','cb'],['cx'],['kf'],['csx']]],3:[[['kf','cb'],['csx']],[['cf','cb'],[]]]};
-function tenshu2(L,r,{x=0,z=0,y=0,n=5,black=false}){const T=[],TN=n===5?TEN5:TEN3,pre=black?'ck_jp2_bay_k':'ck_jp2_bay_w',pat=TEN_DECO[n][r()<.5?0:1],stone=n===5||r()<.5;
+function tenshu2(L,r,{x=0,z=0,y=0,n=5,black=false,small=false,boro=false}){const T=[],TN=small?TENS:n===5?TEN5:TEN3,pre=black?'ck_jp2_bay_k':'ck_jp2_bay_w',pat=small?(r()<.5?[['csf','csb'],[]]:[['csx'],[]]):TEN_DECO[n][r()<.5?0:1],stone=!small&&(n===5||r()<.5);if(small)n=3;
  for(let t=0;t<n;t++){const W=TN.W[t],D=TN.D[t],top=t===n-1;
   const kind=(si,i,len)=>{const c=(len-1)/2,win=Math.floor(Math.abs(i-c))%2===0;
    if(t===0&&si===0&&i===Math.floor(len/2))return'ck_jp2_bay_wd';
@@ -329,7 +342,9 @@ function tenshu2(L,r,{x=0,z=0,y=0,n=5,black=false}){const T=[],TN=n===5?TEN5:TEN
    const at={f:[0,D/2,0],b:[0,-D/2,PI],r:[W/2,0,PI/2],l:[-W/2,0,-PI/2]};
    for(const d of pat[t]){const key=d[0]==='k'?'ck_jp2_karahafu':d[1]==='s'?'ck_jp2_chidori_s':'ck_jp2_chidori_m',side=d.slice(-1);
     for(const sd of side==='x'?['r','l']:[side]){const [px,pz,a]=at[sd];T.push({key,x:px,y:yy,z:pz,ry:a})}}}}
- T.push({key:'ck_jp2_irimoya_12x8',x:0,y:n*JH,z:0});put(L,T,x,z,0,y)}
+ const Wt=TN.W[n-1],Dt=TN.D[n-1];T.push({key:`ck_jp2_irimoya_${Wt}x${Dt}`,x:0,y:n*JH,z:0});
+ if(boro)T.push({key:`ck_jp2_mawari_${Wt}x${Dt}`,x:0,y:(n-1)*JH+1.15,z:0});// 望楼型: 最上重に廻縁と高欄
+ put(L,T,x,z,0,y)}
 // 多聞櫓(12×6m・1重): 櫓門の上と、本丸の中の御殿の代わり
 function tamon(L,{x=0,z=0,y=0,black=false,a=0}){const T=[];story(T,{n:6,m:3,kind:winKind(black)});T.push({key:'ck_jp_irimoya12',x:0,y:JH,z:0});put(L,T,x,z,a,y)}
 // 土塀を辺に沿って並べる(占める四角 occ に入る一間は置かない)
@@ -350,9 +365,17 @@ addHouse('cb_jp_yagura','隅櫓(日本の城・部品で組む)','16m角の石�
  const L=[],black=r()<.5;ishiBox(L,{W:16,D:16});yagura(L,r,{x:2.2,z:2.2,y:IH,black,chidori:r()<.7});
  const occ=[[-2.8,7.2,-2.8,7.2]];dobeiRun(L,r,{x0:7,z0:-7,x1:-7,z1:-7,y:IH,occ});dobeiRun(L,r,{x0:-7,z0:-7,x1:-7,z1:7,y:IH,occ});
  return{L,size:{w:24,d:24,h:IH+2*JH+5}}});
-addHouse('cb_jp_tenshu','天守(日本の城・部品で組む)','天守台の石垣(高さ6m)の上に5重か3重の天守。横長で重ごとに片側1mすぼまり(5重なら20×16 … 12×8m)、重の間は反りの腰屋根、千鳥破風と唐破風、最上は入母屋の反り屋根と金の鯱。白壁か下見板、1重目に石落とし',r=>{
- const L=[],n=r()<.6?5:3,black=r()<.35,TN=n===5?TEN5:TEN3,W=TN.W[0]+4,D=TN.D[0]+4;ishiBox(L,{W,D});tenshu2(L,r,{y:IH,n,black});
- return{L,size:{w:W+6,d:D+6,h:IH+n*JH+8}}});
+// 天守(12-28 第9便で形を増やした): 天守の建ち方を3つからサイコロで選ぶ。独立式=天守だけ/複合式=天守の脇に付櫓(二重櫓)が付く/連結式=渡櫓(多聞櫓)で小天守(3重)とつなぐ。
+// 4割は望楼型(最上重に廻縁と高欄)。理由: 前は種1〜9で形が5つしか無かった(仕様 0-16-7)。本物の天守も、この建ち方と最上重の作りで見分けがつく。
+addHouse('cb_jp_tenshu','天守(日本の城・部品で組む)','天守台の石垣(高さ6m)の上に5重か3重の天守。建ち方は独立式・複合式(付櫓)・連結式(渡櫓で小天守とつなぐ)、4割は望楼型(最上重に廻縁と高欄)。重の間は反りの腰屋根、千鳥破風と唐破風、最上は入母屋の反り屋根と金の鯱。白壁か下見板、1重目に石落とし',r=>{
+ const L=[],n=r()<.6?5:3,black=r()<.35,TN=n===5?TEN5:TEN3,W0=TN.W[0],D0=TN.D[0],k=r(),how=k<.4?'solo':k<.7?'tsuke':'renketsu',boro=r()<.4;
+ if(how==='solo'){const W=W0+4,D=D0+4;ishiBox(L,{W,D});tenshu2(L,r,{y:IH,n,black,boro});return{L,size:{w:W+6,d:D+6,h:IH+n*JH+8}}}
+ if(how==='tsuke'){const W=W0+4+12,D=D0+4,tx=6;ishiBox(L,{W,D});tenshu2(L,r,{x:tx,y:IH,n,black,boro});
+  yagura(L,r,{x:tx-W0/2-4.2,z:D0/2-5,y:IH,black,chidori:false,a:0});/* 付櫓は天守の1重目に0.8m 食い込ませる(屋根どうしが離れて見えない。本物も付櫓の屋根は天守の屋根に取り付く) */return{L,size:{w:W+6,d:D+6,h:IH+n*JH+8}}}
+ // 連結式: 天守台・渡櫓の台(8×8m)・小天守台(16×16m)を横に並べ、渡櫓(12×6m)が両方の1重目の壁に届く。全体の真ん中が原点
+ const X0=-12,wallM=W0/2,sC=wallM+18;ishiBox(L,{x:X0,W:W0+4,D:D0+4});ishiBox(L,{x:X0+W0/2+6,W:8,D:8});ishiBox(L,{x:X0+sC,W:16,D:16});
+ tenshu2(L,r,{x:X0,y:IH,n,black,boro});tamon(L,{x:X0+wallM+6,z:0,y:IH,black});tenshu2(L,r,{x:X0+sC,y:IH,black,small:true,boro:boro&&r()<.5});
+ return{L,size:{w:W0+36,d:Math.max(D0+4,16)+6,h:IH+n*JH+8}}});
 // 日本の城: 本丸(44×36m・石垣6m)。表の真ん中に石垣の切れ目(幅8m)と石段、上に櫓門(多聞櫓)、石段の下に高麗門。
 // 奥の左に天守台(石垣6m)と天守(5重か3重)、3つの角に二重櫓、縁に土塀、中に御殿(多聞櫓)
 addHouse('cb_jp_castle','日本の城(本丸・部品で組む)','本丸の石垣(44×36m・高さ6m)に、表の石段と櫓門・高麗門、奥の天守台の天守(5重か3重)、角の二重櫓、縁の土塀(狭間つき)、中の御殿。白壁か下見板',r=>{

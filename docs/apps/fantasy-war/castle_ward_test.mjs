@@ -54,9 +54,9 @@ for (const sk in SITES) for (const cu of cults) for (const s of seeds) {
   ok(JSON.stringify(r) === JSON.stringify(new cm.CastleWard(null, {site, cons: {culture: cu}, reg: R}, s).recipe()), '同じ答え ' + tag);
 }
 // 広い郭で、天守がある文化(西・日本・ゴンダール)は天守が立つ
-for (const cu of ['eu', 'jp', 'af', 'fant', 'cn', 'kr', 'me', 'mea', 'in', 'tb', 'bt']) { let k = 0; for (let s = 1; s <= 10; s++) { const Wd = new cm.CastleWard(null, {site: {kind: 'ward', ...SITES.square}, cons: {culture: cu}, reg: R}, s); Wd.fill(); if (Wd.members.keep.length) k++; } ok(k >= 9, '天守が立つ ' + cu + ' ' + k + '/10'); }
+for (const cu of ['eu', 'jp', 'af', 'fant', 'cn', 'kr', 'me', 'mea', 'in', 'tb', 'bt', 'id']) { let k = 0; for (let s = 1; s <= 10; s++) { const Wd = new cm.CastleWard(null, {site: {kind: 'ward', ...SITES.square}, cons: {culture: cu}, reg: R}, s); Wd.fill(); if (Wd.members.keep.length) k++; } ok(k >= 9, '天守が立つ ' + cu + ' ' + k + '/10'); }
 // 12-22 第7便: 天守と郭の中の建物を足した文化では、広い郭にその文化の郭の中の建物が立つ
-for (const cu of ['cn', 'kr', 'me', 'mea', 'in', 'tb']) { let k = 0; for (let s = 1; s <= 10; s++) { const Wd = new cm.CastleWard(null, {site: {kind: 'ward', ...SITES.square}, cons: {culture: cu}, reg: R}, s); Wd.fill(); if (Wd.members.inner.length >= 1) k++; } ok(k >= 9, '郭の中の建物 ' + cu + ' ' + k + '/10'); }
+for (const cu of ['cn', 'kr', 'me', 'mea', 'in', 'tb', 'id']) { let k = 0; for (let s = 1; s <= 10; s++) { const Wd = new cm.CastleWard(null, {site: {kind: 'ward', ...SITES.square}, cons: {culture: cu}, reg: R}, s); Wd.fill(); if (Wd.members.inner.length >= 1) k++; } ok(k >= 9, '郭の中の建物 ' + cu + ' ' + k + '/10'); }
 // 西の広い郭には郭の中の建物が2つ以上
 { let k = 0; for (let s = 1; s <= 10; s++) { const Wd = new cm.CastleWard(null, {site: {kind: 'ward', ...SITES.square}, cons: {culture: 'eu'}, reg: R}, s); Wd.fill(); if (Wd.members.inner.length >= 2) k++; } ok(k >= 8, '郭の中の建物 eu ' + k + '/10'); }
 console.log('天守の選ばれた数', JSON.stringify(stat.keep), '郭の中の建物', stat.inner, '/ 郭', stat.wards);
