@@ -9,7 +9,8 @@
 import {FaceFar, AIR} from './face_far.js';
 import {MapData, FIELDS} from './face_class.js';
 import {FaceGround, OFF_ITER} from './face_ground.js';
-import {edgeR, domainR, FLAT_STAGE} from './face_settle.js';
+import {FLAT_STAGE} from './face_settle.js';
+import {edgeR, FaceLand} from './face_land.js';
 
 const RE = 40075e3 / 2 / Math.PI, ROOT = 8, LMAX = 7;   // 根の絵=8×8面。1面を2の7乗に割った約224m四方まで(1画素0.44m。これより細かいと32ビット小数の丸めが模様になる)
 const TREE_L = 7, TREE_G = 26, TREE_FAR = 2600;         // 木の束=1面の128分の1(約224m四方)に26×26本まで(間隔約8.6m)。カメラから2.6kmまで
@@ -17,11 +18,13 @@ const TREE_L = 7, TREE_G = 26, TREE_FAR = 2600;         // 木の束=1面の128�
 // 詰めた切り出し(zoom_data.mjs)を開いて、地面と街を作る
 export function openSlice(o) {
   const un = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
-  const n = o['地面'].n, Z = o['詰'], T = {高さ: Int16Array, 種類: Int8Array, 下流: Int8Array, 気候: Int8Array, 流量: Float32Array, 畑: Uint8Array}, a = {...o['地面']}, w = o['世界'];
+  const n = o['地面'].n, Z = o['詰'], T = {高さ: Int16Array, 種類: Int8Array, 下流: Int8Array, 気候: Int8Array, 流量: Float32Array, 畑: Uint8Array, 村: Uint8Array, 集落: Uint8Array, 農村人口: Uint16Array}, a = {...o['地面']}, w = o['世界'];
   for (const f of FIELDS) a[f] = T[f] ? un(Z[f], T[f]) : new Uint8Array(n * n); a['畑'] = Array.from(a['畑'], v => v / 255);
   const map = new MapData(a, {seed: w['種'], W: w.W, H: w.H}), g = new FaceGround(map), off = un(Z['補正'], Int16Array);
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) g._node.set(OFF_ITER + ':' + (map.r0 + i) + ',' + (map.c0 + j), off[i * n + j] / 8000);
-  return {ground: g, towns: o['街'].map(t => ({X: t[0], Y: t[1], edge: edgeR(t[2]), domain: domainR(t[2]), stage: t[3], id: t[4]}))};
+  // 街の場所は、詰める時に場所の決まり(face_land.js)で先に選んである。村と集落は、見えた面だけその場で選ぶ
+  const land = new FaceLand(g, o['街'].map(t => ({X: t[0], Y: t[1], 人口: t[2], 段階: t[3], id: t[4], 置いた: true})));
+  return {ground: g, land, towns: o['街'].map(t => ({X: t[0], Y: t[1], edge: edgeR(t[2]), domain: Math.sqrt(edgeR(t[2]) ** 2 + t[2] * land.farmPer(Math.floor(t[1]), Math.floor(t[0])) / Math.PI), stage: t[3], id: t[4]}))};
 }
 
 // 距離(km)ごとの見おろす角度。14〜310km は far-1223 で決まりになった式のまま。外側と内側はなだらかに続ける
@@ -63,9 +66,9 @@ void main(){ vec3 b=place(aP.xy,aP.z); float d=length(b-uCam),k=smoothstep(${TRE
 const FS_T = `precision highp float; in vec3 vN,vP,vC,vL; uniform highp sampler2D tN; ` + AIRZ + ` out vec4 o; void main(){ float k=texture(tN,vL.xy*.42).r*.5+texture(tN,vL.zy*.42+.3).r*.5; vec3 n=normalize(vN+vec3(texture(tN,vL.xy*.8).r-.5,k-.5,texture(tN,vL.zy*.8).r-.5)*1.5); float l=max(0.,dot(n,uSunW)); vec3 c=vC*(.35+1.3*k)*(l*vec3(1.75,1.60,1.35)+(.55+.45*n.y)*vec3(.42,.50,.62)); o=vec4(tone(airz(c,vP)),1.); }`;
 
 export class FaceZoom extends FaceFar {
-  // globe: {map: 世界地図の絵, land: 世界全体の地表の絵}(どちらも経度×緯度の1枚)
-  constructor(THREE, R, ground, towns, {map, land, budgetMB = 130} = {}) {
-    super(THREE, R, ground, towns, {}); const T = THREE; this.budget = budgetMB; this.tick = 0; this.tw = towns; this.trees = new Map(); this.rng = new Map();   // rng=焼いたことのある絵の高さの幅(捨てた後も覚えておく。画面の外と分かった絵を何度も焼かないため)
+  // globe: {map: 世界地図の絵, land: 世界全体の地表の絵}(どちらも経度×緯度の1枚)、rule=場所の決まり(FaceLand)
+  constructor(THREE, R, ground, towns, {map, land, rule = null, budgetMB = 130} = {}) {
+    super(THREE, R, ground, towns, {land: rule}); const T = THREE; this.budget = budgetMB; this.tick = 0; this.tw = towns; this.trees = new Map(); this.rng = new Map();   // rng=焼いたことのある絵の高さの幅(捨てた後も覚えておく。画面の外と分かった絵を何度も焼かないため)
     this.scene.clear();
     // 街の札(face_far が大きい順に並べた物)に、整地する町の高さを足す口を付ける。高さは最初に見えた時に1回だけ読む
     const byE = [...towns].sort((a, b) => b.edge - a.edge); this.towns.forEach((t, i) => { t.src = byE[i]; });
@@ -109,7 +112,7 @@ export class FaceZoom extends FaceFar {
     const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); return g; }
   // 木の束を1つ作る: しるしの絵(森・街・畑・水)と色と高さを小さく焼いて読み、決まった場所のくじで1本ずつ置く(いつ見ても同じ場所)
   plant(r, c) { const T = this.THREE, k = 2 ** -TREE_L, G = TREE_G, key = r + ',' + c, u = this.u, S = 64, p0 = this.R.getRenderTarget(); this.flats(r, c, k); this.seat(r, c, k);
-    const H = this.read(this.high(r, c, k, 32, 3.5, 'G'), 39); u.tH.value = this.high(r, c, k, S, 4, 'H').texture; const m = this.scratch('M', S); u.uMask.value = 1; this.pass(this.mC, m); const K = this.read(m, S); u.uMask.value = 0; this.pass(this.mC, m); const C = this.read(m, S); this.R.setRenderTarget(p0);
+    const H = this.read(this.high(r, c, k, 32, 3.5, 'G'), 39); u.tH.value = this.high(r, c, k, S, 4, 'H').texture; this.ready(r, c, k, S, 4); const m = this.scratch('M', S); u.uMask.value = 1; this.pass(this.mC, m); const K = this.read(m, S); u.uMask.value = 0; this.pass(this.mC, m); const C = this.read(m, S); this.R.setRenderTarget(p0);
     const f = this.map, dry = this.feat[Math.max(0, f.idx(Math.floor(r), Math.floor(c)))], aP = [[], []], aC = [[], []], R0 = Math.round(r / k), C0 = Math.round(c / k), sd = this.g.seed;
     const rnd = (a, b, q) => { let t = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(q, 1274126177) + Math.imul(sd, 69069)) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); t = Math.imul(t ^ (t >>> 15), 2246822519); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
     for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { const a = R0 * G + i, b = C0 * G + j, x = (j + .1 + .8 * rnd(a, b, 1)) / G, y = (i + .1 + .8 * rnd(a, b, 2)) / G, q = ((y * S | 0) * S + (x * S | 0)) * 4; const fo = K[q] / 255, town = K[q + 1] / 255, farm = K[q + 2] / 255, wt = K[q + 3] / 255; if (wt > .15 || rnd(a, b, 3) > fo * 1.15 + (1 - dry.dry) * .012 * (1 - farm) || rnd(a, b, 4) < town * 1.5) continue;

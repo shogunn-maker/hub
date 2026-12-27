@@ -18,8 +18,8 @@ const noise1=(x,s)=>{const i=Math.floor(x),v=k=>rng(mix(s,k))();return lerp(v(i)
 
 // ---- 世界の川: 面(28.6km)より上の実体。線は FaceGround が持ち、ここは「近くで見る時の細かい読み」だけを持つ ----
 export class WorldRiver{
-  constructor(ground,{meander=0,levels=null}={}){
-    Object.assign(this,{g:ground,meander,levels,_fine:new Map()});
+  constructor(ground,{meander=0,levels=null,land=null}={}){   // land=場所の決まり(face_land.js の FaceLand)。渡すと、岸の草木の多さと木の種類が、遠い絵の森・畑・街と同じ決まりになる
+    Object.assign(this,{g:ground,meander,levels,land,_fine:new Map()});
     const M=ground.map,L=ground.rivers().lines;this.lines=L;this.index=new Map(L.map((l,i)=>[l.r+','+l.c,i]));
     this.down=L.map(l=>{const d=M.get('下流',l.r,l.c);return this.index.get((l.r+Math.floor(d/3)-1)+','+(l.c+d%3-1))??-1});
     // 本流のつながり: 合流では、流量が一番多い線だけを「上流」とする(残りは支流として流れ込む)
@@ -142,7 +142,7 @@ export class BankPart{
 }
 
 // ---- 席: 上位クラスが子を選ぶ場所。役・候補・制約・密度(1㎡あたりの数。案)を持つ ----
-// 候補と制約は第1版の表のまま。植物の多さは、まだ気候を読んでいない(場所の決まりを1つにする仕事で合わせる)
+// 候補と制約は第1版の表のまま。植物の多さは、12-28 から場所の決まり(face_land.js)で間引く: 気候の木の多さ・乾き・木の限界の高さ、畑と街の中には置かない
 export const BANK_SEATS=[
   {role:'寄洲',candidates:['sand','reed'],density:0.012,scale:[0.8,1.8],constraint:'曲がりの内側。水ぎわより上'},
   {role:'攻撃斜面',candidates:['rock','root'],density:0.02,scale:[0.7,1.6],constraint:'曲がりの外側の岸だけ'},
@@ -169,8 +169,11 @@ export class RiverBank{
         if(u>=R.s1)continue;const c=W.at(F,u),d=w/2+x,px=c.x-c.tz*this.side*d,pz=c.z+c.tx*this.side*d,[X,Y]=W.toWorld(F,px,pz),N=W.near(X,Y);
         // その場所の一番近い川がこの川で、区分が席と合い、水の外で、急でない所だけ
         if(!N.length||N[0].i!==F.i||Math.abs(N[0].d-d)>1.5+.1*d||W.zone(X,Y,N)!==seat.role||W.slopeAt(X,Y)>.7)continue;
+        let con=-1;
+        if(W.land&&(pick==='tree'||pick==='bush'||pick==='reed')){const o=W.land.at(X,Y),q=rng(mix(seed,91));   // 席のくじ(r)の順番は変えない
+          if(o.town>.5||(o.farm>.5&&pick!=='reed')||q()>(pick==='reed'?o.reed:o.bank))continue;con=q()<o.con?1:0}
         let part;
-        if(pick==='tree'){part=new Tree({seed,species:seat.role==='後背の低地'?'willow':['broadleaf','pine','conifer'][sp],age:young?'young':'mature',season:'summer',lod:'near'});
+        if(pick==='tree'){part=new Tree({seed,species:seat.role==='後背の低地'?'willow':con>=0?(con?['conifer','pine'][sp%2]:'broadleaf'):['broadleaf','pine','conifer'][sp],age:young?'young':'mature',season:'summer',lod:'near'});
           part.bytes=()=>220;part.spec={embed:.35,mat:'leaf'};part.need=()=>part;part.release=()=>part}
         else part=new BankPart({kind:pick,seed,scale});
         part.need();

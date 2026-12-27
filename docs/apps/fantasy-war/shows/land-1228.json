@@ -1,0 +1,145 @@
+{
+ "id": "land-1228",
+ "title": "街・村・畑・森の場所の決まりを1つに(種36の世界)",
+ "date": "2026-12-28",
+ "node": "m-face28cls",
+ "items": [
+  {
+   "name": "畑が街と村のまわりに集まる",
+   "look": "後の絵で、畑が灰色の街と村を囲んでいるか(前は村が無く、畑は割合だけで散っていた)",
+   "panels": [
+    {
+     "kind": "image",
+     "label": "前",
+     "sub": "畑は割合で散らすだけ",
+     "src": "shows/data/land_a_before.webp",
+     "alt": "前の決まりで描いた同じ場所。村は無く畑は少しだけ"
+    },
+    {
+     "kind": "image",
+     "label": "後",
+     "sub": "街・村の人数ぶんの畑",
+     "src": "shows/data/land_a_after.webp",
+     "alt": "今の決まり。街と村のまわりに畑が集まる"
+    }
+   ]
+  },
+  {
+   "name": "近づいた所",
+   "look": "真ん中の街のまわりに村が並び、それぞれが畑に囲まれているか",
+   "panels": [
+    {
+     "kind": "image",
+     "label": "前",
+     "sub": "",
+     "src": "shows/data/land_b_before.webp",
+     "alt": "前の決まり"
+    },
+    {
+     "kind": "image",
+     "label": "後",
+     "sub": "",
+     "src": "shows/data/land_b_after.webp",
+     "alt": "今の決まり"
+    }
+   ]
+  },
+  {
+   "name": "動かして見る",
+   "look": "開くと自動で近づきます。村と畑が、途中で別の場所へ動かないか",
+   "panels": [
+    {
+     "kind": "zoom",
+     "label": "指で動かせます",
+     "data": "shows/data/zoom_yama.json",
+     "X": 424.52,
+     "Y": 407.6,
+     "km": 60,
+     "free": true,
+     "auto": true
+    }
+   ]
+  },
+  {
+   "name": "川の岸も同じ決まり",
+   "look": "乾いた土地の川。前は木と茂みが多く、後は遠い絵と同じように、まばらになっているか",
+   "view": {
+    "az": -0.15,
+    "el": 0.5,
+    "zoom": 1
+   },
+   "panels": [
+    {
+     "kind": "river",
+     "data": "shows/data/far_kawaki.json",
+     "r": 445,
+     "c": 484,
+     "u": 10368,
+     "size": 170,
+     "step": 2,
+     "parts": true,
+     "label": "前",
+     "sub": "気候を読まない",
+     "rule": false
+    },
+    {
+     "kind": "river",
+     "data": "shows/data/far_kawaki.json",
+     "r": 445,
+     "c": 484,
+     "u": 10368,
+     "size": 170,
+     "step": 2,
+     "parts": true,
+     "label": "後",
+     "sub": "遠い絵と同じ決まり"
+    }
+   ]
+  },
+  {
+   "name": "検査の結果",
+   "look": "合格が並び、最後の2つが残っている事",
+   "panels": [
+    {
+     "kind": "facts",
+     "rows": [
+      {
+       "k": "違う切り出しから見た街・村・集落の場所",
+       "after": "1,474 / 1,474",
+       "unit": "か所が同じ",
+       "ok": "ok",
+       "note": "ずれは最大0.02m"
+      },
+      {
+       "k": "水の上・急な所・波打ちぎわにある街や村",
+       "after": "0 / 54,450",
+       "unit": "か所",
+       "ok": "ok",
+       "note": "波打ちぎわ(海面から2mまで)は仮の線"
+      },
+      {
+       "k": "畑の広さの合計(地図の割合を100として)",
+       "after": "86",
+       "unit": "",
+       "ok": "ok",
+       "note": "4つの地域の合計"
+      },
+      {
+       "k": "畑が地図の割合の半分に届かない面",
+       "after": "24 / 132",
+       "unit": "面",
+       "ok": "ng",
+       "note": "ほとんどが、平らな所の無い山か、人の住む所が無い面"
+      },
+      {
+       "k": "iPhoneでの重さ",
+       "after": "まだ測れていない",
+       "ok": "info",
+       "note": "3番目の画面の「1コマ」が33ミリ秒以下なら、なめらかの目安"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

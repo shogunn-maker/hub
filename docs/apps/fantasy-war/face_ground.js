@@ -56,12 +56,13 @@ export class FaceGround {
       L.push({pts, w: 3 * Math.sqrt(q), q, r, c});
     }
     const key = (X, Y) => Math.floor(X * 20) + ',' + Math.floor(Y * 20);   // 入れ物は1/20マス(約1.4km)
-    // 場所から川を引く表は、要る時(riverAt など)にだけ作る。線だけ要る見せ方では作らない(大きい切り出しで数秒かかるため)
-    let gr = null; const build = () => { const grid = new Map();
-    L.forEach((ln, li) => { for (let m = 1; m < ln.pts.length; m++) { const a = ln.pts[m - 1], b = ln.pts[m]; for (let t = 0; t <= 1; t += 0.25) { const X = a[0] + (b[0] - a[0]) * t, Y = a[1] + (b[1] - a[1]) * t;
-      for (let p = -1; p <= 1; p++) for (let s = -1; s <= 1; s++) { const kk = (Math.floor(X * 20) + p) + ',' + (Math.floor(Y * 20) + s); if (!grid.has(kk)) grid.set(kk, new Set()); grid.get(kk).add(li * 1000 + m); } } } });
-    return grid; };
-    return (this._rv = {lines: L, get grid() { return gr || (gr = build()); }, key});
+    // 場所から川を引く表は、面1つぶんずつ、要る時(riverAt など)に作る(中身は全部を一度に作った時と同じ)
+    const by = new Map(), done = new Map(); L.forEach((ln, li) => { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const p of ln.pts) { a0 = Math.min(a0, p[0]); a1 = Math.max(a1, p[0]); b0 = Math.min(b0, p[1]); b1 = Math.max(b1, p[1]); }
+      for (let r = Math.floor(b0 - .05); r <= Math.floor(b1 + .05); r++) for (let c = Math.floor(a0 - .05); c <= Math.floor(a1 + .05); c++) { const k = r + ',' + c; if (!by.has(k)) by.set(k, []); by.get(k).push(li); } });
+    const build = (r, c) => { const G = new Map(), k = r + ',' + c; done.set(k, G); for (const li of by.get(k) || []) { const ln = L[li]; for (let m = 1; m < ln.pts.length; m++) { const a = ln.pts[m - 1], b = ln.pts[m]; for (let t = 0; t <= 1; t += 0.25) { const x = Math.floor((a[0] + (b[0] - a[0]) * t) * 20), y = Math.floor((a[1] + (b[1] - a[1]) * t) * 20);
+      for (let p = -1; p <= 1; p++) for (let s = -1; s <= 1; s++) { if (Math.floor((x + p) / 20) !== c || Math.floor((y + s) / 20) !== r) continue; const kk = (x + p) + ',' + (y + s); if (!G.has(kk)) G.set(kk, new Set()); G.get(kk).add(li * 1000 + m); } } } } return G; };
+    const grid = {get(kk) { const [x, y] = kk.split(','), r = Math.floor(y / 20), c = Math.floor(x / 20); return (done.get(r + ',' + c) || build(r, c)).get(kk); }};
+    return (this._rv = {lines: L, grid, key});
   }
   riverAt(X, Y) { const R = this.rivers(), set = R.grid.get(R.key(X, Y)); let best = 1e9, w = 0; if (!set) return [best, w]; const [mx, mz] = this.mPerPx(Y);
     for (const id of set) { const ln = R.lines[Math.floor(id / 1000)], m = id % 1000, a = ln.pts[m - 1], b = ln.pts[m], ax = (a[0] - X) * mx, ay = (a[1] - Y) * mz, bx = (b[0] - X) * mx, by = (b[1] - Y) * mz, dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
