@@ -22,6 +22,7 @@ export const WALL_STYLES = [
   {id: 'ws_hm', cultures: ['tb', 'bt'], family: 'middle', bay: [['ck_hm_wall', 0]], end: [['ck_hm_wall_end', 0]], towers: false, weight: 3},
   {id: 'ws_cn', cultures: ['cn'], family: 'east', bay: [['ck_cn_wall', 0]], end: [['ck_cn_wall_end', 0]], towers: false, weight: 3},
   {id: 'ws_kr', cultures: ['kr'], family: 'east', bay: [['ck_kr_wall', 0]], end: [['ck_kr_wall_end', 0]], towers: false, weight: 3},
+  {id: 'ws_id', cultures: ['id'], family: 'east', bay: [['ck_id_wall', 0]], end: [['ck_id_wall_end', 0]], towers: false, weight: 3},   // 12-28 インドネシア(王宮の赤煉瓦の塀。塔は置かない)
   {id: 'ws_jp', cultures: ['jp'], family: 'east', bay: [['ck_jp_ishi', 0], ['ck_jp_dobei', 6]], end: [['ck_jp_ishi_end', 0]], weight: 3},
 ];
 // 塔: legacy=今の城の建物(種で形が変わる)/stack=部品の積み方。trim=城壁を塔の足もとの半分の幅の何割の所で止めるか(既定0.6。上ですぼまる塔は小さく・石垣の台を持つ櫓は1=台の縁)
@@ -49,6 +50,8 @@ export const WALL_GATES = [
   {id: 'wg_in', cultures: ['in'], family: 'middle', stack: [['ck_in_pol', 0]], weight: 3},
   {id: 'wg_cn', cultures: ['cn'], family: 'east', stack: [['ck_cn_gate_base', 0], ['ck_cn_pav_lower', 12, -5.5], ['ck_cn_pav_skirt', 17.6, -5.5], ['ck_cn_pav_upper', 17.6, -5.5], ['ck_cn_pav_roof', 22.4, -5.5]], weight: 3},
   {id: 'wg_kr', cultures: ['kr'], family: 'east', stack: [['ck_kr_gate_base', 0], ['ck_kr_pav', 6, -2.5], ['ck_kr_pav_roof', 10.65, -2.5]], weight: 3},
+  {id: 'wg_id', cultures: ['id'], family: 'east', stack: [['ck_id_bentar', 0, -0.45]], weight: 3},   // 割れ門
+  {id: 'wg_id2', cultures: ['id'], family: 'east', stack: [['ck_id_paduraksa', 0, -2]], weight: 1.5},   // 屋根門
   {id: 'wg_jp', cultures: ['jp'], family: 'east', stack: [['ck_jp_koraimon', 0]], weight: 3},
   {id: 'wg_hm', cultures: ['tb', 'bt'], family: 'middle', stack: [['ck_hm_porch', 0, 1.8]], inWall: true, weight: 3},   // 壁を切らず、壁の外の面に戸口の張り出しを付ける
 ];
@@ -57,15 +60,15 @@ export const WALL_GATES = [
 // ---- 城の建物44種の種類(12-20)。どの席の候補になるか ----
 // keep=天守(郭の主の建物)・tower=塔・gate=門・wall=城壁の区間(橋を含む)・inner=郭の中の建物・whole=城全体(それだけで1つの城)
 export const CASTLE_KIND = {
-  keep: ['cb_keep', 'cb_jp_tenshu', 'cb_af_castle', 'cb_cn_keep', 'cb_kr_keep', 'cb_me_keep', 'cb_mea_keep', 'cb_in_keep', 'cb_hm_keep'],
+  keep: ['cb_keep', 'cb_jp_tenshu', 'cb_af_castle', 'cb_cn_keep', 'cb_kr_keep', 'cb_me_keep', 'cb_mea_keep', 'cb_in_keep', 'cb_hm_keep', 'cb_id_keep'],
   tower: ['cb_tower_round', 'cb_tower_square', 'cb_tower_oct', 'cb_corner', 'cb_tower_d', 'cb_jp_yagura'],
-  gate: ['cb_gatehouse', 'cb_barbican', 'cb_cn_gate', 'cb_kr_gate', 'cb_me_gate', 'cb_mea_gate', 'cb_in_pol', 'cb_ru_tower'],
-  wall: ['cb_wall_run', 'cb_wall_slope', 'cb_cn_wall', 'cb_ru_wall', 'cb_hm_wall', 'cb_bridge'],
-  inner: ['cb_hall', 'cb_chapel', 'cb_kitchen', 'cb_stable', 'cb_barracks', 'cb_smithy', 'cb_siege_yard', 'cb_wing', 'cb_gallery', 'cb_cn_side', 'cb_kr_side', 'cb_me_court', 'cb_me_qubba', 'cb_mea_store', 'cb_in_baradari', 'cb_hm_lhakhang'],
+  gate: ['cb_gatehouse', 'cb_barbican', 'cb_cn_gate', 'cb_kr_gate', 'cb_me_gate', 'cb_mea_gate', 'cb_in_pol', 'cb_ru_tower', 'cb_id_gate'],
+  wall: ['cb_wall_run', 'cb_wall_slope', 'cb_cn_wall', 'cb_ru_wall', 'cb_hm_wall', 'cb_bridge', 'cb_id_wall'],
+  inner: ['cb_hall', 'cb_chapel', 'cb_kitchen', 'cb_stable', 'cb_barracks', 'cb_smithy', 'cb_siege_yard', 'cb_wing', 'cb_gallery', 'cb_cn_side', 'cb_kr_side', 'cb_me_court', 'cb_me_qubba', 'cb_mea_store', 'cb_in_baradari', 'cb_hm_lhakhang', 'cb_id_meru', 'cb_id_bale'],
   whole: ['cb_castle', 'cb_castle2', 'cb_moat_castle', 'cb_motte', 'cb_jp_castle', 'cb_ru_kremlin', 'cb_me_alcazaba', 'cb_in_fort', 'cb_mea_fort', 'cb_hm_dzong', 'cb_hm_potala', 'cb_af_ghebbi'],
 };
 // 似合う文化と族: 名前の頭で決める(頭の無い cb_* は西の石の城で、どの文化にも塗れる。異世界も西を塗って使う)
-const FIT_BY_HEAD = {jp: {cultures: ['jp'], family: 'east'}, cn: {cultures: ['cn'], family: 'east'}, kr: {cultures: ['kr'], family: 'east'}, ru: {cultures: ['ru'], family: 'west'},
+const FIT_BY_HEAD = {jp: {cultures: ['jp'], family: 'east'}, id: {cultures: ['id'], family: 'east'}, cn: {cultures: ['cn'], family: 'east'}, kr: {cultures: ['kr'], family: 'east'}, ru: {cultures: ['ru'], family: 'west'},
   me: {cultures: ['me'], family: 'middle'}, mea: {cultures: ['mea'], family: 'middle'}, in: {cultures: ['in'], family: 'middle'}, hm: {cultures: ['tb', 'bt'], family: 'middle'}, af: {cultures: ['af'], family: 'west'}};
 export function castleFit(id) { const h = id.split('_')[1]; return FIT_BY_HEAD[h] ? {...FIT_BY_HEAD[h], weight: 3} : {family: 'west', paint: true, fam: 'west', also: ['fant', 'dark', 'wood']}; }
 // 城の台帳: 部品(mono_registry.json)+合わない組+造り・塔・門。legacy = mono_legacy.js の registerLegacy の結果(id → 派生クラス)

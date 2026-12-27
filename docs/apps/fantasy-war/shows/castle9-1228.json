@@ -1,0 +1,30 @@
+{
+ "id": "castle9-1228",
+ "title": "城の第9便: 日本の天守の建ち方とインドネシアの城",
+ "date": "12-28",
+ "node": "c-castle",
+ "items": [
+  {
+   "name": "日本の天守(種1〜9を並べた)",
+   "look": "種ごとに、天守だけ・脇に付櫓・渡櫓で小天守とつなぐ、の建ち方と、最上重の廻縁と高欄が変わるか",
+   "panels": [
+    {"kind": "bench", "label": "日本の天守 種1〜9", "code": "bld/castle/ckit/jp/cb_jp_tenshu/1", "vm": "grid"}
+   ]
+  },
+  {
+   "name": "インドネシアの城の囲い",
+   "look": "赤煉瓦の塀と割れ門の囲いの奥に、大広間(プンドポ)と段屋根の塔が立つか",
+   "panels": [
+    {"kind": "bench", "label": "インドネシアの城の囲い", "code": "bld/castle/ckit/id/cw_ward/1"}
+   ]
+  },
+  {
+   "name": "インドネシアの城の建物",
+   "look": "大広間のジョグロの屋根・段屋根の塔・割れ門の形が、その文化らしく見えるか",
+   "panels": [
+    {"kind": "bench", "label": "大広間と塔", "code": "bld/castle/ckit/id/cb_id_keep/1"},
+    {"kind": "bench", "label": "門と塀", "code": "bld/castle/ckit/id/cb_id_gate/1"}
+   ]
+  }
+ ]
+}
