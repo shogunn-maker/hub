@@ -1,0 +1,151 @@
+{
+ "id": "seam-1229",
+ "title": "遠くから見える四角い境目を消した(種36の世界)",
+ "date": "2026-12-29",
+ "node": "m-facezoom",
+ "items": [
+  {
+   "name": "遠くから(3000km)",
+   "look": "森と乾いた土地の境と、湖の形。前は四角い階段、後は自然な形に見えるか",
+   "panels": [
+    {
+     "kind": "image",
+     "label": "前",
+     "sub": "",
+     "src": "shows/data/seam_far_before.webp",
+     "alt": "四角い境目が見える前の絵"
+    },
+    {
+     "kind": "image",
+     "label": "後",
+     "sub": "",
+     "src": "shows/data/seam_far_after.webp",
+     "alt": "同じ場所・同じ角度。境目がなだらか"
+    }
+   ]
+  },
+  {
+   "name": "動かして見る(平野の森)",
+   "look": "開くと自動で近づきます。途中で四角い絵の縁が見えないか",
+   "panels": [
+    {
+     "kind": "zoom",
+     "label": "指で動かせます",
+     "data": "shows/data/zoom_oka.json",
+     "X": 579.7,
+     "Y": 465.5,
+     "km": 12000,
+     "free": true,
+     "auto": true
+    }
+   ]
+  },
+  {
+   "name": "少し近づいた所(850km)",
+   "look": "左上から右下まで、まっすぐな線や四角い森が残っていないか",
+   "panels": [
+    {
+     "kind": "image",
+     "label": "前",
+     "sub": "",
+     "src": "shows/data/seam_mid_before.webp",
+     "alt": "四角い境目が見える前の絵"
+    },
+    {
+     "kind": "image",
+     "label": "後",
+     "sub": "",
+     "src": "shows/data/seam_mid_after.webp",
+     "alt": "同じ場所・同じ角度。境目がなだらか"
+    }
+   ]
+  },
+  {
+   "name": "世界地図の絵",
+   "look": "砂地と草地の境のギザギザの階段が消えたか。海岸と川の形は変えていません",
+   "panels": [
+    {
+     "kind": "image",
+     "label": "前",
+     "sub": "",
+     "src": "shows/data/seam_map_before.webp",
+     "alt": "四角い境目が見える前の絵"
+    },
+    {
+     "kind": "image",
+     "label": "後",
+     "sub": "",
+     "src": "shows/data/seam_map_after.webp",
+     "alt": "同じ場所・同じ角度。境目がなだらか"
+    }
+   ]
+  },
+  {
+   "name": "動かして見る(雪の山と森)",
+   "look": "別の場所でも、途中で四角い絵の縁が見えないか",
+   "panels": [
+    {
+     "kind": "zoom",
+     "label": "指で動かせます",
+     "data": "shows/data/zoom_yama.json",
+     "X": 444.4,
+     "Y": 432.3,
+     "km": 12000,
+     "free": true,
+     "auto": true
+    }
+   ]
+  },
+  {
+   "name": "測った結果",
+   "look": "上の2つが小さくなり、残りの宿題が下に並んでいる事",
+   "panels": [
+    {
+     "kind": "facts",
+     "rows": [
+      {
+       "k": "地図のマスの線の上だけ、色の段が強い分(地表の絵)",
+       "before": "12%",
+       "after": "1%",
+       "ok": "ok",
+       "note": "0%なら、線がまったく目立たない"
+      },
+      {
+       "k": "同じ(世界地図の絵)",
+       "before": "10%",
+       "after": "1%",
+       "ok": "ok",
+       "note": ""
+      },
+      {
+       "k": "強い境のうち、縦横にまっすぐな割合(地表の絵)",
+       "before": "28%",
+       "after": "20%",
+       "ok": "ok",
+       "note": "向きに偏りが無ければ18%"
+      },
+      {
+       "k": "街・村・畑・森の場所の決まりの検査",
+       "after": "15 / 15",
+       "unit": "合格",
+       "ok": "ok",
+       "note": ""
+      },
+      {
+       "k": "地面すぐ近く(800mより近く)の草の模様",
+       "after": "細かい織り目が少し見える",
+       "ok": "ng",
+       "note": "草を立体にする仕事で直す"
+      },
+      {
+       "k": "iPhoneでの重さ",
+       "after": "まだ測れていない",
+       "ok": "info",
+       "note": "2番目の画面の「1コマ」が33ミリ秒以下なら、なめらかの目安"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

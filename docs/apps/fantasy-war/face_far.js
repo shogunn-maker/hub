@@ -7,7 +7,7 @@
 //           高さ・傾き・水の集まりで塗り分け、境をぼかす=Terragen・World Machine・Gaea / 谷すじを計算なしで付ける考え=R. S. Johansen の erosion filter(考えだけ。コードは自作)
 // 決めない物: 人口・街や畑の場所や規模・川の筋(渡された値を読むだけ)。地面の高さは face_ground.js と同じ決まり(ここで足す谷すじは見た目だけで、データに書かない)。
 import {TOP_L} from './face_ground.js';
-import {climOf, FB, AT, LATS, CROP, WORLD_M, lattice, glsl, exprOf} from './face_land.js';
+import {climOf, climSmooth, CLIM_WARP, LAKE_WARP, FB, AT, LATS, CROP, WORLD_M, lattice, glsl, exprOf} from './face_land.js';
 
 // ---- ① 特徴を引き出す ----
 export const SHAPES = ['海', '海辺', '平野', '丘', '台地', '山地'], COVERS = ['雪と氷', '乾いた土地', '草原', '森', '熱帯の森'];
@@ -20,10 +20,10 @@ export function faceFeature(map, g, r, c) {
 }
 
 // ---- 焼く時の計算(描画の板) ----
-const fz = k => { const [L, no, n] = FB[k]; return `fz(q/${L.toFixed(1)},${AT[k]},${no},${n})`; };   // 揺らぎの名前 → 板の式(q=絵の左上からの m)
+const fz = k => { const [L, no, n, , ro = 0] = FB[k], c = Math.cos(ro).toFixed(7), s = Math.sin(ro).toFixed(7), q = ro ? `mat2(${c},${s},-${s},${c})*q` : 'q'; return `fz(${q}/${L.toFixed(1)},${AT[k]},${no},${n})`; };   // 揺らぎの名前 → 板の式(q=絵の左上からの m)
 const COMMON = `
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D tA, tB; uniform vec4 uFace; uniform vec4 uGrid; uniform vec4 uM; uniform int uSeed; uniform float uSd0; uniform vec4 uWorld; uniform ivec2 uOrg; uniform ivec2 uBI[${LATS}]; uniform vec2 uBF[${LATS}]; uniform vec2 uWM; uniform float uK, uMask; uniform vec4 uTown[24]; uniform int uTowns; uniform float uTownH[24];
+uniform sampler2D tA, tB; uniform vec4 uFace; uniform vec4 uGrid; uniform vec4 uM; uniform int uSeed; uniform float uSd0; uniform vec4 uWorld; uniform ivec2 uOrg; uniform ivec2 uBI[${LATS}]; uniform vec2 uBF[${LATS}]; uniform vec2 uWM; uniform float uK, uMask, uLand; uniform vec4 uTown[24]; uniform int uTowns; uniform float uTownH[24];
 // uFace=面の左上(切り出しの中の列,行)・絵の1辺の画素・余白  uGrid.z=特徴の表の一辺  uM=1面のm(東西,南北)。位置 P は、基準の面 uOrg(整数)からの差で持つ(32ビット小数の丸めで模様が出ないため)。uK=絵1枚が面の何倍の広さか(1=面1つ、1/2=面の4分の1)
 float h3(ivec3 v,int k){ int t=v.x*374761393+v.y*668265263+v.z*1274126177+k*2147483647; t=(t^int(uint(t)>>13u))*1274126177; return float(uint(t^int(uint(t)>>16u)))/4294967296.*2.-1.; }
 float h2(ivec2 v,int k){ return h3(ivec3(v,k),uSeed+77); }
@@ -36,7 +36,7 @@ vec4 bil(vec2 P,bool b){ vec2 f=P-.5,i=floor(f); f-=i; ivec2 q=ivec2(i)+uOrg; ve
 float cr(float a,float b,float c,float d,float t){ return b+.5*t*(c-a+t*(2.*a-5.*b+4.*c-d+t*(3.*(b-c)+d-a))); }
 float base(vec2 P){ vec2 f=P-.5,i=floor(f); f-=i; ivec2 q=ivec2(i)+uOrg; float r[4]; for(int a=0;a<4;a++){ ivec2 w=q+ivec2(-1,a-1); r[a]=cr(fa(w).x,fa(w+ivec2(1,0)).x,fa(w+ivec2(2,0)).x,fa(w+ivec2(3,0)).x,f.x); } return cr(r[0],r[1],r[2],r[3],f.y); }
 vec2 PL(vec2 P){ return (P-uFace.xy)*uWM; }
-float lakeAt(vec2 P){ vec2 q=PL(P); return smoothstep(.44,.56,bil(P+vec2(${fz('l1')},${fz('l2')})*.16,false).w); }
+float lakeAt(vec2 P){ vec2 q=PL(P); if(uLand>.5) return smoothstep(.44,.56,bil(P+vec2(${fz('k1')},${fz('k2')})*${LAKE_WARP.toFixed(3)},false).w); return smoothstep(.44,.56,bil(P+vec2(${fz('l1')},${fz('l2')})*.16,false).w); }
 vec2 PX(vec2 frag){ return uFace.xy+(frag-uFace.w)/uFace.z; }      // 画素 → 世界の画素(列,行)
 vec2 PM(vec2 P){ return (P+vec2(uOrg))*uM.xy; }                          // → 平らなm(原点=切り出しの左上)
 vec4 pack(float h,float f){ float v=clamp((h+4000.)/16000.,0.,.999999)*255.; vec3 e=vec3(floor(v),0.,0.); v=fract(v)*255.; e.y=floor(v); e.z=floor(fract(v)*255.); return vec4(e/255.,f); }
@@ -70,14 +70,14 @@ void main(){ vec2 P=PX(gl_FragCoord.xy); vec4 A=bil(P,false),B=bil(P,true); floa
   vec2 pf=PM(P); for(int i=0;i<uTowns;i++) if(uTownH[i]>-1e4){ float r=length(pf-uTown[i].xy),e=uTown[i].z; if(r<e*1.6){ float k=smoothstep(e,e*1.6,r); if(w>0.) k=max(k,smoothstep(w*2.5+40.,w*.6+8.,d)); h=mix(uTownH[i],h,k); } }
   o=pack(h,clamp(.5+.22*F,0.,1.)); }`;
 const FS_C = COMMON + `
-uniform sampler2D tH,tD,tS; uniform vec3 uSun; uniform float uNow,uLand,uSet; out vec4 o;
+uniform sampler2D tH,tD,tS; uniform vec3 uSun; uniform float uNow,uSet; out vec4 o;
 float H(ivec2 i){ return unpackH(texelFetch(tH,i,0)); }
 float st(float a,float b,float x){ return smoothstep(a,b,x); }
 void main(){ ivec2 I=ivec2(gl_FragCoord.xy)+ivec2(int(uFace.w)); vec2 P=uFace.xy+gl_FragCoord.xy/uFace.z,p=PM(P); vec2 px=uM.xy/uFace.z; float h=H(I); vec2 s=vec2(H(I+ivec2(1,0))-H(I-ivec2(1,0)),H(I+ivec2(0,1))-H(I-ivec2(0,1)))/(2.*px); float sl=length(s);
   vec4 D=texelFetch(tD,I,0); float d=dec(D),w=D.z*200.;
   float lk=lakeAt(P),sea=max(st(.6,-.6,h/max(1.,sl*px.x)),st(.35,.65,lk));
   if(uNow>.5){ float n=sin(p.x*.013)*cos(p.y*.011); vec3 c=sl<.08&&n>.2?vec3(.72,.65,.36):vec3(.52,.62,.36); if(sl>.35)c=vec3(.5,.48,.44); else if(sl>.2)c=c*.6+vec3(.5,.48,.44)*.4; if(h<0.||d<w*.5)c=vec3(.37,.56,.71); vec3 N=normalize(vec3(-s.x,1.,-s.y)); o=vec4(sqrt(c*(.62+.6*max(0.,dot(N,normalize(vec3(-.6,1.,.5)))))*.8),1.); return; }
-  vec2 q=PL(P); vec2 W=vec2(${fz('wx')},${fz('wz')})*.22; vec4 B=bil(P+W,true); float tree=B.x,dry=B.y,warm=B.z,fq=B.w; float fl=texelFetch(tH,I,0).w*2.-1.;
+  vec2 q=PL(P); vec2 W=vec2(${fz('wx')},${fz('wz')})*.22; vec4 B=bil(P+W,true); if(uLand>.5) B.xyz=bil(P+vec2(${fz('cx')},${fz('cz')})*${CLIM_WARP.toFixed(3)},true).xyz; float tree=B.x,dry=B.y,warm=B.z,fq=B.w; float fl=texelFetch(tH,I,0).w*2.-1.;
   float big=${fz('big')},mid=${fz('mid')},fine=${fz('fine')},pat=${fz('pat')};
   float river=uLand>.5?(${exprOf('river')}):(w>0.?st(1500.+w*8.,w,d):0.); ${glsl(['flat_', 'tl', 'rk', 'shore'])}
   // 草と土(乾きで緑→わら色→赤茶の土)
@@ -141,7 +141,7 @@ export class FaceFar {
     // 特徴の表(面1つ=数字8つ)。境目は焼く時に混ぜる
     const A = new Float32Array(n * n * 4), B = new Float32Array(n * n * 4); this.feat = [];
     const qn = p => { p = Math.min(.98, Math.max(.0005, p)); const t = Math.sqrt(-2 * Math.log(Math.min(p, 1 - p))), z = t - (2.30753 + .27061 * t) / (1 + .99229 * t + .04481 * t * t); return p < .5 ? z : -z; };
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const f = faceFeature(M, ground, M.r0 + i, M.c0 + j), k = (i * n + j) * 4; this.feat.push(f); A.set([f.h, f.sd, ground.nodeOff(M.r0 + i, M.c0 + j), [2, 3].includes(M.get('種類', M.r0 + i, M.c0 + j)) ? 1 : 0], k); B.set([f.tree, f.dry, f.warm, qn(f.farm)], k); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const f = faceFeature(M, ground, M.r0 + i, M.c0 + j), k = (i * n + j) * 4; this.feat.push(f); A.set([f.h, f.sd, ground.nodeOff(M.r0 + i, M.c0 + j), [2, 3].includes(M.get('種類', M.r0 + i, M.c0 + j)) ? 1 : 0], k); B.set([...(land ? climSmooth(M)[i * n + j] : [f.tree, f.dry, f.warm]), qn(f.farm)], k); }
     const tex = a => { const t = new THREE.DataTexture(a, n, n, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
     this.u = {tA: {value: tex(A)}, tB: {value: tex(B)}, uFace: {value: new THREE.Vector4()}, uOrg: {value: new THREE.Vector2()}, uK: {value: 1}, uMask: {value: 0}, uGI: {value: new Int32Array(12)}, uGF: {value: Array.from({length: 6}, () => new THREE.Vector2())}, uGrid: {value: new THREE.Vector4(M.c0, M.r0, n, 0)}, uM: {value: new THREE.Vector4(mx, mz, 0, 0)}, uI: {value: new Int32Array(noct * 3)}, uF: {value: Array.from({length: noct}, () => new THREE.Vector3())}, uL0: {value: new THREE.Vector2()}, uSeed: {value: ground.seed}, uSd0: {value: ground._sd}, uWorld: {value: new THREE.Vector4(M.W, M.H, 40075e3 / 2 / Math.PI, 0)},
       tD: {value: null}, tH: {value: null}, tS: {value: null}, uLand: {value: land ? 1 : 0}, uSet: {value: 0}, uBI: {value: new Int32Array(LATS * 2)}, uBF: {value: Array.from({length: LATS}, () => new THREE.Vector2())}, uWM: {value: land ? new THREE.Vector2(WORLD_M, WORLD_M) : new THREE.Vector2(mx, mz)}, uGully: {value: now ? 0 : 1}, uTown: {value: Array.from({length: 24}, () => new THREE.Vector4())}, uTowns: {value: 0}, uTownH: {value: new Float32Array(24).fill(-1e5)}, uSun: {value: s}, uNow: {value: now ? 1 : 0}};

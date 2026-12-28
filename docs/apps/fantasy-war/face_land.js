@@ -14,8 +14,18 @@ export const CLIM = [[.95,0,1],[.9,.05,1],[.4,.42,1],[.0,1,1],[.03,.9,.45],[.12,
 // 海の面は気候が無いので、近い陸の気候を借りる(海辺の絵が海の面にも続くため)
 export function climOf(map, r, c) { let k = map.get('気候', r, c); if (!(k >= 0)) { k = -1; for (let R = 1; R <= 4 && k < 0; R++) for (let a = -R; a <= R && k < 0; a++) for (let b = -R; b <= R; b++) { const v = map.get('気候', r + a, c + b); if (v >= 0) { k = v; break; } } if (k < 0) k = 14; } return CLIM[k]; }
 
-// ---- 揺らぎの表: 名前 → [波の大きさ m, 番号, 重ねる数, ずらし] ----
-export const FB = {wx: [9000, 1, 3, 0], wz: [9000, 11, 3, 0], big: [5200, 3, 4, 0], mid: [900, 9, 3, 0], fine: [160, 15, 2, 0], pat: [19000, 21, 2, 0], b1: [90, 25, 2, 3], b2: [90, 27, 2, 9], l1: [8000, 91, 5, 0], l2: [8000, 97, 5, 0]};
+// 気候の境を、マスの形のまま見せない(12-29 ユーザー「タイルの切れ目を見せない手法を学んで取り入れて」):
+//  ①種類の番号のままではなく、木・乾き・暖かさの重みにして、まわり3マスとなだらかに混ぜる(風景を作るソフトやゲームの「重みで混ぜる」やり方)
+//  ②読む場所そのものを、170kmから5kmまでの揺らぎで約1マスぶんずらす(domain warping。まっすぐな境が、入り組んだ境になる)
+// 地図データの気候の番号は書き換えない。混ぜるのは見た目(木・草・土の色と、岸の草木)だけ
+export const CLIM_WARP = 1.3, LAKE_WARP = .72; const SM = new WeakMap();
+export function climSmooth(map) { let o = SM.get(map); if (o) return o; const n = map.n, K = [.40, .24, .053, .004], T = [0, 1, 2].map(() => new Float64Array(n * n)), w = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const k = i * n + j, v = climOf(map, map.r0 + i, map.c0 + j); w[k] = map.get('気候', map.r0 + i, map.c0 + j) >= 0 ? 1 : .05; T.forEach((t, q) => { t[k] = v[q] * w[k]; }); }
+  const blur = a => { for (const [di, dj] of [[0, 1], [1, 0]]) { const s = a.slice(); for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { let v = 0; for (let d = -3; d <= 3; d++) v += K[Math.abs(d)] * s[Math.max(0, Math.min(n - 1, i + di * d)) * n + Math.max(0, Math.min(n - 1, j + dj * d))]; a[i * n + j] = v; } } return a; };
+  blur(w); T.forEach(blur); o = Array.from({length: n * n}, (_, k) => T.map(t => t[k] / w[k])); SM.set(map, o); return o; }
+
+// ---- 揺らぎの表: 名前 → [波の大きさ m, 番号, 重ねる数, ずらし, 向き(ラジアン。揺らぎの升目が東西南北にそろって、まっすぐな線に見えるのを防ぐ)] ----
+export const FB = {wx: [9000, 1, 3, 0], wz: [9000, 11, 3, 0], big: [5200, 3, 4, 0], mid: [900, 9, 3, 0], fine: [160, 15, 2, 0], pat: [19000, 21, 2, 0], b1: [90, 25, 2, 3], b2: [90, 27, 2, 9], l1: [8000, 91, 5, 0], l2: [8000, 97, 5, 0], cx: [170000, 111, 6, 0, .55], cz: [170000, 121, 6, 0, 1.15], k1: [110000, 131, 7, 0, .4], k2: [110000, 141, 7, 0, 1.0]};
 let nLat = 0; export const AT = {}; for (const k in FB) { AT[k] = nLat; nLat += FB[k][2]; } export const LATS = nLat + 1, CROP = nLat;   // 最後の1つ=畑の区画の升
 const CROP_M = [.94, .34, -.34, .94], CROP_L = [330, 210];
 // 模様の場所(m)。決まりの版では、世界の列・行×28.6km(緯度で縮めない。高緯度では模様が東西に縮む=限界)
@@ -23,7 +33,7 @@ export const WORLD_M = 28625;
 // 基準の場所 (x,z) での、段ごとの升の番号と端数(倍精度で求め、板には小さい数だけ渡す)
 export function lattice(x, z, I = new Int32Array(LATS * 2), F = Array.from({length: LATS}, () => ({x: 0, y: 0}))) {
   const put = (i, a, b) => { const p = Math.floor(a), q = Math.floor(b); I[i * 2] = p; I[i * 2 + 1] = q; F[i].x = a - p; F[i].y = b - q; };
-  for (const k in FB) { const [L, , n, add] = FB[k]; let a = x / L + add, b = z / L + add; for (let i = 0; i < n; i++) { put(AT[k] + i, a, b); const t = 1.6 * a - 1.2 * b + 7.3; b = 1.2 * a + 1.6 * b + 7.3; a = t; } }
+  for (const k in FB) { const [L, , n, add, ro = 0] = FB[k], co = Math.cos(ro), si = Math.sin(ro); let a = (co * x - si * z) / L + add, b = (si * x + co * z) / L + add; for (let i = 0; i < n; i++) { put(AT[k] + i, a, b); const t = 1.6 * a - 1.2 * b + 7.3; b = 1.2 * a + 1.6 * b + 7.3; a = t; } }
   put(CROP, (CROP_M[0] * x + CROP_M[2] * z) / CROP_L[0], (CROP_M[1] * x + CROP_M[3] * z) / CROP_L[1]); return {I, F}; }
 
 // ---- 決まりの式(GLSL でも JavaScript でもそのまま読める書き方だけを使う) ----
@@ -65,7 +75,7 @@ export function liveScore(g, X, Y, hLow) { const s = g.sample(X, Y); return s.wa
 
 export class FaceLand {
   // ground=FaceGround、towns=[{id, X, Y, 人口, 段階, 置いた}](X,Y の整数の所=街のあるマス。置いた=true なら場所はもう決まりどおり)
-  constructor(ground, towns) { this.g = ground; this.map = ground.map; this.seed = ground.seed; this._f = new Map(); this._c = new Map(); this.unplaced = {街: 0, 村: 0, 集落: 0}; this.byFace = new Map();
+  constructor(ground, towns) { this.g = ground; this.map = ground.map; this.seed = ground.seed; this._f = new Map(); this.unplaced = {街: 0, 村: 0, 集落: 0}; this.byFace = new Map();
     for (const t of towns) { const k = Math.floor(t.Y) + ',' + Math.floor(t.X); if (!this.byFace.has(k)) this.byFace.set(k, []); this.byFace.get(k).push(t); } for (const a of this.byFace.values()) a.sort((p, q) => q['人口'] - p['人口'] || (p.id < q.id ? -1 : 1)); }
   // 1つの面の住む所。面の中だけで決まる(隣の面・切り出しの広さ・見る順番に左右されない)。縁に寄りすぎないよう、面の端から間隔の半分は空ける
   face(r, c) { const key = r + ',' + c; let out = this._f.get(key); if (out) return out; this._f.set(key, out = []); const M = this.map, g = this.g; if (!M.has(r, c)) return out;
@@ -73,7 +83,7 @@ export class FaceLand {
     const flats = g.flats; g.flats = [];   // 整地する前の地面で選ぶ(先に見た街の整地に左右されない)
     const [mx, mz] = g.mPerPx(r + .5), R = rng(this.seed, r, c), pts = []; let hLow = Infinity, pool = null; const sorted = [], rn = [];
     // 候補の点は、要る時に初めて調べる。傾き(5倍の手間)は、順番が回ってきた点だけ測る
-    const open = () => { if (pool) return; for (let i = 0; i < 4 * (nv + nh) + 48; i++) { const X = c + R(), Y = r + R(), s = g.sample(X, Y); pts.push({X, Y, s}); if (!s.water) hLow = Math.min(hLow, s.h); } for (const p of pts) p.ub = p.s.water ? 0 : wetScore(p.s, hLow) * Math.exp(NOISE * gaussOf(R)); pool = pts.filter(p => p.ub > 0).sort((a, b) => a.ub - b.ub); };
+    const open = () => { if (pool) return; for (let i = 0; i < 4 * (nv + nh) + 48; i++) { const X = c + R(), Y = r + R(), s = g.sample(X, Y); if (!s.water && this.lake(X, Y) > .05) s.water = true; pts.push({X, Y, s}); if (!s.water) hLow = Math.min(hLow, s.h); } for (const p of pts) p.ub = p.s.water ? 0 : wetScore(p.s, hLow) * Math.exp(NOISE * gaussOf(R)); pool = pts.filter(p => p.ub > 0).sort((a, b) => a.ub - b.ub); };
     const cand = i => { open(); while (sorted.length <= i && pool.length) { const p = pool.pop(); if (p.ok) { sorted.push(p); continue; } p.ub *= flatScore(g.slope(p.X, p.Y, 30)); p.ok = true; if (p.ub <= 0) continue; let a = 0, b = pool.length; while (a < b) { const m = (a + b) >> 1; if (pool[m].ub <= p.ub) a = m + 1; else b = m; } pool.splice(a, 0, p); } return sorted[i]; };
     const close = (p, gap) => out.some(e => Math.hypot((p.X - e.X) * mx, (p.Y - e.Y) * mz) < Math.max(gap, e.edge + gap / 2));
     const pick = (gap, inset) => { const ax = inset / mx, az = inset / mz; for (const q of [gap, gap / 2]) for (let i = 0, p; (p = cand(i)); i++) if (!p.used && p.X - c > ax && c + 1 - p.X > ax && p.Y - r > az && r + 1 - p.Y > az && !close(p, q)) { p.used = true; return p; } return null; };
@@ -93,11 +103,16 @@ export class FaceLand {
   within(X0, Y0, X1, Y1) { const out = []; for (let r = Math.floor(Y0) - 1; r <= Math.floor(Y1) + 1; r++) for (let c = Math.floor(X0) - 1; c <= Math.floor(X1) + 1; c++) { const [mx, mz] = this.g.mPerPx(r + .5); for (const e of this.face(r, c)) { const R = e.edge * 1.3 + (e.domain - e.edge) * 1.8 + 60; if (e.X + R / mx > X0 && e.X - R / mx < X1 && e.Y + R / mz > Y0 && e.Y - R / mz < Y1) out.push(e); } } return out; }
 
   // ---- 1点の答え(板の絵と同じ式)。谷すじ fl は板だけが持つので、既定は0(川のそばでは谷すじは消えているので同じになる) ----
-  noise(X, Y, names = ['big', 'mid', 'fine', 'pat', 'wx', 'wz']) { const {I, F} = lattice(X * WORLD_M, Y * WORLD_M, this._I ||= new Int32Array(LATS * 2), this._F ||= Array.from({length: LATS}, () => ({x: 0, y: 0}))), o = {}, sd = this.seed + 77;
+  noise(X, Y, names = ['big', 'mid', 'fine', 'pat', 'cx', 'cz']) { const {I, F} = lattice(X * WORLD_M, Y * WORLD_M, this._I ||= new Int32Array(LATS * 2), this._F ||= Array.from({length: LATS}, () => ({x: 0, y: 0}))), o = {}, sd = this.seed + 77;
     const h3 = (a, b, k) => { let t = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(k, 1274126177) + Math.imul(sd, 2147483647)) | 0; t = Math.imul(t ^ (t >>> 13), 1274126177); return ((t ^ (t >>> 16)) >>> 0) / 4294967296 * 2 - 1; }, q5 = f => f * f * f * (f * (f * 6 - 15) + 10);
     for (const k of names) { const [, no, n] = FB[k]; let a = 1, s = 0, w = 0; for (let i = 0; i < n; i++) { const j = AT[k] + i, p = I[j * 2], q = I[j * 2 + 1], u = q5(F[j].x), v = q5(F[j].y); s += a * mixf(mixf(h3(p, q, no + i), h3(p + 1, q, no + i), u), mixf(h3(p, q + 1, no + i), h3(p + 1, q + 1, no + i), u), v); w += a * a; a *= .55; } o[k] = s / Math.sqrt(w) * 1.9; } return o; }
-  clim(X, Y) { const f = (r, c) => { const k = r + ',' + c; let v = this._c.get(k); if (!v) { const M = this.map, i = Math.max(M.r0, Math.min(M.r0 + M.n - 1, r)), j = Math.max(M.c0, Math.min(M.c0 + M.n - 1, c)); this._c.set(k, v = climOf(M, i, j)); } return v; }, x = X - .5, y = Y - .5, c = Math.floor(x), r = Math.floor(y), u = x - c, v = y - r, A = f(r, c), B = f(r, c + 1), C = f(r + 1, c), D = f(r + 1, c + 1); return A.map((a, i) => mixf(mixf(a, B[i], u), mixf(C[i], D[i], u), v)); }
+  // 木の束などで使う、その場所の気候(絵と同じずらし方)
+  climAt(X, Y) { const N = this.noise(X, Y, ['cx', 'cz']); return this.clim(X + N.cx * CLIM_WARP, Y + N.cz * CLIM_WARP); }
+  // 湖の濃さ(0〜1)。絵と同じ式。湖の岸は、マスの四角ではなく揺らぎでずらした形なので、住む所はこれで避ける
+  lake(X, Y) { const M = this.map, f = (r, c) => [2, 3].includes(M.get('種類', r, c)) ? 1 : 0, r = Math.floor(Y), c = Math.floor(X); let any = 0; for (let a = -2; a <= 2 && !any; a++) for (let b = -2; b <= 2; b++) if (f(r + a, c + b)) { any = 1; break; } if (!any) return 0;
+    const N = this.noise(X, Y, ['k1', 'k2']), x = X + N.k1 * LAKE_WARP - .5, y = Y + N.k2 * LAKE_WARP - .5, j = Math.floor(x), i = Math.floor(y), u = x - j, v = y - i; return st(.44, .56, mixf(mixf(f(i, j), f(i, j + 1), u), mixf(f(i + 1, j), f(i + 1, j + 1), u), v)); }
+  clim(X, Y) { const M = this.map, G = climSmooth(M), f = (r, c) => G[Math.max(0, Math.min(M.n - 1, r - M.r0)) * M.n + Math.max(0, Math.min(M.n - 1, c - M.c0))], x = X - .5, y = Y - .5, c = Math.floor(x), r = Math.floor(y), u = x - c, v = y - r, A = f(r, c), B = f(r, c + 1), C = f(r + 1, c), D = f(r + 1, c + 1); return A.map((a, i) => mixf(mixf(a, B[i], u), mixf(C[i], D[i], u), v)); }
   at(X, Y, {fl = 0, h, sl, d, w} = {}) { const g = this.g, N = this.noise(X, Y); if (h === undefined) { const s = g.sample(X, Y); h = s.h; d = s.riverD; w = s.riverW; } if (sl === undefined) sl = Math.tan(g.slope(X, Y, 30) * Math.PI / 180);
-    const [tree, dry, warm] = this.clim(X + N.wx * .22, Y + N.wz * .22); let dr = 9, de = 9, kd = 0; for (const e of this.within(X, Y, X, Y)) { const q = g.distM(X, Y, e.X, e.Y); dr = Math.min(dr, Math.max(0, q - e.edge) / Math.max(1, e.domain - e.edge)); if (q / e.edge < 2) kd = Math.max(kd, e.kd); de = Math.min(de, q / e.edge); }
+    const [tree, dry, warm] = this.clim(X + N.cx * CLIM_WARP, Y + N.cz * CLIM_WARP); let dr = 9, de = 9, kd = 0; for (const e of this.within(X, Y, X, Y)) { const q = g.distM(X, Y, e.X, e.Y); dr = Math.min(dr, Math.max(0, q - e.edge) / Math.max(1, e.domain - e.edge)); if (q / e.edge < 2) kd = Math.max(kd, e.kd); de = Math.min(de, q / e.edge); }
     return {tree, dry, warm, h, sl, ...evalRule({tree, dry, warm, h, sl, fl, d, w, dr, de, kd, ...N}, st, mixf, Math.min, Math.max)}; }
 }
