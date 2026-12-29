@@ -157,9 +157,10 @@ class Econ:
 
     def snap_resources(self):                 # 資源と魔導石の在庫を釣り合いの値にそろえる: 1年回して「使いたい量」(暮らし・手入れ・材料さえあれば作る武器と魔導砲・魔導船の材料・
         import econ_stone as ST               # 燃料)を測り、それを売れ残りの物差しにして、掘れる量が足りる区画は6か月分・足りない区画は0にする(釣り合いに近い区画がゆっくり満ちたり減ったりしないように)
-        wish = np.zeros(self.shape); wc = np.zeros(self.shape); ws = np.zeros(self.shape); sn = np.zeros(self.shape)
+        if self.flow is None: self.snap_gear('武器')   # 交易のある時は武器が区画の間を動くので、交易の空回しに任せる。先に武器を釣り合いの数にする(武器が材料を先に取るので、これが決まらないと残りの材料が決まらない)
+        wish = np.zeros(self.shape); wc = np.zeros(self.shape); ws = np.zeros(self.shape); sm = np.zeros(self.shape)   # sm=暮らしの魔道具と機械の燃料に要る魔力(1か月)
         for _ in range(12):
-            self.step(); wish += self.rec['武器の望み'] / 12; wc += self.rec['望み/魔導砲'] / 12; ws += self.rec['望み/魔導船'] / 12
+            self.step(); sm += self.rec['石/要る魔力'] / 12; wish += self.rec['武器の望み'] / 12; wc += self.rec['望み/魔導砲'] / 12; ws += self.rec['望み/魔導船'] / 12
         st = self.stone
         if self.flow is None: wish, wc, ws = self.feasible_wish(wish, wc, ws)                                   # 交易の無い時は、自分の区画の材料で作れる分だけを使う量に入れる
         self.need_m['iron'] = USE['iron'] * self.P / 12 + wish * WEAPON_IRON + wc * ST.CANNON['iron'] + ws * ST.SHIP['iron']
@@ -168,16 +169,34 @@ class Econ:
         for r in ('iron', 'wood', 'salt'):
             if self.flow is None: self.res[r] = np.where(self.prod_m[r] >= self.need_m[r] * (1 - 1e-9), self.need_m[r] * STOCK_CAP, 0.0)
             else: self.res[r] = self.flow.start_stock(self.need_m[r], self.need_eff(r), STOCK_CAP, self.prod_m[r])   # 交易のある時(econ_flow.start_stock の説明)
-        st.snap(st.home_per_person_m * self.P + st.cannons * st.cannon_fuel_m + st.ships * st.ship_fuel_m + wc * ST.CANNON['mana'] + ws * ST.SHIP['mana'])
+        st.snap(sm + wc * ST.CANNON['mana'] + ws * ST.SHIP['mana'])
         self.spin(2)
-        mc = np.zeros(self.shape); ms = np.zeros(self.shape)                                           # 魔導砲と魔導船(約20年で入れ替わる)も、1年の作る数×寿命=釣り合いの数にそろえる
-        for _ in range(12): self.step(); mc += self.rec['作った/魔導砲'] / 12; ms += self.rec['作った/魔導船'] / 12
-        st.cannons = np.minimum(mc * ST.MACHINE_LIFE_M, self.soldiers * ST.CANNON_PER_SOLDIER); st.ships = np.minimum(ms * ST.MACHINE_LIFE_M, self.soldiers * ST.SHIP_PER_SOLDIER)
-        wc = np.zeros(self.shape); ws = np.zeros(self.shape)                                           # 機械の数が決まったので、魔導石の使いたい量を測り直して在庫をそろえ直す
-        for _ in range(12): self.step(); wc += self.rec['望み/魔導砲'] / 12; ws += self.rec['望み/魔導船'] / 12
+        self.snap_gear('魔導砲'); self.snap_gear('魔導船')                                                # 魔導砲と魔導船も釣り合いの数にする(材料を取る順に1つずつ)
+        wc = np.zeros(self.shape); ws = np.zeros(self.shape); sm = np.zeros(self.shape)                 # 機械の数が決まったので、魔導石の使いたい量を測り直して在庫をそろえ直す
+        for _ in range(12): self.step(); sm += self.rec['石/要る魔力'] / 12; wc += self.rec['望み/魔導砲'] / 12; ws += self.rec['望み/魔導船'] / 12
         if self.flow is None: _, wc, ws = self.feasible_wish(np.zeros(self.shape), wc, ws)
-        st.snap(st.home_per_person_m * self.P + st.cannons * st.cannon_fuel_m + st.ships * st.ship_fuel_m + wc * ST.CANNON['mana'] + ws * ST.SHIP['mana'])
+        st.snap(sm + wc * ST.CANNON['mana'] + ws * ST.SHIP['mana'])
         self.spin(2); self.month = 0; self.rec = {}
+
+    def snap_gear(self, name):
+        """長持ちする物(武器 約8年・魔導砲と魔導船 約20年)を、釣り合いの数にそろえる(12-29 本物の世界で段6が不合格になった直し)。
+        釣り合いの数=その数から始めると、1年作って傷んだ後に同じ数へ戻る数。1年回して月ごとの「兵の数に見合う数」と「材料・職人・払いで作れる上限」を測り、
+        その数を半分ずつ狭めて探す(多く持つほど1年後に減り、少ないほど増える。1つの向きにしか動かない)。
+        前は、1年に作った数×寿命を「そろえた月の兵に見合う数」で頭切りしていた。領主は兵が一番多い月に合わせて買い、兵が減っても捨てないので、
+        頭切りした数は釣り合いより少なく、材料の余りがわずかな区画では、足りない分を何十年もかけて作り足し続けた"""
+        import econ_stone as ST
+        st = self.stone; life = WEAPON_LIFE_M if name == '武器' else ST.MACHINE_LIFE_M
+        per = {'武器': 1.0, '魔導砲': ST.CANNON_PER_SOLDIER, '魔導船': ST.SHIP_PER_SOLDIER}[name]
+        fit, cap = [], []
+        for _ in range(12): self.step(); fit.append(self.soldiers * per); cap.append(self.rec['作れる上限/' + name])
+        lo, hi = np.zeros(self.shape), np.maximum.reduce(fit)
+        for _ in range(40):
+            mid = (lo + hi) / 2; x = mid
+            for f, c in zip(fit, cap): x = (x + np.minimum(np.maximum(f - x, 0) + x / life, c)) * (1 - 1 / life)   # make と use の1か月と同じ決まり
+            up = x >= mid; lo = np.where(up, mid, lo); hi = np.where(up, hi, mid)
+        if name == '武器': self.weapons = lo
+        elif name == '魔導砲': st.cannons = lo
+        else: st.ships = lo
 
     def feasible_wish(self, wish, wc, ws):
         """交易の無い時の「作れる分」: 武器と魔導砲・魔導船の望みを、その区画で掘れる鉄・木材で作れる数までに抑える(12-22 本物の世界の診断)。
@@ -282,8 +301,10 @@ class Econ:
     def make(self):                           # ⑤ 作る: 職人が鉄と木材で武器を作り、領主が兵に足りない分と傷む分を買う
         if self.light: return
         want = np.maximum(self.soldiers - self.weapons, 0) + self.weapons / WEAPON_LIFE_M                  # 足りない分+この月に傷む分
-        wish = np.maximum(np.minimum(np.minimum(want, self.smiths * SMITH_PER_MONTH), self._spend * WEAPON_SHARE / WEAPON_PRICE), 0)   # 材料さえあれば作る数
-        n = np.maximum(np.minimum(np.minimum(wish, self.res['iron'] / WEAPON_IRON), self.res['wood'] / WEAPON_WOOD), 0)
+        hand = np.minimum(self.smiths * SMITH_PER_MONTH, self._spend * WEAPON_SHARE / WEAPON_PRICE)       # 職人の手と領主の払いで作れる数
+        cap = np.maximum(np.minimum(np.minimum(hand, self.res['iron'] / WEAPON_IRON), self.res['wood'] / WEAPON_WOOD), 0)   # 材料も入れた、この月に作れる上限
+        wish = np.maximum(np.minimum(want, hand), 0)                                                    # 材料さえあれば作る数
+        n = np.minimum(wish, cap); self.rec['作れる上限/武器'] = cap
         self.rec['武器の望み'] = wish
         self.res['iron'] = self.res['iron'] - n * WEAPON_IRON; self.res['wood'] = self.res['wood'] - n * WEAPON_WOOD
         self.weapons = self.weapons + n

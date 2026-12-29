@@ -167,9 +167,11 @@ class Stone:
         e = self.e; out = {}
         for name, spec, cur, per in (('魔導砲', CANNON, self.cannons, CANNON_PER_SOLDIER), ('魔導船', SHIP, self.ships, SHIP_PER_SOLDIER)):
             want = np.maximum(e.soldiers * per - cur, 0) + cur / MACHINE_LIFE_M
-            wish = np.maximum(np.minimum(np.minimum(want, np.maximum(smiths_left, 0) / spec['labor']), spend * MACHINE_SHARE / 2 / spec['price']), 0)   # 材料さえあれば作る数
+            hand = np.minimum(np.maximum(smiths_left, 0) / spec['labor'], spend * MACHINE_SHARE / 2 / spec['price'])   # 職人の手と領主の払いで作れる数
+            wish = np.maximum(np.minimum(want, hand), 0)                                                 # 材料さえあれば作る数
             rec['望み/' + name] = wish
-            n = np.maximum(np.minimum(np.minimum(np.minimum(wish, e.res['iron'] / spec['iron']), e.res['wood'] / spec['wood']), self.M / spec['mana']), 0)
+            cap = np.maximum(np.minimum(np.minimum(np.minimum(hand, e.res['iron'] / spec['iron']), e.res['wood'] / spec['wood']), self.M / spec['mana']), 0)   # 材料も入れた、この月に作れる上限
+            n = np.minimum(wish, cap); rec['作れる上限/' + name] = cap
             e.res['iron'] = e.res['iron'] - n * spec['iron']; e.res['wood'] = e.res['wood'] - n * spec['wood']
             self.burn(n * spec['mana'], rec, '心臓/' + name)
             smiths_left = smiths_left - n * spec['labor']
@@ -181,6 +183,7 @@ class Stone:
         P = self.e.P
         h = self.home_per_person_m * P; uh = self.burn(h, rec, '暮らし')
         f = self.cannons * self.cannon_fuel_m + self.ships * self.ship_fuel_m; uf = self.burn(f, rec, '燃料')
+        rec['石/要る魔力'] = h + f         # 時間ゼロのそろえが読む。機械は作った後・傷む前の数で動くので、月の終わりの数から出すと約0.4%少なく見積もり、入る量が使う量にぎりぎりの区画の在庫が減り続けた(12-29)
         rec['石/暮らしの足り具合'] = np.where(h > 0, uh / np.maximum(h, 1e-12), 1.0)
         rec['石/燃料の足り具合'] = np.where(f > 0, uf / np.maximum(f, 1e-12), 1.0)
         cl, sl = self.cannons / MACHINE_LIFE_M, self.ships / MACHINE_LIFE_M
